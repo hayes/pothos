@@ -21,10 +21,10 @@ builder.prismaObject('User', {
 The GraphQL type is named after the model. Pass `name` to call it something else.
 
 To add fields to a type elsewhere, use [`prismaObjectFields`](#adding-fields). To expose the same
-model as another GraphQL type, define a [`variant`](./variants) or a
-[`prismaInterface`](./interfaces).
+model as another GraphQL type, define a [`variant`](/docs/plugins/prisma-next/variants) or a
+[`prismaInterface`](/docs/plugins/prisma-next/interfaces).
 To return these objects from a query field, use `t.prismaField`; see
-[Queries and selections](./queries).
+[Queries and selections](/docs/plugins/prisma-next/queries).
 
 ## Selections
 
@@ -61,7 +61,7 @@ A `select` accepts:
 - Filtered or sorted relations: `{ posts: { where: { published: 1 }, orderBy: { createdAt: 'desc' }, limit: 5 } }`.
   `where` and `orderBy` take the same values as in `t.relation`'s `query`.
 - A nested `select` for the relation's rows: `{ comments: { limit: 5, select: { post: true } } }`.
-- `type`: a ref or model name for a [variant](./inheritance) of the related model. Only that
+- `type`: a ref or model name for a [variant](/docs/plugins/prisma-next/inheritance) of the related model. Only that
   variant's rows are loaded: `{ tasks: { type: Bug } }`.
 - Counts and aggregates of a to-many relation, in a field's `select` only:
   `{ posts: (posts) => ({ postCount: posts.count() }) }`. Each key (`postCount`) is added to the
@@ -70,7 +70,7 @@ A `select` accepts:
 A to-one relation only takes `type` and `select`. Aggregates have to be read in a resolver, because
 `t.expose*` only works on columns.
 
-A model's types (the object, its [variants](./variants) and [interfaces](./interfaces)) can each
+A model's types (the object, its [variants](/docs/plugins/prisma-next/variants) and [interfaces](/docs/plugins/prisma-next/interfaces)) can each
 have a `select`. If two of them select the same relation, they have to use the same options,
 including in nested `select`s, or the schema build throws. `where` and `orderBy`
 functions are compared by reference, so share one function between the types. To load a relation
@@ -111,7 +111,7 @@ With `AsyncSelections: true` in the builder's types, the function can be async.
 The function's third argument, `nestedSelection`, is for custom fields that return objects. Use
 it for a relation to load what the query selects under the field. The rows only include the
 primary key and the selected columns, so pass it a `select` for anything else the resolver reads.
-See [Indirect relations](./indirect-relations) for examples.
+See [Indirect relations](/docs/plugins/prisma-next/indirect-relations) for examples.
 
 `select`, `query` and `where` functions are called while the plugin builds a query, not once per
 row. They can be called more than once in a request, so they shouldn't have side effects.
@@ -123,7 +123,7 @@ field's `select`. Other columns may not be loaded.
 
 The type of a row loaded by the plugin includes `PrismaPlanned<'User'>`. To return rows from custom
 resolvers, see
-[Returning rows from other fields](./relations#returning-rows-from-other-fields).
+[Returning rows from other fields](/docs/plugins/prisma-next/relations#returning-rows-from-other-fields).
 
 ### Auth checks
 
@@ -194,12 +194,12 @@ builder.mutationField('renameUser', (t) =>
 ```
 
 If the payload field is an interface or union, pass `typeName` to choose the GraphQL object type
-to load. For mutations on inherited models, see [Model inheritance](./inheritance#mutations).
+to load. For mutations on inherited models, see [Model inheritance](/docs/plugins/prisma-next/inheritance#mutations).
 
 If you export a function that returns rows from `collectionFromInfo`, give it a return type such
 as `Promise<PrismaPlanned<'User'> | null>` so TypeScript can emit its declaration.
 
-See [Transactions](./transactions) to run the write and the reads in one transaction.
+See [Transactions](/docs/plugins/prisma-next/transactions) to run the write and the reads in one transaction.
 
 ### `prismaFieldWithInput`
 
@@ -237,7 +237,7 @@ builder.prismaObjectField('User', 'displayName', (t) =>
 ```
 
 If the resolver reads the type's `select`, pass the ref that `prismaObject` returns instead of the
-model name. Passing a variant's ref adds fields to that [variant](./variants).
+model name. Passing a variant's ref adds fields to that [variant](/docs/plugins/prisma-next/variants).
 
 ```ts
 const User = builder.prismaObject('User', {

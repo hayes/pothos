@@ -54,7 +54,6 @@ export const FALLBACK_SPONSOR_LOGINS: string[] = [
   'Gomah',
   'IPS-Hosting',
   'garth',
-  'lifedup',
   'skworden',
   'jacobgmathew',
   'aniravi24',

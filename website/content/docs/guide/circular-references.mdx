@@ -15,7 +15,7 @@ import each other.
 
 Keep the builder in a module that does not import your schema definitions. Import all schema modules
 before calling `toSchema()`, and do not import that schema entry point from a type definition. See
-[App Layout](./app-layout) for a complete file layout.
+[App Layout](/docs/guide/app-layout) for a complete file layout.
 
 In this example, `user.ts` and `post.ts` import each other, but neither reads the other module's ref
 until its field callback runs. The backing types use type-only imports, which do not run JavaScript.
@@ -66,14 +66,14 @@ call above, define its fields in separate calls:
 <include cwd lang="typescript" meta='playground example="architecture-circular-variant-object-type"'>playground-examples/architecture-circular/variant-object-type/post.ts#fields</include>
 
 Classes already used by your application and names registered in the builder's `Objects` or
-`Interfaces` [SchemaTypes](./objects#using-schematypes) also supply backing types independently of
+`Interfaces` [SchemaTypes](/docs/guide/objects#using-schematypes) also supply backing types independently of
 field inference. String names can avoid importing refs between type-definition modules, but all
 implementations still need to be loaded before `toSchema()`.
 
 ## Recursive inputs
 
 Input types infer their shape from their fields. For recursive inputs, declare the backing shape and
-an input ref explicitly, as described in [Recursive Inputs](./inputs#recursive-inputs).
+an input ref explicitly, as described in [Recursive Inputs](/docs/guide/inputs#recursive-inputs).
 
 Plugins that infer backing types from their options may also need explicit types to break an
 inference cycle; check the relevant plugin's documentation.

@@ -6,7 +6,7 @@ description: Validate field arguments and input fields with a validate option th
 import { Callout } from 'fumadocs-ui/components/callout';
 
 <Callout type="warn">
-  The [validation plugin](./validation) is now the recommended way to validate a
+  The [validation plugin](/docs/plugins/validation) is now the recommended way to validate a
   schema. It supports zod alongside several other validation libraries. Use this page to maintain schemas that already use the zod plugin.
 </Callout>
 
@@ -180,7 +180,7 @@ builder.queryType({
 });
 ```
 
-You can combine `schema` with the constraint keys. The plugin pipes your schema into the generated validator, so both run. Validation uses `parseAsync` before the resolver, so refinements may return a `Promise<boolean>`. The parsed value is passed to the resolver. This plugin does not infer transformed argument types; use the [validation plugin](./validation) when transforms change the resolver argument shape.
+You can combine `schema` with the constraint keys. The plugin pipes your schema into the generated validator, so both run. Validation uses `parseAsync` before the resolver, so refinements may return a `Promise<boolean>`. The parsed value is passed to the resolver. This plugin does not infer transformed argument types; use the [validation plugin](/docs/plugins/validation) when transforms change the resolver argument shape.
 
 ## Constraint reference
 

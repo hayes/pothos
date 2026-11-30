@@ -4,10 +4,10 @@ description: How to define multiple GraphQL types based on the same prisma model
 ---
 
 The prisma plugin supports defining multiple GraphQL types based on the same prisma model.
-Additional types are called `variants`. Define a primary type as shown in [Objects](./objects).
+Additional types are called `variants`. Define a primary type as shown in [Objects](/docs/plugins/prisma/objects).
 The examples below are alternatives using the User and Post models, with an integer User id,
 a User.posts relation, and a Boolean Post.published column. Node examples require the
-[Relay plugin](./relay). Use the authenticated `userId` context from [Setup](./setup).
+[Relay plugin](/docs/plugins/prisma/relay). Use the authenticated `userId` context from [Setup](/docs/plugins/prisma/setup).
 
 Define an additional variant by providing `variant` instead of `name`:
 
@@ -99,7 +99,7 @@ This same workaround applies when defining relations using variants.
 
 Two variants of one model selected for the same row have their type-level selections merged into a
 single query, which can fail if they disagree. See
-[Conflicting selections between variants](./query-planning#conflicting-selections-between-variants).
+[Conflicting selections between variants](/docs/plugins/prisma/query-planning#conflicting-selections-between-variants).
 
 ## The author’s writing desk
 

@@ -275,7 +275,7 @@ Validation finishes before a mutation resolver runs. A rejected input therefore 
 writes placed inside that resolver. The following example trims accepted names and stores them in
 an in-memory array; invalid names or email addresses produce typed validation issues.
 
-This separate builder uses the [errors plugin integration](./errors#with-validation-plugin).
+This separate builder uses the [errors plugin integration](/docs/plugins/errors#with-validation-plugin).
 Install `@pothos/plugin-errors` alongside the validation plugin and Zod. Setting
 `unsafelyHandleInputErrors: true` allows validation details to be returned before field authorization
 hooks run, so only enable it when those details may be public.
@@ -320,7 +320,7 @@ Your error handler can return:
 - **Throw**: Throw an error directly
 
 To return validation failures as typed GraphQL results, see the
-[errors plugin integration](./errors#with-validation-plugin). This requires
+[errors plugin integration](/docs/plugins/errors#with-validation-plugin). This requires
 `unsafelyHandleInputErrors`, because input validation runs before field authorization hooks.
 
 ### Validation Execution Order

@@ -7,7 +7,7 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 `builder.prismaNode` defines a model type that implements the Relay `Node` interface, so clients can
 fetch it by its global ID with the `node` and `nodes` query fields. You'll need the
-[Relay plugin](../relay). For pagination, see [Connections](./connections).
+[Relay plugin](/docs/plugins/relay). For pagination, see [Connections](/docs/plugins/prisma-next/connections).
 
 ## Define a node
 
@@ -53,7 +53,7 @@ builder.prismaNode('Comment', {
 - `collection`: the Collection nodes load from. See [Filter node lookups](#filter-node-lookups).
 
 A timestamp in `id.field` has the same precision limit as a
-[connection's order](./connections#ordering-and-cursors).
+[connection's order](/docs/plugins/prisma-next/connections#ordering-and-cursors).
 
 ## Filter node lookups
 
@@ -76,9 +76,9 @@ aren't filtered by it.
 
 ## Several node types for one model
 
-If you define more than one node type for a model, such as a `DraftPost` [variant](./variants) of
+If you define more than one node type for a model, such as a `DraftPost` [variant](/docs/plugins/prisma-next/variants) of
 `Post`, each type has its own global IDs. When one field can return more than one of these types,
-return a [`prismaInterface`](./interfaces) with a `resolveType`, or brand each row with its type's
+return a [`prismaInterface`](/docs/plugins/prisma-next/interfaces) with a `resolveType`, or brand each row with its type's
 `addBrand`:
 
 ```ts

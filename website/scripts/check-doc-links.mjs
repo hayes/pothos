@@ -19,6 +19,9 @@ const pages = new Map(
       return [
         route,
         {
+          // Resolve links against the URL the host actually served: static hosts such as
+          // GitHub Pages redirect `/docs/page` to `/docs/page/`, which changes what `./x` means.
+          url: response.url,
           ids: new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1])),
           links: new Set([...html.matchAll(/\bhref="([^"]+)"/g)].map((match) => match[1])),
         },
@@ -30,7 +33,11 @@ const pages = new Map(
 const failures = [];
 for (const [route, page] of pages) {
   for (const href of page.links) {
-    const url = new URL(href.replaceAll('&amp;', '&'), new URL(route, base));
+    if (/^\.{1,2}\//.test(href)) {
+      failures.push(`${route}: ${href} (relative link; use an absolute /docs/... path)`);
+      continue;
+    }
+    const url = new URL(href.replaceAll('&amp;', '&'), page.url);
     if (url.origin !== base.origin && url.origin !== 'https://pothos-graphql.dev') {
       continue;
     }

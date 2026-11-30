@@ -4,7 +4,7 @@ description: Running mutations and GraphQL operations in a Prisma transaction
 ---
 
 Use Prisma's `db.transaction` when several writes must succeed or fail together.
-The examples use the imported `db` and builder from [Setup](./setup), and the `User` ref from your
+The examples use the imported `db` and builder from [Setup](/docs/plugins/prisma-next/setup), and the `User` ref from your
 schema. They use the shorter SQLite client paths. On PostgreSQL, use `db.orm.public.User` and
 `tx.orm.public.User` for models in the public schema.
 
@@ -43,7 +43,7 @@ builder.mutationField('signUp', (t) =>
 ```
 
 To read the result inside the transaction too, build the last write with
-[`collectionFromInfo`](./objects#mutations) and return the row it writes:
+[`collectionFromInfo`](/docs/plugins/prisma-next/objects#mutations) and return the row it writes:
 
 ```ts
 import { collectionFromInfo } from '@pothos/plugin-prisma-next';

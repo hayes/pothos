@@ -8,7 +8,7 @@ Register the target GraphQL type as well as the relation.
 
 ## Published posts and profiles
 
-The public author page returns published posts. Drafts belong on the [private Viewer](./variants),
+The public author page returns published posts. Drafts belong on the [private Viewer](/docs/plugins/drizzle/variants),
 so the filter belongs on the relation wherever User can be reached:
 
 <include cwd lang="typescript" meta='playground example="plugin-drizzle"'>playground-examples/plugin-drizzle/types/user.ts#user-posts</include>
@@ -17,7 +17,7 @@ The filter applies whenever this User type is queried. An author with no matchin
 an empty list. The `oldestFirst` argument selects the ordering.
 
 To return the Profile object, register its GraphQL type and use `t.relation('profile')`. To
-return only its nullable biography, use a [field selection](./selections#only-load-a-profile-when-requested).
+return only its nullable biography, use a [field selection](/docs/plugins/drizzle/selections#only-load-a-profile-when-requested).
 
 ## Relation queries
 
@@ -68,7 +68,7 @@ not return a row for a parent, because it was deleted since it was loaded, or ne
 table, that field fails with `Unexpected error.`. The original error (`Model users(1) not found`)
 is on `error.cause`.
 
-The [alias query](./query-planning#compare-two-orderings-of-one-relation) demonstrates
+The [alias query](/docs/plugins/drizzle/query-planning#compare-two-orderings-of-one-relation) demonstrates
 this fallback: newest and oldest cannot share one loaded posts list.
 
 ## Related count

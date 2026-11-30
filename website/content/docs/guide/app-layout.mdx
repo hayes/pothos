@@ -58,10 +58,10 @@ Create the query root and import the schema modules before building the schema:
 
 Other schema modules can import `User` directly from `schema/user.ts` when they need to reference
 the GraphQL type. If your types reference each other, you may need to separate ref creation from
-`implement`, as described in [Circular References](./circular-references).
+`implement`, as described in [Circular References](/docs/guide/circular-references).
 
 Classes and types registered on `SchemaTypes` are also supported. See the
-[Objects guide](./objects#different-ways-to-define-object-types) for examples of each style.
+[Objects guide](/docs/guide/objects#different-ways-to-define-object-types) for examples of each style.
 
 ## Co-locating queries
 

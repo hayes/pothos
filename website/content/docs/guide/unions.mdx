@@ -3,13 +3,13 @@ title: Unions
 description: Guide for defining Union types in Pothos
 ---
 
-A union lets a field return one of several object types. Unlike an [interface](./interfaces), a union
+A union lets a field return one of several object types. Unlike an [interface](/docs/guide/interfaces), a union
 has no fields of its own, and its members don't need to share any fields.
 
 ## Defining Union Types
 
 This example uses two kinds of giraffe facts. Each has a backing model and an
-[object reference](./objects):
+[object reference](/docs/guide/objects):
 
 <include cwd lang="typescript" meta='playground example="types-unions"'>playground-examples/types-unions/schema.ts#definition</include>
 
@@ -21,7 +21,7 @@ The `resolveType` function selects a member object type for each returned value.
 as a GraphQL field. You can return an object reference or the member's GraphQL type name.
 
 You can also use registered classes or object type names declared in `SchemaTypes` in the `types`
-array. See the [Objects guide](./objects#different-ways-to-define-object-types) for these alternatives.
+array. See the [Objects guide](/docs/guide/objects#different-ways-to-define-object-types) for these alternatives.
 
 ### Strict resolveType
 
@@ -90,7 +90,7 @@ must be selected through a fragment because the union itself defines no fields. 
 
 Without a `resolveType` function, GraphQL can use a `__typename` property on the returned data or
 an `isTypeOf` check on the member object types, just as it does for
-[interfaces](./interfaces#other-ways-to-resolve-an-interface). If your application uses classes,
+[interfaces](/docs/guide/interfaces#other-ways-to-resolve-an-interface). If your application uses classes,
 set `isTypeOf: (value) => value instanceof YourClass` on each member object type and return class
 instances. Registering a class does not add this check automatically. If an object defines
 `isTypeOf`, that check must pass even when its type was selected by `resolveType` or `__typename`.

@@ -3,7 +3,7 @@ title: InputFieldBuilder
 description: API docs for Pothos InputFieldBuilder
 ---
 
-This reference describes the options for an input field. For examples, see [Input Objects](../guide/inputs).
+This reference describes the options for an input field. For examples, see [Input Objects](/docs/guide/inputs).
 
 The option types below are summaries; Pothos infers their concrete types from your schema.
 
@@ -25,12 +25,12 @@ type FieldOptions = {
 };
 ```
 
-- `type`: [Type Parameter](./input-field-builder#type-parameter)
+- `type`: [Type Parameter](/docs/api/input-field-builder#type-parameter)
 - `required`: defaults to `false`, unless overwritten in SchemaBuilder. See
-  [Changing Default Nullability](../guide/changing-default-nullability).
+  [Changing Default Nullability](/docs/guide/changing-default-nullability).
 
 - `astNode`: an optional `InputValueDefinitionNode` from `graphql` attached to this schema element.
-  See [AST metadata](./schema-builder#ast-metadata).
+  See [AST metadata](/docs/api/schema-builder#ast-metadata).
 - `description`: string
 - `deprecationReason`: marks the input as deprecated.
 - `extensions`: metadata for tools and plugins.
@@ -39,9 +39,9 @@ type FieldOptions = {
 ### Type Parameter
 
 A Type Parameter for a Field can be any `InputTypeRef` returned by one of the
-[`SchemaBuilder`](./schema-builder) methods for defining an `InputObject`, `Enum`, or `Scalar`, a ts
+[`SchemaBuilder`](/docs/api/schema-builder) methods for defining an `InputObject`, `Enum`, or `Scalar`, a ts
 enum used to define a graphql enum type, or a string that corresponds to one of the keys of the
-`Scalars` object defined in [`SchemaTypes`](./schema-builder#schematypes).
+`Scalars` object defined in [`SchemaTypes`](/docs/api/schema-builder#schematypes).
 
 For lists, wrap the type in an array, for example `['ID']`. A boolean `required` controls
 the list itself; items are required by default. Use `{ list: false, items: false }` to allow both
@@ -71,4 +71,4 @@ field from options.
 
 Creates a list type reference, including nested lists. `options.required` controls the items
 and defaults to `true`; the field or argument options control the outer list. See
-[Arguments](../guide/args) for a nested-list example.
+[Arguments](/docs/guide/args) for a nested-list example.

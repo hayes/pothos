@@ -9,7 +9,7 @@ Start with your Prisma ORM 8 client and contract, then update Pothos to use
 
 ## Connect the new client
 
-Follow [Setup](./setup) to replace the plugin import, pass your contract as `PrismaContract`, and
+Follow [Setup](/docs/plugins/prisma-next/setup) to replace the plugin import, pass your contract as `PrismaContract`, and
 configure `prisma: { client: db }`. The new client replaces the Prisma ORM 7 client and the
 Pothos generator output used by `@pothos/plugin-prisma`. Use one plugin per program.
 
@@ -19,7 +19,7 @@ Pothos generator output used by `@pothos/plugin-prisma`. Use one plugin per prog
 - `where` and `orderBy` use Prisma ORM 8's shapes, not Prisma Client's.
 - The `dmmf`, `exposeDescriptions` and `onUnusedQuery` plugin options are gone.
 - A `client` function also needs the base client's `context`. See
-  [Plugin options](./setup#plugin-options).
+  [Plugin options](/docs/plugins/prisma-next/setup#plugin-options).
 - `prismaObject` and `prismaNode` take no `include` or `findUnique`. Use `select`.
 - A connection helper's `getQuery` takes `(args, ctx)`, without `nestedSelection`.
 - `@pothos/plugin-prisma-utils` has no counterpart.
@@ -39,7 +39,7 @@ builder.prismaObjectField('User', 'fullName', (t) =>
 ```
 
 Use a type-level `select` for data shared by every field or authorization check on that type.
-[Selections](./objects#selections) covers both forms.
+[Selections](/docs/plugins/prisma-next/objects#selections) covers both forms.
 
 ## Update queries and mutations
 
@@ -59,11 +59,11 @@ builder.queryField('me', (t) =>
 If you already compose a native ORM query, return it from `collection`, for example
 `collection: () => db.orm.Post.where({ published: 1 })` for published posts.
 For writes, `resolve` receives the selected ORM query and lets you call `create`, `update`, or
-`delete` on it. See [Mutations](./objects#mutations) for complete examples and
-[Transactions](./transactions) for multi-step operations.
+`delete` on it. See [Mutations](/docs/plugins/prisma-next/objects#mutations) for complete examples and
+[Transactions](/docs/plugins/prisma-next/transactions) for multi-step operations.
 
 Custom `t.field` resolvers that return database rows should use
-[`collectionFromInfo`](./relations#returning-rows-from-other-fields) when loading those rows.
+[`collectionFromInfo`](/docs/plugins/prisma-next/relations#returning-rows-from-other-fields) when loading those rows.
 This loads the relations and other data the GraphQL query selects.
 
 ## Keep your connection queries
@@ -79,10 +79,10 @@ builder.prismaObjectField('User', 'postsConnection', (t) =>
 );
 ```
 
-The plugin adds a unique key to break ties. See [Ordering and cursors](./connections#ordering-and-cursors)
+The plugin adds a unique key to break ties. See [Ordering and cursors](/docs/plugins/prisma-next/connections#ordering-and-cursors)
 for nullable columns and supported sort fields. Root connections no longer take a `resolve` callback.
-Use [`collection`](./connections#use-a-custom-collection) for checks before loading, and
-[connection helpers](./connections#custom-connections) when a custom resolver needs the loaded rows.
+Use [`collection`](/docs/plugins/prisma-next/connections#use-a-custom-collection) for checks before loading, and
+[connection helpers](/docs/plugins/prisma-next/connections#custom-connections) when a custom resolver needs the loaded rows.
 
 ## Adapt custom relation fields
 
@@ -90,5 +90,5 @@ A filtered count now takes `query: { where }`, for example
 `t.relationCount('posts', { query: { where: { published: 1 } } })`.
 
 For a relation with custom resolver logic, use `t.field` with a `select`.
-[`nestedSelection`](./indirect-relations) loads the relations requested beneath that field, and
+[`nestedSelection`](/docs/plugins/prisma-next/indirect-relations) loads the relations requested beneath that field, and
 takes its options in one object, such as `nestedSelection({ path: ['post'] })`.

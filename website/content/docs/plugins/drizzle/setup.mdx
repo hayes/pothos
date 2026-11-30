@@ -42,7 +42,7 @@ from the dialect used by your client (`sqlite-core` above, or `pg-core` / `mysql
 may also be a function `(ctx) => db` for a request-specific client. The examples use
 [request context](/docs/guide/context) to supply the current `userId`.
 
-Use this builder to [define GraphQL types and fields](./objects), then call `builder.toSchema()`.
+Use this builder to [define GraphQL types and fields](/docs/plugins/drizzle/objects), then call `builder.toSchema()`.
 
 ## Integration with other plugins
 
@@ -59,7 +59,7 @@ relay: { nodesOnConnection: true },
 `nodesOnConnection` adds the `nodes` convenience field used in these guides. Without it,
 select `edges { node { ... } }` instead.
 
-The [with-input plugin](../with-input) is another optional integration. To use
+The [with-input plugin](/docs/plugins/with-input) is another optional integration. To use
 `t.drizzleFieldWithInput`, install `@pothos/plugin-with-input`, import it, and add it to the
 builder's plugins:
 
@@ -79,9 +79,9 @@ plugins: [RelayPlugin, WithInputPlugin, DrizzlePlugin],
 - `defaultConnectionSize` / `maxConnectionSize`: the page size a connection uses when the query
   does not ask for one (defaults to 20), and the largest size it will accept (defaults to 100).
   Both can also be set per field with `defaultSize` and `maxSize`.
-- `filterConnectionTotalCount`: see [Connection totalCount](./connections#connection-totalcount).
+- `filterConnectionTotalCount`: see [Connection totalCount](/docs/plugins/drizzle/connections#connection-totalcount).
 - `skipDeferredFragments`: selections inside a `@defer` fragment are left out of the planned query
-  by default, and the fragment's fields are loaded through [fallback queries](./relations#fallback-queries)
+  by default, and the fragment's fields are loaded through [fallback queries](/docs/plugins/drizzle/relations#fallback-queries)
   when it resolves. Set this to `false` to plan deferred selections with the rest of the query.
 
 `skipDeferredFragments` controls query planning; it does not enable incremental execution. The application

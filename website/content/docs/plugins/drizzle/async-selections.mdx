@@ -8,7 +8,7 @@ relation query must await request data before returning its query options.
 
 ## Async selections
 
-Use the client and relations configured in [Setup](./setup). The context method below supplies
+Use the client and relations configured in [Setup](/docs/plugins/drizzle/setup). The context method below supplies
 a preview size loaded asynchronously, for example from account settings:
 
 ```ts
@@ -101,5 +101,5 @@ spreading its result: an async `query` callback makes resolution asynchronous. R
 result directly from a GraphQL resolver remains supported.
 
 The connection-helper excerpt uses the Post attachments relation and `attachments` helper from
-[Connection helpers](./connection-helpers). Request-context
+[Connection helpers](/docs/plugins/drizzle/connection-helpers). Request-context
 methods must be supplied by the application; they are not created by declaring the Context type.

@@ -4,7 +4,7 @@ description: Adding relations to prisma objects
 ---
 
 Use `t.relation` to expose relations between models. This example uses the client and authenticated
-`userId` context from [Setup](./setup):
+`userId` context from [Setup](/docs/plugins/prisma/setup):
 
 ```typescript
 builder.queryType({
@@ -198,11 +198,11 @@ builder.prismaObject('User', {
 ## Published posts and profiles
 
 In a publishing API, a public author page exposes published posts and an optional profile.
-Drafts belong on the [private viewer](./variants#the-authors-writing-desk). Filtering the list and
+Drafts belong on the [private viewer](/docs/plugins/prisma/variants#the-authors-writing-desk). Filtering the list and
 its count consistently prevents the count from revealing unpublished posts. Sorting by both the
 timestamp and ID makes the order deterministic when two posts share a timestamp.
 
-The following type is used by the nullable `author` lookup in [Objects](./objects#a-nullable-author-lookup):
+The following type is used by the nullable `author` lookup in [Objects](/docs/plugins/prisma/objects#a-nullable-author-lookup):
 
 <include cwd lang="typescript">local-examples/prisma/schema.ts#user</include>
 
