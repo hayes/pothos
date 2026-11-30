@@ -3,7 +3,6 @@ import type { GraphQLFieldResolver, GraphQLResolveInfo } from 'graphql';
 import type {
   FieldAuthScopes,
   FieldGrantScopes,
-  GrantTarget,
   ResolveStep,
   TypeAuthScopes,
   TypeGrantScopes,
@@ -32,11 +31,11 @@ function typeScopeInfo(
 }
 
 /**
- * The object a type check is for. A field check's `info.path` is a field of the object; `isTypeOf`
- * gets the `info` of the field returning it.
+ * The response path of the object a type check is for. A field check's `info.path` is a field of
+ * the object; `isTypeOf` gets the `info` of the field returning it.
  */
-function grantTarget(info: GraphQLResolveInfo, forField: boolean): GrantTarget {
-  return { path: forField ? info.path.prev : info.path, typeGrants: false };
+function objectPath(info: GraphQLResolveInfo, forField: boolean) {
+  return forField ? info.path.prev : info.path;
 }
 
 // Scopes from an interface run once for each implementing object type, and their functions see
@@ -62,7 +61,7 @@ export function createTypeAuthScopesStep<Types extends SchemaTypes>(
           authScopes,
           cacheKey,
           parent,
-          grantTarget(info, forField),
+          state.fieldGrants(objectPath(info, forField)),
           () => typeScopeInfo(info, objectType, forField),
         ),
       errorMessage: `Not authorized to read fields for ${type}`,
@@ -72,32 +71,16 @@ export function createTypeAuthScopesStep<Types extends SchemaTypes>(
   return {
     key: typeAuthScopesStepKey(type),
     run: (state, _parent, _args, _context, info) =>
-      state.evaluateScopeMapFor(authScopes, grantTarget(info, forField)),
+      state.evaluateScopeMap(authScopes, state.fieldGrants(objectPath(info, forField))),
     errorMessage: `Not authorized to read fields for ${type}`,
-  };
-}
-
-/** Saves the object's grants from `type` at its path, for the checks of the object's fields. */
-export function createTypeGrantScopesStep<Types extends SchemaTypes>(
-  grantScopes: TypeGrantScopes<Types, unknown>,
-  type: string,
-  objectType: string,
-): ResolveStep<Types> {
-  const key = typeScopeCacheKey(type, objectType);
-
-  return {
-    readsParent: true,
-    run: (state, parent, _args, context, info, _setResolved, source) =>
-      state.grantTypeScopes(key, source, info.path.prev, () => grantScopes(parent, context, info)),
-    errorMessage: `Unknown error creating grants for ${type}`,
   };
 }
 
 /**
  * Computes the object's grants from `type` in `isTypeOf`, which only knows the path of the field
- * returning the object. The object's fields save them, with `createSaveTypeGrantsStep`.
+ * returning the object. Its fields save them, with `createTypeGrantScopesStep`.
  */
-export function createCacheTypeGrantsStep<Types extends SchemaTypes>(
+export function createComputeTypeGrantsStep<Types extends SchemaTypes>(
   grantScopes: TypeGrantScopes<Types, unknown>,
   type: string,
   objectType: string,
@@ -108,7 +91,7 @@ export function createCacheTypeGrantsStep<Types extends SchemaTypes>(
     readsParent: true,
     run: (state, parent, _args, context, info, _setResolved, source) =>
       completeValue(
-        state.cacheTypeGrants(key, source, () =>
+        state.typeGrantsFor(key, source, () =>
           grantScopes(parent, context, typeScopeInfo(info, objectType, false)),
         ),
         () => null,
@@ -118,18 +101,27 @@ export function createCacheTypeGrantsStep<Types extends SchemaTypes>(
 }
 
 /**
- * Saves the object's grants from `type`, computed in `isTypeOf`, at its path. If `isTypeOf` saw a
- * different value, as when a plugin listed before scope-auth replaces the parent, there are none.
+ * Saves the object's grants from `type` at its path, for its fields' checks. With `grantScopes` the
+ * step computes them if needed; without, it saves what `isTypeOf` computed for the same value.
  */
-export function createSaveTypeGrantsStep<Types extends SchemaTypes>(
+export function createTypeGrantScopesStep<Types extends SchemaTypes>(
   type: string,
   objectType: string,
+  grantScopes?: TypeGrantScopes<Types, unknown>,
 ): ResolveStep<Types> {
   const key = typeScopeCacheKey(type, objectType);
 
   return {
-    run: (state, _parent, _args, _context, info, _setResolved, source) =>
-      state.grantTypeScopes(key, source, info.path.prev, () => []),
+    readsParent: !!grantScopes,
+    run: (state, parent, _args, context, info, _setResolved, source) =>
+      completeValue(
+        state.typeGrantsFor(
+          key,
+          source,
+          grantScopes && (() => grantScopes(parent, context, info)),
+        ) ?? [],
+        (scopes) => state.saveTypeGrants(scopes, info.path.prev),
+      ),
     errorMessage: `Unknown error creating grants for ${type}`,
   };
 }
@@ -146,10 +138,12 @@ export function createFieldAuthScopesStep<Types extends SchemaTypes>(
         const scopeMap = authScopes(parent as {}, args, context, info);
 
         if (isThenable(scopeMap)) {
-          return scopeMap.then((resolved) => state.evaluateScopeMap(resolved, info));
+          return scopeMap.then((resolved) =>
+            state.evaluateScopeMap(resolved, state.objectGrants(info.path.prev)),
+          );
         }
 
-        return state.evaluateScopeMap(scopeMap, info);
+        return state.evaluateScopeMap(scopeMap, state.objectGrants(info.path.prev));
       },
     };
   }
@@ -157,7 +151,8 @@ export function createFieldAuthScopesStep<Types extends SchemaTypes>(
   return {
     errorMessage: (_parent, _args, _context, info) =>
       `Not authorized to resolve ${info.parentType}.${info.fieldName}`,
-    run: (state, _parent, _args, _context, info) => state.evaluateScopeMap(authScopes, info),
+    run: (state, _parent, _args, _context, info) =>
+      state.evaluateScopeMap(authScopes, state.objectGrants(info.path.prev)),
   };
 }
 

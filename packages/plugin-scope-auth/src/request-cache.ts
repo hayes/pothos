@@ -1,5 +1,4 @@
 import {
-  completeValue,
   createContextCache,
   isThenable,
   type MaybePromise,
@@ -7,17 +6,16 @@ import {
   PothosValidationError,
   type SchemaTypes,
 } from '@pothos/core';
-import type { GraphQLResolveInfo } from 'graphql';
 import {
   type AuthFailure,
   AuthScopeFailureType,
   type AuthScopeMap,
-  type GrantTarget,
+  type GrantedScopes,
   type ScopeLoaderMap,
   type TypeAuthScopesFunction,
   type TypeScopeInfo,
 } from './types.js';
-import { cacheKey, canCache } from './util.js';
+import { cacheKey, readsGrants } from './util.js';
 
 const contextCache = createContextCache(() => new WeakMap<object, RequestCache<SchemaTypes>>());
 
@@ -32,17 +30,17 @@ export default class RequestCache<Types extends SchemaTypes> {
 
   typeCache = new Map<
     string,
-    Map<unknown, (target: GrantTarget) => MaybePromise<AuthFailure | null>>
+    Map<unknown, (granted: GrantedScopes) => MaybePromise<AuthFailure | null>>
   >();
 
   // Grants of fields for the objects they return, by the field's response path.
-  grantCache = new Map<string, Set<string>>();
+  fieldGrantsByPath = new Map<string, Set<string>>();
 
   // Grants of an object's types for its fields, by the object's response path.
-  typeGrantCache = new Map<string, Set<string>>();
+  typeGrantsByPath = new Map<string, Set<string>>();
 
-  // The grants of each type for each object, by the value GraphQL passed, so they're computed once.
-  typeGrants = new Map<string, Map<unknown, MaybePromise<readonly string[]>>>();
+  // Each type's grants for each object, by the value GraphQL passed, so they're computed once.
+  typeGrantsBySource = new Map<string, Map<unknown, MaybePromise<readonly string[]>>>();
 
   scopes?: MaybePromise<ScopeLoaderMap<Types>>;
 
@@ -104,21 +102,58 @@ export default class RequestCache<Types extends SchemaTypes> {
   }
 
   saveGrantedScopes(scopes: readonly string[], path: Path | undefined) {
-    addScopes(this.grantCache, cacheKey(path), scopes);
+    addScopes(this.fieldGrantsByPath, cacheKey(path), scopes);
 
     return null;
   }
 
-  /** Whether the object of the field at `path` was granted `scope`. */
-  testGrantedScopes(scope: string, path: Path) {
-    return this.testGrantedScopesFor(scope, { path: path.prev, typeGrants: true });
+  saveTypeGrants(scopes: readonly string[], path: Path | undefined) {
+    addScopes(this.typeGrantsByPath, cacheKey(path), scopes);
+
+    return null;
   }
 
-  testGrantedScopesFor(scope: string, { path, typeGrants }: GrantTarget) {
-    if (typeGrants && this.typeGrantCache.get(cacheKey(path))?.has(scope)) {
-      return true;
+  /** The grants of the field that returned the object at `path`. */
+  fieldGrants(path: Path | undefined): GrantedScopes {
+    return (scope) => this.hasFieldGrant(path, scope);
+  }
+
+  /** The grants of the object at `path`: the field's that returned it, and its types'. */
+  objectGrants(path: Path | undefined): GrantedScopes {
+    return (scope) =>
+      !!this.typeGrantsByPath.get(cacheKey(path))?.has(scope) || this.hasFieldGrant(path, scope);
+  }
+
+  /**
+   * A type's grants for an object. They're computed with `compute` the first time, and missing if
+   * there's nothing cached and no `compute`.
+   */
+  typeGrantsFor(
+    key: string,
+    source: unknown,
+    compute?: () => MaybePromise<readonly string[]>,
+  ): MaybePromise<readonly string[]> | undefined {
+    const bySource = getOrCreate(this.typeGrantsBySource, key, () => new Map());
+
+    if (compute && !bySource.has(source)) {
+      const scopes = compute();
+
+      bySource.set(
+        source,
+        isThenable(scopes)
+          ? scopes.then((resolved) => {
+              bySource.set(source, resolved);
+
+              return resolved;
+            })
+          : scopes,
+      );
     }
 
+    return bySource.get(source);
+  }
+
+  private hasFieldGrant(path: Path | undefined, scope: string) {
     // The field that returned the object: its path without the indexes of any lists.
     let fieldPath = path;
 
@@ -126,43 +161,7 @@ export default class RequestCache<Types extends SchemaTypes> {
       fieldPath = fieldPath.prev;
     }
 
-    return this.grantCache.get(cacheKey(fieldPath))?.has(scope) ?? false;
-  }
-
-  /** Saves a type's grants for an object at its path, computing them once per object. */
-  grantTypeScopes(
-    key: string,
-    source: unknown,
-    path: Path | undefined,
-    compute: () => MaybePromise<readonly string[]>,
-  ) {
-    return completeValue(this.cacheTypeGrants(key, source, compute), (scopes) => {
-      addScopes(this.typeGrantCache, cacheKey(path), scopes);
-
-      return null;
-    });
-  }
-
-  cacheTypeGrants(
-    key: string,
-    source: unknown,
-    compute: () => MaybePromise<readonly string[]>,
-  ): MaybePromise<readonly string[]> {
-    let bySource = this.typeGrants.get(key);
-
-    if (!bySource) {
-      bySource = new Map();
-      this.typeGrants.set(key, bySource);
-    }
-
-    let scopes = bySource.get(source);
-
-    if (!scopes) {
-      scopes = compute();
-      bySource.set(source, scopes);
-    }
-
-    return scopes;
+    return !!this.fieldGrantsByPath.get(cacheKey(fieldPath))?.has(scope);
   }
 
   evaluateScopeLoader<T extends keyof Types['AuthScopes']>(
@@ -249,7 +248,7 @@ export default class RequestCache<Types extends SchemaTypes> {
   evaluateScopeMapWithScopes(
     { $all, $any, $granted, ...map }: AuthScopeMap<Types>,
     scopes: ScopeLoaderMap<Types>,
-    target: GrantTarget | undefined,
+    granted: GrantedScopes | undefined,
     forAll: boolean,
   ): MaybePromise<AuthFailure | null> {
     const scopeNames = Object.keys(map) as (keyof typeof map)[];
@@ -305,7 +304,7 @@ export default class RequestCache<Types extends SchemaTypes> {
 
     try {
       if ($granted) {
-        const result = !!target && this.testGrantedScopesFor($granted, target);
+        const result = !!granted?.($granted);
 
         if (result && !forAll) {
           return null;
@@ -324,7 +323,7 @@ export default class RequestCache<Types extends SchemaTypes> {
       }
 
       if ($any) {
-        const anyResult = this.evaluateScopeMapFor($any, target, false);
+        const anyResult = this.evaluateScopeMap($any, granted, false);
 
         if (isThenable(anyResult)) {
           promises.push(anyResult);
@@ -340,7 +339,7 @@ export default class RequestCache<Types extends SchemaTypes> {
       }
 
       if ($all) {
-        const allResult = this.evaluateScopeMapFor($all, target, true);
+        const allResult = this.evaluateScopeMap($all, granted, true);
 
         if (isThenable(allResult)) {
           promises.push(allResult);
@@ -406,22 +405,10 @@ export default class RequestCache<Types extends SchemaTypes> {
     }
   }
 
-  /** Evaluates `map` for the field at `info.path`. */
+  /** Evaluates `map`, with `granted` for `$granted`, which fails without it. */
   evaluateScopeMap(
     map: AuthScopeMap<Types> | boolean,
-    info?: GraphQLResolveInfo,
-    forAll = this.defaultStrategy === 'all',
-  ): MaybePromise<AuthFailure | null> {
-    return this.evaluateScopeMapFor(
-      map,
-      info && { path: info.path.prev, typeGrants: true },
-      forAll,
-    );
-  }
-
-  evaluateScopeMapFor(
-    map: AuthScopeMap<Types> | boolean,
-    target: GrantTarget | undefined,
+    granted?: GrantedScopes,
     forAll = this.defaultStrategy === 'all',
   ): MaybePromise<AuthFailure | null> {
     if (typeof map === 'boolean') {
@@ -437,10 +424,11 @@ export default class RequestCache<Types extends SchemaTypes> {
 
     if (!strategyCache?.has(forAll)) {
       const result = this.withScopes((scopes) =>
-        this.evaluateScopeMapWithScopes(map, scopes, target, forAll),
+        this.evaluateScopeMapWithScopes(map, scopes, granted, forAll),
       );
 
-      if (canCache(map)) {
+      // The result of a map using `$granted` depends on the object.
+      if (!readsGrants(map)) {
         if (!strategyCache) {
           strategyCache = new Map();
           this.mapCache.set(map, strategyCache);
@@ -459,7 +447,7 @@ export default class RequestCache<Types extends SchemaTypes> {
     authScopes: TypeAuthScopesFunction<Types, unknown>,
     type: string,
     parent: unknown,
-    target: GrantTarget,
+    granted: GrantedScopes,
     typeInfo: () => TypeScopeInfo,
   ) {
     const { typeCache } = this;
@@ -485,15 +473,15 @@ export default class RequestCache<Types extends SchemaTypes> {
           error: error as Error,
         }));
 
-        return cache.get(parent)!(target);
+        return cache.get(parent)!(granted);
       }
 
-      // Cache the function result, but evaluate grants against each response path.
-      // evaluateScopeMap still caches maps whose outcome is independent of the path.
-      cache.set(parent, (currentTarget) => {
+      // Cache the function result, but evaluate `$granted` for each object.
+      // evaluateScopeMap still caches maps that don't use it.
+      cache.set(parent, (currentGranted) => {
         if (isThenable(result)) {
           const promise = result.then((resolved) =>
-            this.evaluateScopeMapFor(resolved, currentTarget),
+            this.evaluateScopeMap(resolved, currentGranted),
           );
 
           return this.treatErrorsAsUnauthorized
@@ -504,22 +492,29 @@ export default class RequestCache<Types extends SchemaTypes> {
             : promise;
         }
 
-        return this.evaluateScopeMapFor(result, currentTarget);
+        return this.evaluateScopeMap(result, currentGranted);
       });
     }
 
-    return cache.get(parent)!(target);
+    return cache.get(parent)!(granted);
   }
 }
 
-function addScopes(cache: Map<string, Set<string>>, key: string, scopes: readonly string[]) {
-  const set = cache.get(key);
+function getOrCreate<K, V>(map: Map<K, V>, key: K, create: () => V) {
+  let value = map.get(key);
 
-  if (set) {
-    for (const scope of scopes) {
-      set.add(scope);
-    }
-  } else {
-    cache.set(key, new Set(scopes));
+  if (value === undefined) {
+    value = create();
+    map.set(key, value);
+  }
+
+  return value;
+}
+
+function addScopes(cache: Map<string, Set<string>>, key: string, scopes: readonly string[]) {
+  const set = getOrCreate(cache, key, () => new Set<string>());
+
+  for (const scope of scopes) {
+    set.add(scope);
   }
 }

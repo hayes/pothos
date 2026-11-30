@@ -19,11 +19,10 @@ import { isTypeOfHelper } from './is-type-of-helper.js';
 import RequestCache from './request-cache.js';
 import { resolveHelper } from './resolve-helper.js';
 import {
-  createCacheTypeGrantsStep,
+  createComputeTypeGrantsStep,
   createFieldAuthScopesStep,
   createFieldGrantScopesStep,
   createResolveStep,
-  createSaveTypeGrantsStep,
   createTypeAuthScopesStep,
   createTypeGrantScopesStep,
   typeAuthScopesStepKey,
@@ -173,19 +172,14 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
       return isTypeOf;
     }
 
-    const shouldRunTypeScopes =
-      typeConfig.pothosOptions.runScopesOnType ??
-      this.builder.options.scopeAuth?.runScopesOnType ??
-      false;
-
-    if (!shouldRunTypeScopes) {
+    if (this.runTypeScopesOnField(typeConfig)) {
       return isTypeOf;
     }
 
     const steps = [
       ...this.createStepsForType(typeConfig, typeConfig.name, { forField: false }),
       ...this.grantSources(typeConfig).map(({ type, grantScopes }) =>
-        createCacheTypeGrantsStep(grantScopes, type, typeConfig.name),
+        createComputeTypeGrantsStep(grantScopes, type, typeConfig.name),
       ),
     ];
 
@@ -251,14 +245,14 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
     return steps;
   }
 
-  interfaceConfigs(typeConfig: FieldParentTypeConfig) {
+  private interfaceConfigs(typeConfig: FieldParentTypeConfig) {
     return typeConfig.kind === 'Object' || typeConfig.kind === 'Interface'
       ? typeConfig.interfaces.map((iface) => this.buildCache.getTypeConfig(iface, 'Interface'))
       : [];
   }
 
-  /** The grant scopes of an object, its own and its interfaces'. Skipping scopes doesn't skip them. */
-  grantSources(typeConfig: FieldParentTypeConfig) {
+  /** An object's grant scopes, its own and its interfaces'. Skip options don't apply to grants. */
+  private grantSources(typeConfig: FieldParentTypeConfig) {
     return [typeConfig, ...this.interfaceConfigs(typeConfig)].flatMap(({ name, pothosOptions }) =>
       pothosOptions.grantScopes
         ? [
@@ -272,16 +266,21 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
   }
 
   /**
-   * Steps that save an object's type grants at its path, for a field whose checks could read them.
-   * Types that run their scopes in `isTypeOf` compute the grants there.
+   * Steps that save an object's type grants for a field whose checks could read them. Objects that
+   * run their scopes in `isTypeOf` compute the grants there; others in the field.
    */
-  createTypeGrantSteps(typeConfig: FieldParentTypeConfig): ResolveStep<Types>[] {
-    const inIsTypeOf = !this.runTypeScopesOnField(typeConfig);
+  private createTypeGrantSteps(
+    typeConfig: FieldParentTypeConfig,
+    fieldScopes: (FieldAuthScopes<Types, {}, {}> | undefined)[],
+  ): ResolveStep<Types>[] {
+    if (!fieldScopes.some(mayReadGrants)) {
+      return [];
+    }
+
+    const computeInField = this.runTypeScopesOnField(typeConfig);
 
     return this.grantSources(typeConfig).map(({ type, grantScopes }) =>
-      inIsTypeOf
-        ? createSaveTypeGrantsStep(type, typeConfig.name)
-        : createTypeGrantScopesStep(grantScopes, type, typeConfig.name),
+      createTypeGrantScopesStep(type, typeConfig.name, computeInField ? grantScopes : undefined),
     );
   }
 
@@ -360,9 +359,12 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
     const steps: ResolveStep<Types>[] = [...stepsForType];
 
     if (!authorizedOnSubscribe) {
-      if ([...(withAuthScopes ?? []), fieldAuthScopes].some(mayReadGrants)) {
-        steps.push(...this.createTypeGrantSteps(objectTypeConfig));
-      }
+      steps.push(
+        ...this.createTypeGrantSteps(objectTypeConfig, [
+          ...(withAuthScopes ?? []),
+          fieldAuthScopes,
+        ]),
+      );
 
       for (const scopes of withAuthScopes ?? []) {
         steps.push(createFieldAuthScopesStep(scopes));
@@ -409,9 +411,9 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
 
     const steps: ResolveStep<Types>[] = [...stepsForType];
 
-    if ([...(withAuthScopes ?? []), fieldAuthScopes].some(mayReadGrants)) {
-      steps.push(...this.createTypeGrantSteps(typeConfig));
-    }
+    steps.push(
+      ...this.createTypeGrantSteps(typeConfig, [...(withAuthScopes ?? []), fieldAuthScopes]),
+    );
 
     for (const scopes of withAuthScopes ?? []) {
       steps.push(createFieldAuthScopesStep(scopes));

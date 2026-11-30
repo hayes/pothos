@@ -214,7 +214,14 @@ describe.each<Mode>([
     interfaces: [Content],
     isTypeOf: () => true,
     grantScopes: () => ['fromObject'],
-    authScopes: { $any: { $granted: 'fromInterface', $all: { $granted: 'fromQuery' } } },
+    // A scope map has one `$granted`, so the others are nested.
+    authScopes: {
+      $any: {
+        $granted: 'fromObject',
+        $any: { $granted: 'fromInterface' },
+        $all: { $granted: 'fromQuery' },
+      },
+    },
     fields: (t) => ({
       checked: t.string({
         nullable: true,
@@ -246,5 +253,42 @@ describe.each<Mode>([
     expect(result.errors?.map((error) => error.message)).toEqual([
       'Not authorized to read fields for Article',
     ]);
+  });
+});
+
+describe.each<Mode>(['fields', 'object'])('skipInterfaceScopes (runScopesOnType on %s)', (mode) => {
+  const builder = new SchemaBuilder<{ Context: {}; AuthScopes: { denied: boolean } }>({
+    plugins: [ScopeAuthPlugin],
+    prisma: { client: db, dmmf: getDatamodel() },
+    scopeAuth: { authScopes: () => ({ denied: false }) },
+  });
+
+  const Content = builder.interfaceRef<Row>('Content').implement({
+    resolveType: () => 'Article',
+    authScopes: { denied: true },
+    grantScopes: () => ['fromInterface'],
+    fields: (t) => ({ id: t.exposeInt('id') }),
+  });
+
+  const Article = builder.objectRef<Row>('Article').implement({
+    runScopesOnType: mode === 'object' ? true : undefined,
+    interfaces: [Content],
+    isTypeOf: () => true,
+    skipInterfaceScopes: true,
+    fields: (t) => ({
+      own: t.string({ authScopes: { $granted: 'fromInterface' }, resolve: () => 'own' }),
+    }),
+  });
+
+  builder.queryType({
+    fields: (t) => ({ article: t.field({ type: Article, resolve: () => open }) }),
+  });
+
+  const schema = builder.toSchema();
+
+  it("skips the interface's checks but keeps its grants", async () => {
+    const result = await graphql({ schema, source: '{ article { id own } }', contextValue: {} });
+
+    expect(result).toEqual({ data: { article: { id: 1, own: 'own' } } });
   });
 });

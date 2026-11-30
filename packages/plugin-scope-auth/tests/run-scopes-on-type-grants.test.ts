@@ -1,5 +1,5 @@
-import SchemaBuilder from '@pothos/core';
-import { graphql } from 'graphql';
+import SchemaBuilder, { type MaybePromise } from '@pothos/core';
+import { graphql, parse, subscribe } from 'graphql';
 import { vi } from 'vitest';
 import { getDatamodel } from '../prisma/generated';
 import ScopeAuthPlugin from '../src';
@@ -113,6 +113,15 @@ function createListSchema({
         authScopes: { $granted: 'readSecret' },
         resolve: (row) => `secret ${row.id}`,
       }),
+      withAuthSecret: t.withAuth({ $granted: 'readSecret' }).string({
+        nullable: true,
+        resolve: (row) => `withAuth ${row.id}`,
+      }),
+      anySecret: t.string({
+        nullable: true,
+        authScopes: { $any: { denied: true, $granted: 'readSecret' } },
+        resolve: (row) => `any ${row.id}`,
+      }),
     }),
   });
 
@@ -157,19 +166,32 @@ describe.each([
   it("applies a row's type grants to its own fields only", async () => {
     const result = await graphql({
       schema,
-      source: '{ rows { id secret } }',
+      source: '{ rows { id secret withAuthSecret anySecret } }',
       contextValue: {},
     });
 
     expect(result.data).toEqual({
       rows: [
-        { id: 1, secret: 'secret 1' },
-        { id: 2, secret: null },
+        { id: 1, secret: 'secret 1', withAuthSecret: 'withAuth 1', anySecret: 'any 1' },
+        { id: 2, secret: null, withAuthSecret: null, anySecret: null },
       ],
     });
     expect(result.errors?.map((error) => error.message)).toEqual([
       'Not authorized to resolve Row.secret',
+      'Not authorized to resolve Row.withAuthSecret',
+      'Not authorized to resolve Row.anySecret',
     ]);
+  });
+
+  // Each field on its own, so no other field has saved the row's grants.
+  it.each([
+    'secret',
+    'withAuthSecret',
+    'anySecret',
+  ])('saves type grants for a field whose only check reads them: %s', async (field) => {
+    const result = await graphql({ schema, source: `{ rows { ${field} } }`, contextValue: {} });
+
+    expect(result.data?.rows).toEqual([{ [field]: expect.any(String) }, { [field]: null }]);
   });
 
   it("does not admit a row through another row's type grants", async () => {
@@ -208,16 +230,8 @@ describe.each([
   });
 });
 
-describe('type grants computed in isTypeOf', () => {
-  it.each([
-    false,
-    true,
-  ])('runs grantScopes once per row, and fields do not reload the parent (async: %s)', async (async) => {
-    const grantScopes = vi.fn((row: Row) => {
-      const scopes = row.open ? ['readSecret'] : [];
-
-      return async ? Promise.resolve(scopes) : scopes;
-    });
+describe.each([false, true])('type grants (runScopesOnType: %s)', (runScopesOnType) => {
+  function createSchema(grantScopes: (row: Row) => MaybePromise<string[]>) {
     const loadParent = vi.fn((parent: unknown) => Promise.resolve({ ...(parent as Row) }));
     const builder = new SchemaBuilder<{ Context: {}; AuthScopes: { denied: boolean } }>({
       plugins: [ScopeAuthPlugin],
@@ -225,7 +239,8 @@ describe('type grants computed in isTypeOf', () => {
       scopeAuth: { authScopes: () => ({ denied: false }) },
     });
     const Row = builder.objectRef<Row>('Row').implement({
-      runScopesOnType: true,
+      runScopesOnType,
+      // Returns a new object each time.
       extensions: { pothosScopeAuthParent: loadParent },
       grantScopes,
       fields: (t) => ({
@@ -243,11 +258,28 @@ describe('type grants computed in isTypeOf', () => {
       }),
     });
     builder.queryType({
-      fields: (t) => ({ rows: t.field({ type: [Row], resolve: () => rows }) }),
+      fields: (t) => ({
+        rows: t.field({
+          type: [Row],
+          nullable: { list: false, items: true },
+          resolve: () => rows,
+        }),
+      }),
     });
 
+    return { schema: builder.toSchema(), loadParent };
+  }
+
+  it.each([false, true])('runs grantScopes once per row (async: %s)', async (async) => {
+    const grantScopes = vi.fn((row: Row) => {
+      const scopes = row.open ? ['readSecret'] : [];
+
+      return async ? Promise.resolve(scopes) : scopes;
+    });
+    const { schema, loadParent } = createSchema(grantScopes);
+
     const result = await graphql({
-      schema: builder.toSchema(),
+      schema,
       source: '{ rows { id secret other } }',
       contextValue: {},
     });
@@ -259,6 +291,76 @@ describe('type grants computed in isTypeOf', () => {
       ],
     });
     expect(grantScopes).toHaveBeenCalledTimes(2);
-    expect(loadParent).toHaveBeenCalledTimes(2);
+    // In `isTypeOf` only `isTypeOf` loads the parent; otherwise each field whose checks read grants.
+    expect(loadParent).toHaveBeenCalledTimes(runScopesOnType ? 2 : 4);
+  });
+
+  it.each([false, true])('reports an error from grantScopes (async: %s)', async (async) => {
+    const { schema } = createSchema(() => {
+      if (async) {
+        return Promise.reject(new Error('boom'));
+      }
+
+      throw new Error('boom');
+    });
+
+    const result = await graphql({ schema, source: '{ rows { id secret } }', contextValue: {} });
+
+    // `isTypeOf` nulls the object; a field nulls itself.
+    expect(result.data).toEqual({
+      rows: runScopesOnType
+        ? [null, null]
+        : [
+            { id: 1, secret: null },
+            { id: 2, secret: null },
+          ],
+    });
+    expect(result.errors?.map((error) => error.message)).toEqual(['boom', 'boom']);
+  });
+});
+
+describe('Subscription type grants', () => {
+  const builder = new SchemaBuilder<{ Context: { granted: boolean }; AuthScopes: {} }>({
+    plugins: [ScopeAuthPlugin],
+    prisma: { client: db, dmmf: getDatamodel() },
+    scopeAuth: { authScopes: () => ({}), authorizeOnSubscribe: true },
+  });
+
+  builder.queryType({ fields: (t) => ({ ok: t.boolean({ resolve: () => true }) }) });
+  builder.subscriptionType({
+    grantScopes: (_root, context) => (context.granted ? ['subscribe'] : []),
+    fields: (t) => ({
+      count: t.int({
+        authScopes: { $granted: 'subscribe' },
+        subscribe: async function* () {
+          yield await Promise.resolve(1);
+        },
+        resolve: (value: number) => value,
+      }),
+    }),
+  });
+
+  const schema = builder.toSchema();
+
+  it.each([
+    true,
+    false,
+  ])('applies to checks run when subscribing (granted: %s)', async (granted) => {
+    const result = await subscribe({
+      schema,
+      document: parse('subscription { count }'),
+      contextValue: { granted },
+    });
+
+    if (granted) {
+      const iterator = result as AsyncGenerator;
+
+      expect((await iterator.next()).value).toEqual({ data: { count: 1 } });
+      await iterator.return(undefined);
+    } else {
+      expect((result as { errors?: { message: string }[] }).errors?.map((e) => e.message)).toEqual([
+        'Not authorized to resolve Subscription.count',
+      ]);
+    }
   });
 });
