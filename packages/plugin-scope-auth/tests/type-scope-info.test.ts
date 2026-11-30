@@ -188,8 +188,11 @@ describe('type scope info', () => {
     ]);
   });
 
-  it('passes the concrete object type to interface grantScopes', async () => {
-    const { schema } = createSchema();
+  it.each([
+    false,
+    true,
+  ])('passes the concrete object type to interface grantScopes (runScopesOnType: %s)', async (runScopesOnType) => {
+    const { schema } = createSchema({ runScopesOnType });
 
     const { result, calls } = await run(
       schema,

@@ -1,6 +1,6 @@
 import type { Path, PothosFieldConfig, SchemaTypes } from '@pothos/core';
 
-import type { AuthScopeMap, FieldAuthScopes } from './index.js';
+import type { AuthScopeMap, FieldAuthScopes } from './types.js';
 
 /** Whether a scope map uses `$granted`, at any depth. */
 export function readsGrants<Types extends SchemaTypes>(map: AuthScopeMap<Types>): boolean {

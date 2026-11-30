@@ -141,9 +141,6 @@ export interface ForbiddenResult {
   failure: AuthFailure;
 }
 
-/** Whether a scope was granted to the object a check is for. */
-export type GrantedScopes = (scope: string) => boolean;
-
 export interface ResolveStep<Types extends SchemaTypes> {
   key?: string;
   /** Whether the step reads the parent, which it then gets from `pothosScopeAuthParent`. */

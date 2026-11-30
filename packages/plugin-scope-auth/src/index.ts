@@ -23,8 +23,8 @@ import {
   createFieldAuthScopesStep,
   createFieldGrantScopesStep,
   createResolveStep,
+  createSaveTypeGrantsStep,
   createTypeAuthScopesStep,
-  createTypeGrantScopesStep,
   typeAuthScopesStepKey,
 } from './steps.js';
 import type {
@@ -280,7 +280,7 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
     const computeInField = this.runTypeScopesOnField(typeConfig);
 
     return this.grantSources(typeConfig).map(({ type, grantScopes }) =>
-      createTypeGrantScopesStep(type, typeConfig.name, computeInField ? grantScopes : undefined),
+      createSaveTypeGrantsStep(type, typeConfig.name, computeInField ? grantScopes : undefined),
     );
   }
 

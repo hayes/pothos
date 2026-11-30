@@ -78,7 +78,7 @@ export function createTypeAuthScopesStep<Types extends SchemaTypes>(
 
 /**
  * Computes the object's grants from `type` in `isTypeOf`, which only knows the path of the field
- * returning the object. Its fields save them, with `createTypeGrantScopesStep`.
+ * returning the object. Its fields save them, with `createSaveTypeGrantsStep`.
  */
 export function createComputeTypeGrantsStep<Types extends SchemaTypes>(
   grantScopes: TypeGrantScopes<Types, unknown>,
@@ -102,9 +102,10 @@ export function createComputeTypeGrantsStep<Types extends SchemaTypes>(
 
 /**
  * Saves the object's grants from `type` at its path, for its fields' checks. With `grantScopes` the
- * step computes them if needed; without, it saves what `isTypeOf` computed for the same value.
+ * step computes them if needed. Without, it saves what `isTypeOf` computed for the same value, or
+ * nothing if `isTypeOf` saw a different one.
  */
-export function createTypeGrantScopesStep<Types extends SchemaTypes>(
+export function createSaveTypeGrantsStep<Types extends SchemaTypes>(
   type: string,
   objectType: string,
   grantScopes?: TypeGrantScopes<Types, unknown>,
@@ -118,9 +119,14 @@ export function createTypeGrantScopesStep<Types extends SchemaTypes>(
         state.typeGrantsFor(
           key,
           source,
-          grantScopes && (() => grantScopes(parent, context, info)),
+          grantScopes &&
+            (() => grantScopes(parent, context, typeScopeInfo(info, objectType, true))),
         ) ?? [],
-        (scopes) => state.saveTypeGrants(scopes, info.path.prev),
+        (scopes) => {
+          state.saveTypeGrants(scopes, info.path.prev);
+
+          return null;
+        },
       ),
     errorMessage: `Unknown error creating grants for ${type}`,
   };
@@ -163,26 +169,17 @@ export function createFieldGrantScopesStep<Types extends SchemaTypes>(
     readsParent: typeof grantScopes === 'function',
     errorMessage: (_parent, _args, _context, info) =>
       `Unknown issue generating grants for ${info.parentType}.${info.fieldName}`,
-    run: (state, parent, args, context, info) => {
-      if (typeof grantScopes !== 'function') {
-        state.saveGrantedScopes(grantScopes, info.path);
-
-        return null;
-      }
-      const result = grantScopes(parent as {}, args, context, info);
-
-      if (isThenable(result)) {
-        return result.then((resolved) => {
-          state.saveGrantedScopes(resolved, info.path);
+    run: (state, parent, args, context, info) =>
+      completeValue(
+        typeof grantScopes === 'function'
+          ? grantScopes(parent as {}, args, context, info)
+          : grantScopes,
+        (scopes) => {
+          state.saveFieldGrants(scopes, info.path);
 
           return null;
-        });
-      }
-
-      state.saveGrantedScopes(result, info.path);
-
-      return null;
-    },
+        },
+      ),
   };
 }
 

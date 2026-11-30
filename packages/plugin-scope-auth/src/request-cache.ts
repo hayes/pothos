@@ -10,12 +10,14 @@ import {
   type AuthFailure,
   AuthScopeFailureType,
   type AuthScopeMap,
-  type GrantedScopes,
   type ScopeLoaderMap,
   type TypeAuthScopesFunction,
   type TypeScopeInfo,
 } from './types.js';
 import { cacheKey, readsGrants } from './util.js';
+
+/** Whether a scope was granted to the object a check is for. */
+export type GrantLookup = (scope: string) => boolean;
 
 const contextCache = createContextCache(() => new WeakMap<object, RequestCache<SchemaTypes>>());
 
@@ -30,7 +32,7 @@ export default class RequestCache<Types extends SchemaTypes> {
 
   typeCache = new Map<
     string,
-    Map<unknown, (granted: GrantedScopes) => MaybePromise<AuthFailure | null>>
+    Map<unknown, (granted: GrantLookup) => MaybePromise<AuthFailure | null>>
   >();
 
   // Grants of fields for the objects they return, by the field's response path.
@@ -101,25 +103,21 @@ export default class RequestCache<Types extends SchemaTypes> {
     return cb(scopes);
   }
 
-  saveGrantedScopes(scopes: readonly string[], path: Path | undefined) {
+  saveFieldGrants(scopes: readonly string[], path: Path | undefined) {
     addScopes(this.fieldGrantsByPath, cacheKey(path), scopes);
-
-    return null;
   }
 
   saveTypeGrants(scopes: readonly string[], path: Path | undefined) {
     addScopes(this.typeGrantsByPath, cacheKey(path), scopes);
-
-    return null;
   }
 
   /** The grants of the field that returned the object at `path`. */
-  fieldGrants(path: Path | undefined): GrantedScopes {
+  fieldGrants(path: Path | undefined): GrantLookup {
     return (scope) => this.hasFieldGrant(path, scope);
   }
 
   /** The grants of the object at `path`: the field's that returned it, and its types'. */
-  objectGrants(path: Path | undefined): GrantedScopes {
+  objectGrants(path: Path | undefined): GrantLookup {
     return (scope) =>
       !!this.typeGrantsByPath.get(cacheKey(path))?.has(scope) || this.hasFieldGrant(path, scope);
   }
@@ -248,7 +246,7 @@ export default class RequestCache<Types extends SchemaTypes> {
   evaluateScopeMapWithScopes(
     { $all, $any, $granted, ...map }: AuthScopeMap<Types>,
     scopes: ScopeLoaderMap<Types>,
-    granted: GrantedScopes | undefined,
+    granted: GrantLookup | undefined,
     forAll: boolean,
   ): MaybePromise<AuthFailure | null> {
     const scopeNames = Object.keys(map) as (keyof typeof map)[];
@@ -408,7 +406,7 @@ export default class RequestCache<Types extends SchemaTypes> {
   /** Evaluates `map`, with `granted` for `$granted`, which fails without it. */
   evaluateScopeMap(
     map: AuthScopeMap<Types> | boolean,
-    granted?: GrantedScopes,
+    granted?: GrantLookup,
     forAll = this.defaultStrategy === 'all',
   ): MaybePromise<AuthFailure | null> {
     if (typeof map === 'boolean') {
@@ -447,7 +445,7 @@ export default class RequestCache<Types extends SchemaTypes> {
     authScopes: TypeAuthScopesFunction<Types, unknown>,
     type: string,
     parent: unknown,
-    granted: GrantedScopes,
+    granted: GrantLookup,
     typeInfo: () => TypeScopeInfo,
   ) {
     const { typeCache } = this;

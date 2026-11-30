@@ -1,5 +1,6 @@
 import SchemaBuilder from '@pothos/core';
 import { graphql } from 'graphql';
+import { vi } from 'vitest';
 import { getDatamodel } from '../prisma/generated';
 import ScopeAuthPlugin from '../src';
 import { db } from './example/db';
@@ -209,11 +210,13 @@ describe.each<Mode>([
     fields: (t) => ({ id: t.exposeInt('id') }),
   });
 
+  const objectGrants = vi.fn(() => ['fromObject']);
+
   const Article = builder.objectRef<Row>('Article').implement({
     runScopesOnType: mode === 'object' ? true : undefined,
     interfaces: [Content],
     isTypeOf: () => true,
-    grantScopes: () => ['fromObject'],
+    grantScopes: objectGrants,
     // A scope map has one `$granted`, so the others are nested.
     authScopes: {
       $any: {
@@ -246,13 +249,21 @@ describe.each<Mode>([
     ['{ article { plain } }', { plain: null }],
     ['{ article { checked plain } }', { checked: 'checked', plain: null }],
     ['{ article { plain checked } }', { plain: null, checked: 'checked' }],
-  ])("ignore its own, its interfaces' and the parent type's grants: %s", async (source, fields) => {
+  ])("type checks ignore the type's, its interfaces' and the parent's grants: %s", async (source, fields) => {
     const result = await graphql({ schema, source, contextValue: {} });
 
     expect(result.data).toEqual({ article: checksInIsTypeOf(mode) ? null : fields });
     expect(result.errors?.map((error) => error.message)).toEqual([
       'Not authorized to read fields for Article',
     ]);
+  });
+
+  it('does not compute grants for an object its type checks deny', async () => {
+    objectGrants.mockClear();
+
+    await graphql({ schema, source: '{ article { plain } }', contextValue: {} });
+
+    expect(objectGrants).not.toHaveBeenCalled();
   });
 });
 
