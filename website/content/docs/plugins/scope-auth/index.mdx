@@ -964,9 +964,9 @@ scope, and its parameter.
 `grantScopes` on a type \(object or interface\) runs once for each object. Its grants apply to the
 checks on that object's fields, not to the type's own `authScopes` or its interfaces'.
 
-They're computed when the first field whose `authScopes` could use them \(a `$granted` scope or a
-function\) runs. Types that run their scopes in `isTypeOf` \(`runScopesOnType` on the object or the
-builder\) compute them there for every object, and an error nulls the object.
+They're computed when the first field whose `authScopes` or `withAuth` could use them \(a `$granted`
+scope or a function\) runs. When `runScopesOnType` applies to the object, they're computed in
+`isTypeOf` for every object instead, and an error nulls the object.
 
 ## API
 

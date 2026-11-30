@@ -1,5 +1,10 @@
-import SchemaBuilder, { type MaybePromise } from '@pothos/core';
-import { graphql, parse, subscribe } from 'graphql';
+import SchemaBuilder, {
+  BasePlugin,
+  type MaybePromise,
+  type PothosOutputFieldConfig,
+  type SchemaTypes,
+} from '@pothos/core';
+import { type GraphQLFieldResolver, graphql, parse, subscribe } from 'graphql';
 import { vi } from 'vitest';
 import { getDatamodel } from '../prisma/generated';
 import ScopeAuthPlugin from '../src';
@@ -128,6 +133,26 @@ function createListSchema({
         authScopes: { $all: { $granted: 'readSecret' } },
         resolve: (row) => `all ${row.id}`,
       }),
+      fnSecret: t.string({
+        nullable: true,
+        authScopes: () => ({ $granted: 'readSecret' }),
+        resolve: (row) => `fn ${row.id}`,
+      }),
+      asyncFnSecret: t.string({
+        nullable: true,
+        authScopes: () => Promise.resolve({ $granted: 'readSecret' }),
+        resolve: (row) => `asyncFn ${row.id}`,
+      }),
+      fromList: t.string({
+        nullable: true,
+        authScopes: { $granted: 'fromList' },
+        resolve: (row) => `fromList ${row.id}`,
+      }),
+      fromListFn: t.string({
+        nullable: true,
+        authScopes: () => ({ $granted: 'fromList' }),
+        resolve: (row) => `fromListFn ${row.id}`,
+      }),
     }),
   });
 
@@ -142,6 +167,7 @@ function createListSchema({
   builder.queryType({
     fields: (t) => ({
       rows: t.field({ type: [RowRef], resolve: () => rows }),
+      grantedRows: t.field({ type: [RowRef], grantScopes: ['fromList'], resolve: () => rows }),
       gated: t.field({
         type: [Gated],
         nullable: { list: false, items: true },
@@ -196,12 +222,32 @@ describe.each([
     ]);
   });
 
+  it.each([
+    'fromList',
+    'fromListFn',
+  ])('applies the grants of the field returning a list to its items: %s', async (field) => {
+    const granted = await graphql({
+      schema,
+      source: `{ grantedRows { ${field} } }`,
+      contextValue: {},
+    });
+    const ungranted = await graphql({ schema, source: `{ rows { ${field} } }`, contextValue: {} });
+
+    expect(granted.data?.grantedRows).toEqual([
+      { [field]: `${field} 1` },
+      { [field]: `${field} 2` },
+    ]);
+    expect(ungranted.data?.rows).toEqual([{ [field]: null }, { [field]: null }]);
+  });
+
   // Each field on its own, so no other field has saved the row's grants.
   it.each([
     'secret',
     'withAuthSecret',
     'anySecret',
     'allSecret',
+    'fnSecret',
+    'asyncFnSecret',
   ])('saves type grants for a field whose only check reads them: %s', async (field) => {
     const result = await graphql({ schema, source: `{ rows { ${field} } }`, contextValue: {} });
 
@@ -343,8 +389,12 @@ describe('Subscription type grants', () => {
   });
 
   builder.queryType({ fields: (t) => ({ ok: t.boolean({ resolve: () => true }) }) });
+  const subscriptionGrants = vi.fn((_root: unknown, context: { granted: boolean }) =>
+    context.granted ? ['subscribe'] : [],
+  );
+
   builder.subscriptionType({
-    grantScopes: (_root, context) => (context.granted ? ['subscribe'] : []),
+    grantScopes: subscriptionGrants,
     fields: (t) => ({
       count: t.int({
         authScopes: { $granted: 'subscribe' },
@@ -370,6 +420,8 @@ describe('Subscription type grants', () => {
     ['withAuthCount', true],
     ['withAuthCount', false],
   ] as const)('applies to checks run when subscribing to %s (granted: %s)', async (field, granted) => {
+    subscriptionGrants.mockClear();
+
     const result = await subscribe({
       schema,
       document: parse(`subscription { ${field} }`),
@@ -381,10 +433,69 @@ describe('Subscription type grants', () => {
 
       expect((await iterator.next()).value).toEqual({ data: { [field]: 1 } });
       await iterator.return(undefined);
+      // Once when subscribing, not again for the event.
+      expect(subscriptionGrants).toHaveBeenCalledTimes(1);
     } else {
       expect((result as { errors?: { message: string }[] }).errors?.map((e) => e.message)).toEqual([
         `Not authorized to resolve Subscription.${field}`,
       ]);
     }
+  });
+});
+
+const swapParentPlugin =
+  'scopeAuthSwapParentTestPlugin' as keyof PothosSchemaTypes.Plugins<SchemaTypes>;
+
+// Passes the resolvers of `Row` fields a copy of their parent.
+class SwapParentPlugin extends BasePlugin<SchemaTypes> {
+  override wrapResolve(
+    resolve: GraphQLFieldResolver<unknown, object, object>,
+    fieldConfig: PothosOutputFieldConfig<SchemaTypes>,
+  ): GraphQLFieldResolver<unknown, object, object> {
+    return fieldConfig.parentType === 'Row'
+      ? (parent, args, context, info) => resolve({ ...(parent as object) }, args, context, info)
+      : resolve;
+  }
+}
+
+SchemaBuilder.registerPlugin(swapParentPlugin, SwapParentPlugin as never);
+
+describe.each([
+  false,
+  true,
+])('a plugin listed before scope-auth replacing the parent (runScopesOnType: %s)', (runScopesOnType) => {
+  const builder = new SchemaBuilder<{ Context: {}; AuthScopes: {} }>({
+    plugins: [swapParentPlugin, ScopeAuthPlugin],
+    prisma: { client: db, dmmf: getDatamodel() },
+    scopeAuth: { authScopes: () => ({}) },
+  });
+
+  const RowRef = builder.objectRef<Row>('Row').implement({
+    runScopesOnType,
+    grantScopes: () => ['readSecret'],
+    fields: (t) => ({
+      secret: t.string({
+        nullable: true,
+        authScopes: { $granted: 'readSecret' },
+        resolve: (row) => `secret ${row.id}`,
+      }),
+    }),
+  });
+
+  builder.queryType({
+    fields: (t) => ({ rows: t.field({ type: [RowRef], resolve: () => rows }) }),
+  });
+
+  const schema = builder.toSchema();
+
+  // `isTypeOf` computes grants for the value graphql passed, not the copy the fields get.
+  it(runScopesOnType ? 'fails closed' : 'keeps the grants', async () => {
+    const result = await graphql({ schema, source: '{ rows { secret } }', contextValue: {} });
+
+    expect(result.data).toEqual({
+      rows: runScopesOnType
+        ? [{ secret: null }, { secret: null }]
+        : [{ secret: 'secret 1' }, { secret: 'secret 2' }],
+    });
   });
 });

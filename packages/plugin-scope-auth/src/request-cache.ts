@@ -38,10 +38,7 @@ export default class RequestCache<Types extends SchemaTypes> {
   // Grants of fields for the objects they return, by the field's response path.
   fieldGrantsByPath = new Map<string, Set<string>>();
 
-  // Grants of an object's types for its fields, by the object's response path.
-  typeGrantsByPath = new Map<string, Set<string>>();
-
-  // Each type's grants for each object, by the value GraphQL passed, so they're computed once.
+  // Grants of each type for each object, by the value GraphQL passed for the object.
   typeGrantsBySource = new Map<string, Map<unknown, MaybePromise<readonly string[]>>>();
 
   scopes?: MaybePromise<ScopeLoaderMap<Types>>;
@@ -107,48 +104,51 @@ export default class RequestCache<Types extends SchemaTypes> {
     addScopes(this.fieldGrantsByPath, cacheKey(path), scopes);
   }
 
-  saveTypeGrants(scopes: readonly string[], path: Path | undefined) {
-    addScopes(this.typeGrantsByPath, cacheKey(path), scopes);
-  }
-
   /** The grants of the field that returned the object at `path`. */
   fieldGrants(path: Path | undefined): GrantLookup {
     return (scope) => this.hasFieldGrant(path, scope);
   }
 
-  /** The grants of the object at `path`: the field's that returned it, and its types'. */
-  objectGrants(path: Path | undefined): GrantLookup {
+  /**
+   * The grants of the object at `path`: those of the field that returned it, and those of its types
+   * (`typeKeys`) for its value, `source`.
+   */
+  objectGrants(path: Path | undefined, typeKeys: readonly string[], source: unknown): GrantLookup {
     return (scope) =>
-      !!this.typeGrantsByPath.get(cacheKey(path))?.has(scope) || this.hasFieldGrant(path, scope);
+      typeKeys.some((key) => this.hasTypeGrant(key, source, scope)) ||
+      this.hasFieldGrant(path, scope);
   }
 
-  /**
-   * A type's grants for an object. They're computed with `compute` the first time, and missing if
-   * there's nothing cached and no `compute`.
-   */
-  typeGrantsFor(
+  /** A type's grants for an object, computed with `compute` once per object. */
+  computeTypeGrants(
     key: string,
     source: unknown,
-    compute?: () => MaybePromise<readonly string[]>,
-  ): MaybePromise<readonly string[]> | undefined {
+    compute: () => MaybePromise<readonly string[]>,
+  ): MaybePromise<readonly string[]> {
     const bySource = getOrCreate(this.typeGrantsBySource, key, () => new Map());
+    let scopes = bySource.get(source);
 
-    if (compute && !bySource.has(source)) {
-      const scopes = compute();
+    if (!scopes) {
+      const computed = compute();
 
-      bySource.set(
-        source,
-        isThenable(scopes)
-          ? scopes.then((resolved) => {
-              bySource.set(source, resolved);
+      scopes = isThenable(computed)
+        ? computed.then((resolved) => {
+            bySource.set(source, resolved);
 
-              return resolved;
-            })
-          : scopes,
-      );
+            return resolved;
+          })
+        : computed;
+      bySource.set(source, scopes);
     }
 
-    return bySource.get(source);
+    return scopes;
+  }
+
+  // Grants are computed before the checks that read them, so a pending or missing entry grants nothing.
+  private hasTypeGrant(key: string, source: unknown, scope: string) {
+    const scopes = this.typeGrantsBySource.get(key)?.get(source);
+
+    return !isThenable(scopes) && !!scopes?.includes(scope);
   }
 
   private hasFieldGrant(path: Path | undefined, scope: string) {

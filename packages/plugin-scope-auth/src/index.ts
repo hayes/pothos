@@ -19,13 +19,13 @@ import { isTypeOfHelper } from './is-type-of-helper.js';
 import RequestCache from './request-cache.js';
 import { resolveHelper } from './resolve-helper.js';
 import {
-  createComputeTypeGrantsStep,
   createFieldAuthScopesStep,
   createFieldGrantScopesStep,
   createResolveStep,
-  createSaveTypeGrantsStep,
   createTypeAuthScopesStep,
+  createTypeGrantScopesStep,
   typeAuthScopesStepKey,
+  typeScopeCacheKey,
 } from './steps.js';
 import type {
   FieldAuthScopes,
@@ -179,7 +179,7 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
     const steps = [
       ...this.createStepsForType(typeConfig, typeConfig.name, { forField: false }),
       ...this.grantSources(typeConfig).map(({ type, grantScopes }) =>
-        createComputeTypeGrantsStep(grantScopes, type, typeConfig.name),
+        createTypeGrantScopesStep(grantScopes, type, typeConfig.name, false),
       ),
     ];
 
@@ -265,22 +265,26 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
     );
   }
 
+  private typeGrantKeys(typeConfig: FieldParentTypeConfig) {
+    return this.grantSources(typeConfig).map(({ type }) =>
+      typeScopeCacheKey(type, typeConfig.name),
+    );
+  }
+
   /**
-   * Steps that save an object's type grants for a field whose checks could read them. Objects that
-   * run their scopes in `isTypeOf` compute the grants there; others in the field.
+   * Steps that compute an object's type grants for a field whose checks could read them. Objects
+   * that run their scopes in `isTypeOf` compute them there instead.
    */
   private createTypeGrantSteps(
     typeConfig: FieldParentTypeConfig,
     fieldScopes: (FieldAuthScopes<Types, {}, {}> | undefined)[],
   ): ResolveStep<Types>[] {
-    if (!fieldScopes.some(mayReadGrants)) {
+    if (!this.runTypeScopesOnField(typeConfig) || !fieldScopes.some(mayReadGrants)) {
       return [];
     }
 
-    const computeInField = this.runTypeScopesOnField(typeConfig);
-
     return this.grantSources(typeConfig).map(({ type, grantScopes }) =>
-      createSaveTypeGrantsStep(type, typeConfig.name, computeInField ? grantScopes : undefined),
+      createTypeGrantScopesStep(grantScopes, type, typeConfig.name, true),
     );
   }
 
@@ -366,12 +370,14 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
         ]),
       );
 
+      const typeGrantKeys = this.typeGrantKeys(objectTypeConfig);
+
       for (const scopes of withAuthScopes ?? []) {
-        steps.push(createFieldAuthScopesStep(scopes));
+        steps.push(createFieldAuthScopesStep(scopes, typeGrantKeys));
       }
 
       if (fieldAuthScopes) {
-        steps.push(createFieldAuthScopesStep(fieldAuthScopes));
+        steps.push(createFieldAuthScopesStep(fieldAuthScopes, typeGrantKeys));
       }
     }
 
@@ -415,12 +421,14 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
       ...this.createTypeGrantSteps(typeConfig, [...(withAuthScopes ?? []), fieldAuthScopes]),
     );
 
+    const typeGrantKeys = this.typeGrantKeys(typeConfig);
+
     for (const scopes of withAuthScopes ?? []) {
-      steps.push(createFieldAuthScopesStep(scopes));
+      steps.push(createFieldAuthScopesStep(scopes, typeGrantKeys));
     }
 
     if (fieldAuthScopes) {
-      steps.push(createFieldAuthScopesStep(fieldAuthScopes));
+      steps.push(createFieldAuthScopesStep(fieldAuthScopes, typeGrantKeys));
     }
 
     steps.push(createResolveStep(subscriber));

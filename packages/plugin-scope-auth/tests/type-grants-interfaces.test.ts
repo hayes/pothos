@@ -68,6 +68,11 @@ function createSchema(mode: Mode) {
         authScopes: { $granted: 'fromObject' },
         resolve: (row) => `ownB ${row.id}`,
       }),
+      noGrants: t.string({
+        nullable: true,
+        authScopes: { denied: false },
+        resolve: () => 'noGrants',
+      }),
     }),
   });
 
@@ -180,7 +185,7 @@ describe.each<Mode>([
     counts.interfaceGrants = 0;
     counts.objectGrants = 0;
 
-    await graphql({ schema, source: '{ article { id } }', contextValue: {} });
+    await graphql({ schema, source: '{ article { id noGrants } }', contextValue: {} });
 
     // `isTypeOf` computes grants for each object it completes.
     expect(counts).toEqual(
@@ -191,12 +196,16 @@ describe.each<Mode>([
   });
 });
 
-describe.each<Mode>([
-  'fields',
-  'object',
-  'interface',
-  'builder',
-])("a type's own checks (runScopesOnType on %s)", (mode) => {
+describe.each<[Mode, 'map' | 'function']>([
+  ['fields', 'map'],
+  ['fields', 'function'],
+  ['object', 'map'],
+  ['object', 'function'],
+  ['interface', 'map'],
+  ['interface', 'function'],
+  ['builder', 'map'],
+  ['builder', 'function'],
+])("a type's own checks (runScopesOnType on %s, authScopes %s)", (mode, form) => {
   const builder = new SchemaBuilder<{ Context: {}; AuthScopes: { denied: boolean } }>({
     plugins: [ScopeAuthPlugin],
     prisma: { client: db, dmmf: getDatamodel() },
@@ -211,20 +220,21 @@ describe.each<Mode>([
   });
 
   const objectGrants = vi.fn(() => ['fromObject']);
+  // A scope map has one `$granted`, so the others are nested.
+  const ownGrantsMap = {
+    $any: {
+      $granted: 'fromObject',
+      $any: { $granted: 'fromInterface' },
+      $all: { $granted: 'fromQuery' },
+    },
+  };
 
   const Article = builder.objectRef<Row>('Article').implement({
     runScopesOnType: mode === 'object' ? true : undefined,
     interfaces: [Content],
     isTypeOf: () => true,
     grantScopes: objectGrants,
-    // A scope map has one `$granted`, so the others are nested.
-    authScopes: {
-      $any: {
-        $granted: 'fromObject',
-        $any: { $granted: 'fromInterface' },
-        $all: { $granted: 'fromQuery' },
-      },
-    },
+    authScopes: form === 'map' ? ownGrantsMap : () => ownGrantsMap,
     fields: (t) => ({
       checked: t.string({
         nullable: true,
