@@ -114,6 +114,14 @@
         "noInferrableTypes": "error",
         "noNamespace": "off",
         "noParameterAssign": "error",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "next/font/google": "It downloads fonts from Google during every build, and a failed download breaks the docs deploy. Add the files to website/app/fonts and use next/font/local."
+            }
+          }
+        },
         "noRestrictedGlobals": {
           "level": "error",
           "options": {

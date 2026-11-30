@@ -1,7 +1,7 @@
 import './global.css';
 import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from 'next';
-import { JetBrains_Mono, Lato, Source_Serif_4 } from 'next/font/google';
+import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { ReviewProviderDevOnly } from '@/review-plugin/src/client';
 import { Providers } from '../components/Providers';
@@ -45,26 +45,38 @@ export const metadata: Metadata = {
   },
 };
 
-const readingSans = Lato({
-  subsets: ['latin'],
+// Fonts are self-hosted from app/fonts (latin subsets from Fontsource, SIL OFL 1.1; see the
+// LICENSE-*.txt files there). `next/font/google` downloads them from fonts.gstatic.com during
+// every build, and a failed download breaks the build, so don't switch back.
+const readingSans = localFont({
+  src: [
+    { path: './fonts/lato-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/lato-latin-400-italic.woff2', weight: '400', style: 'italic' },
+    { path: './fonts/lato-latin-700-normal.woff2', weight: '700', style: 'normal' },
+    { path: './fonts/lato-latin-700-italic.woff2', weight: '700', style: 'italic' },
+  ],
   variable: '--font-reading-sans',
-  weight: ['400', '700'],
-  style: ['normal', 'italic'],
   display: 'swap',
 });
 
-const sourceSerif = Source_Serif_4({
-  subsets: ['latin'],
+const sourceSerif = localFont({
+  src: [
+    { path: './fonts/source-serif-4-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/source-serif-4-latin-400-italic.woff2', weight: '400', style: 'italic' },
+    { path: './fonts/source-serif-4-latin-600-normal.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/source-serif-4-latin-600-italic.woff2', weight: '600', style: 'italic' },
+  ],
   variable: '--font-source-serif',
-  weight: ['400', '600'],
-  style: ['normal', 'italic'],
   display: 'swap',
+  adjustFontFallback: 'Times New Roman',
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
+const jetbrainsMono = localFont({
+  src: [
+    { path: './fonts/jetbrains-mono-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/jetbrains-mono-latin-500-normal.woff2', weight: '500', style: 'normal' },
+  ],
   variable: '--font-jetbrains-mono',
-  weight: ['400', '500'],
   display: 'swap',
 });
 
