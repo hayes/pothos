@@ -1,5 +1,6 @@
 import { isThenable, type SchemaTypes } from '@pothos/core';
 import type { GraphQLFieldResolver, GraphQLResolveInfo } from 'graphql';
+import type { GrantTarget } from './request-cache.js';
 import type {
   FieldAuthScopes,
   FieldGrantScopes,
@@ -31,12 +32,11 @@ function typeScopeInfo(
 }
 
 /**
- * The `info` that a type's scope map is evaluated with. `$granted` reads the grants of the parent of
- * `info.path`: for a field of the object, the path of the field that returned the object. `isTypeOf`
- * gets the `info` of that field, so the path goes one level below it, where the object's fields are.
+ * The object a type check is for. A field check's `info.path` is a field of the object; `isTypeOf`
+ * gets the `info` of the field returning it.
  */
-function grantPathInfo(info: GraphQLResolveInfo, forField: boolean): GraphQLResolveInfo {
-  return forField ? info : { ...info, path: { prev: info.path, key: '', typename: undefined } };
+function grantTarget(info: GraphQLResolveInfo, forField: boolean): GrantTarget {
+  return { path: forField ? info.path.prev : info.path };
 }
 
 // Scopes from an interface run once for each implementing object type, and their functions see
@@ -62,7 +62,7 @@ export function createTypeAuthScopesStep<Types extends SchemaTypes>(
           authScopes,
           cacheKey,
           parent,
-          grantPathInfo(info, forField),
+          grantTarget(info, forField),
           () => typeScopeInfo(info, objectType, forField),
         ),
       errorMessage: `Not authorized to read fields for ${type}`,
@@ -72,7 +72,7 @@ export function createTypeAuthScopesStep<Types extends SchemaTypes>(
   return {
     key: typeAuthScopesStepKey(type),
     run: (state, _parent, _args, _context, info) =>
-      state.evaluateScopeMap(authScopes, grantPathInfo(info, forField)),
+      state.evaluateScopeMapFor(authScopes, grantTarget(info, forField)),
     errorMessage: `Not authorized to read fields for ${type}`,
   };
 }
