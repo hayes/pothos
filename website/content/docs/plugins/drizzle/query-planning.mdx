@@ -11,7 +11,7 @@ knowing when a schema issues more queries than you expect.
 A field either reads its data from a row that has already been loaded, or runs a query of its own.
 
 A field's `select` is planned into the query of the nearest ancestor that runs one: a
-`t.drizzleField`, a `t.relation`, a connection, or a [fallback query](./relations#fallback-queries). The field
+`t.drizzleField`, a `t.relation`, a connection, or a [fallback query](/docs/plugins/drizzle/relations#fallback-queries). The field
 then reads what it needs off the loaded row, without a query of its own. A field runs its own query
 when its `resolve` queries drizzle directly, and when the plugin issues a fallback query for a
 relation that is missing from the row.
@@ -44,7 +44,7 @@ query CompareOrderings {
 }
 ```
 
-The [published-posts field](./relations#published-posts-and-profiles) translates those arguments
+The [published-posts field](/docs/plugins/drizzle/relations#published-posts-and-profiles) translates those arguments
 into different database orderings. The two fields cannot reuse the same loaded
 relation because their orderings differ. The additional ordering is loaded through a fallback
 query.
@@ -99,12 +99,12 @@ builder.drizzleObject('users', {
 - `type`: a member of an interface or union, to read the selection as that type.
 
 The `nestedSelection` function also carries the `path` and `segments` of the field being planned,
-which are described under [Relation queries](./relations#relation-queries).
+which are described under [Relation queries](/docs/plugins/drizzle/relations#relation-queries).
 
 ## Async selections
 
 When a selection depends on asynchronous request data, enable `AsyncSelections: true` and await
-nested plans. [Async selections](./async-selections) covers the builder configuration, supported
+nested plans. [Async selections](/docs/plugins/drizzle/async-selections) covers the builder configuration, supported
 callbacks, helper options, and errors caused by unsettled promises.
 
 ## Conflicting selections between variants

@@ -3,7 +3,7 @@ title: Connections
 description: Creating relay connections with the Prisma plugin
 ---
 
-These examples use the [Prisma builder setup](./setup) with the [Relay plugin](./relay).
+These examples use the [Prisma builder setup](/docs/plugins/prisma/setup) with the [Relay plugin](/docs/plugins/prisma/relay).
 Register the Prisma object types used by each field. Later examples replace earlier definitions of
 the same field or helper.
 
@@ -119,7 +119,7 @@ builder.prismaNode('User', {
   the last `orderBy` entry, so tied rows keep the same order on every page. End `orderBy` with a
   unique column to choose that order yourself.
 - `totalCount`: when set to true, this will add a `totalCount` field to the connection object. see
-  [`relationCount`](./relations#relationcount) for more details. Note that this will not work when
+  [`relationCount`](/docs/plugins/prisma/relations#relationcount) for more details. Note that this will not work when
   using a shared connection object (see details below)
 
 ### Indirect relations as connections
@@ -175,7 +175,7 @@ query Attachments {
 Both posts return the same first image, but with different captions. “Starting a seed library”
 has two attachments and a next page; the cursor advances through PostMedia rows, not Media IDs.
 The second page contains the seed-packets image. An attachment-free post has an empty edge list
-and a zero count. The [local example](./setup#run-the-publishing-api) includes this operation.
+and a zero count. The [local example](/docs/plugins/prisma/setup#run-the-publishing-api) includes this operation.
 
 `prismaConnectionHelpers` can also be used to manually create a connection where the edge and
 connections share the same model, and pagination happens directly on a relation to nodes type (even

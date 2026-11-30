@@ -31,7 +31,7 @@ infers the resolver's first argument as `Giraffe` from the ref.
 
 The backing model and GraphQL fields can have different shapes. Clients can query `name`, `height`,
 and `birthYear`; `birthday` is available to resolvers but isn't exposed as a field. We can add
-computed fields without adding properties to the backing model. The [fields guide](./fields)
+computed fields without adding properties to the backing model. The [fields guide](/docs/guide/fields)
 covers more field options.
 
 For a smaller example of mapping data to a different API shape, try
@@ -113,7 +113,7 @@ You can create and implement a ref in one expression:
 <include cwd lang="typescript" meta='playground example="objects-variant-inline-refs"'>playground-examples/objects/variant-inline-refs/schema.ts#fields</include>
 
 For types that reference each other, TypeScript may need ref creation and `implement` to be separate
-statements, as in the walkthrough above. See [circular references](./circular-references) for details.
+statements, as in the walkthrough above. See [circular references](/docs/guide/circular-references) for details.
 
 You can also pass a ref to `builder.objectType(GiraffeRef, { ... })` with the same options.
 
@@ -127,7 +127,7 @@ The Classes tab shows this definition. Its playground uses `type: Giraffe` in th
 and returns a `new Giraffe(...)` instance.
 
 The `name` option supplies the GraphQL type name. When resolving an
-[interface](./interfaces) or [union](./unions), you can also use an explicit
+[interface](/docs/guide/interfaces) or [union](/docs/guide/unions), you can also use an explicit
 `isTypeOf: (value) => value instanceof Giraffe` option to identify instances of the class.
 
 ### Using SchemaTypes
@@ -141,4 +141,4 @@ The SchemaTypes tab shows the registration. Its playground uses `type: 'Giraffe'
 The `Objects` mapping tells Pothos which backing model belongs to each name. Here, it types the
 `Giraffe` field resolvers and checks the object returned by the `giraffe` query. You still define
 the GraphQL fields with `builder.objectType`; declaring a backing model doesn't expose its properties.
-The [SchemaBuilder guide](./schema-builder) covers the other type settings.
+The [SchemaBuilder guide](/docs/guide/schema-builder) covers the other type settings.

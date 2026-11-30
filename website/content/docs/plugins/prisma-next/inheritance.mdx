@@ -7,13 +7,13 @@ When your Prisma contract defines inherited models, such as a `Task` that can be
 `Feature`, expose their shared fields through a GraphQL interface. Each kind gets an object type,
 and the plugin chooses the right type for each row automatically.
 
-For multiple GraphQL views of a single Prisma model, use [Type variants](./variants).
+For multiple GraphQL views of a single Prisma model, use [Type variants](/docs/plugins/prisma-next/variants).
 
 ## Define the interface and its objects
 
 This example assumes a contract with `Task`, its `Bug` and `Feature` variants, and a `User` model
 with a `tasks` relation. `Bug` also has an optional `reviewer` relation to `User`. Use the builder
-and imported `db` from [Setup](./setup), with `User` already defined as a GraphQL type.
+and imported `db` from [Setup](/docs/plugins/prisma-next/setup), with `User` already defined as a GraphQL type.
 
 ```ts
 const Task = builder.prismaInterface('Task', {
@@ -105,7 +105,7 @@ When a variant is stored in its own table, a relation to it can filter and sort 
 own fields, but not by fields inherited from the base model. To use both, start from the base
 Collection narrowed with `variant()`, as in the previous section.
 
-Custom resolvers that load rows can use [collectionFromInfo](./relations#returning-rows-from-other-fields)
+Custom resolvers that load rows can use [collectionFromInfo](/docs/plugins/prisma-next/relations#returning-rows-from-other-fields)
 to load what the query selects. Variant rows loaded this way can also be returned through a
 compatible `prismaInterface`. The plugin loads anything else it needs to resolve their type.
 

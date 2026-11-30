@@ -3,7 +3,7 @@ title: Connections
 description: Relay connections backed by Prisma Collections
 ---
 
-Connections add cursor pagination to a list. They require the [Relay plugin](../relay). Use
+Connections add cursor pagination to a list. They require the [Relay plugin](/docs/plugins/relay). Use
 `t.prismaConnection` to paginate a model's rows, and `t.relatedConnection` to paginate a relation.
 
 ## Paginate a query field
@@ -37,7 +37,7 @@ To paginate a relation, such as a user's posts, use `t.relatedConnection`:
 <include cwd lang="typescript" meta='playground example="plugin-prisma-next" query="{ author(id: 1) { fullName postConnection(first: 1) { totalCount edges { node { title } } pageInfo { endCursor hasNextPage } } } }"'>playground-examples/plugin-prisma-next/types/user.ts#user-post-connection</include>
 
 It takes the same options as `t.prismaConnection` except `collection`. `totalCount` counts the rows
-matching `query.where`, unless [`filterConnectionTotalCount`](./setup#plugin-options) is `false`.
+matching `query.where`, unless [`filterConnectionTotalCount`](/docs/plugins/prisma-next/setup#plugin-options) is `false`.
 
 ## Configure a connection
 
@@ -46,7 +46,7 @@ matching `query.where`, unless [`filterConnectionTotalCount`](./setup#plugin-opt
 - `query`: `{ where, orderBy }`, or `(args, ctx) => ({ where, orderBy })`. Rows are ordered by the
   primary key when `orderBy` is omitted. See [Ordering and cursors](#ordering-and-cursors).
 - `defaultSize` / `maxSize`: page sizes, or `(args, ctx) => number`. Default to the plugin's
-  [connection size options](./setup#plugin-options).
+  [connection size options](/docs/plugins/prisma-next/setup#plugin-options).
 - `totalCount`: `true` counts the rows matching `query.where`. Pass
   `(parent, args, ctx, info) => number` to count them yourself. The count only runs when
   `totalCount` is selected.
@@ -58,13 +58,13 @@ Don't call `orderBy()`, `include()`, `limit()`, `offset()`, `cursor()`, `distinc
 `distinctOn()` on the Collection you return. The first two are type errors, and the rest throw
 before any SQL runs.
 
-Connection and edge types can be customized as with the [Relay plugin](../relay), including
+Connection and edge types can be customized as with the [Relay plugin](/docs/plugins/relay), including
 `edgesNullable` and `nodeNullable`.
 
 ## Ordering and cursors
 
 A connection's `query.orderBy` takes columns of the model, each with a direction, as a
-[relation's](./relations#filtering-and-sorting) does. You can't order a connection by relation
+[relation's](/docs/plugins/prisma-next/relations#filtering-and-sorting) does. You can't order a connection by relation
 columns, aggregates or expressions. Nullable columns sort nulls last unless you set `nulls`:
 
 ```ts
@@ -109,7 +109,7 @@ builder.queryField('drafts', (t) =>
 );
 ```
 
-The callback can be async. [Queries and selections](./queries) explains its arguments and how
+The callback can be async. [Queries and selections](/docs/plugins/prisma-next/queries) explains its arguments and how
 `collection` and `query` combine.
 
 ## Custom connections
@@ -161,7 +161,7 @@ is only set for a list that `getQuery` or `load` loaded, or when you pass a coun
 `resolveNode`, the rows are the nodes, and the connection's `type` should be the helper's `ref`.
 
 Call `getQuery` at the top level of the connection field's own `select`, not inside another
-relation's entry. To put the connection on another type, make that type a [variant](./variants) of
+relation's entry. To put the connection on another type, make that type a [variant](/docs/plugins/prisma-next/variants) of
 the model the field is on.
 
 `select` and `query` also receive the field's arguments and context. Add the helper's `args` to the

@@ -67,7 +67,7 @@ export const schema = builder.toSchema();
 
 Later examples pass the `User` and `Post` refs as a field's `type`. A model name such as `'Post'`
 works too. Later pages add more fields to these types, which you can also do with
-[`prismaObjectFields`](./objects#adding-fields).
+[`prismaObjectFields`](/docs/plugins/prisma-next/objects#adding-fields).
 
 For nodes and connections, also install and add [`@pothos/plugin-relay`](/docs/plugins/relay).
 
@@ -82,7 +82,7 @@ Pass a context object, such as `contextValue: {}`, when you execute an operation
 per-request state on it.
 Examples using authentication assume context fields `userId: string` and `isAdmin: boolean`. Add
 `Context: YourContext` alongside `PrismaContract` in the builder's type parameter, and supply those
-values for each request. See [Context](../../guide/context) for configuring and typing it.
+values for each request. See [Context](/docs/guide/context) for configuring and typing it.
 
 ## Models in several namespaces
 
@@ -103,7 +103,7 @@ builder.prismaObject('auth.User', {
 
 These go under `prisma` in the builder options.
 
-- `client`: your Prisma client. Required. For a [request-scoped client](./transactions#share-a-transaction-across-an-operation),
+- `client`: your Prisma client. Required. For a [request-scoped client](/docs/plugins/prisma-next/transactions#share-a-transaction-across-an-operation),
   pass `(ctx) => client` and set `context` to the base client's `context`.
 - `skipDeferredFragments`: load `@defer` fragments when they execute instead of in the initial
   query. Defaults to `true`.
@@ -114,7 +114,7 @@ These go under `prisma` in the builder options.
 
 ## Transactions
 
-For multi-step mutations and request-scoped clients, see the [Transactions guide](./transactions).
+For multi-step mutations and request-scoped clients, see the [Transactions guide](/docs/plugins/prisma-next/transactions).
 
 ## TypeScript and Temporal
 
@@ -149,5 +149,5 @@ This only adds types. You still need Temporal at runtime, natively or from a pol
 
 ## Next steps
 
-Read [Queries and selections](./queries) for how `collection`, `query` and `select` work together,
-then [Objects](./objects) and [Relations](./relations) for defining the rest of your schema.
+Read [Queries and selections](/docs/plugins/prisma-next/queries) for how `collection`, `query` and `select` work together,
+then [Objects](/docs/plugins/prisma-next/objects) and [Relations](/docs/plugins/prisma-next/relations) for defining the rest of your schema.

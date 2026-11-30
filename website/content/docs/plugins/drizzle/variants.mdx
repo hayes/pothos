@@ -39,7 +39,7 @@ const Viewer = builder.drizzleObject('users', {
 ## A viewer with role-specific fields
 
 When viewer fields differ by role, Viewer can instead be an interface with object variants
-for each role. The following definition uses this structure; [Interfaces](./interfaces) explains
+for each role. The following definition uses this structure; [Interfaces](/docs/plugins/drizzle/interfaces) explains
 its implementations:
 
 <include cwd lang="typescript" meta='playground example="plugin-drizzle" query="{ me { __typename email user { fullName } drafts { title } } }"'>playground-examples/plugin-drizzle/types/viewer.ts#viewer-interface</include>
@@ -90,4 +90,4 @@ builder.drizzleObjectField('users', 'postSummaries', (t) =>
 
 Two variants selected for the same row have their type-level selections merged. Conflicting
 relation arguments or extras can fail; see
-[Conflicting selections between variants](./query-planning#conflicting-selections-between-variants).
+[Conflicting selections between variants](/docs/plugins/drizzle/query-planning#conflicting-selections-between-variants).

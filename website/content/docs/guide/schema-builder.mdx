@@ -12,12 +12,12 @@ for each schema, and share it between the modules that define that schema.
 
 The generic parameter is an object Pothos calls `SchemaTypes`. Its entries configure TypeScript
 checking; they do not create runtime values. `Context` above types the third argument of each
-resolver. Your server must supply that object when executing a request; see [Context](./context).
+resolver. Your server must supply that object when executing a request; see [Context](/docs/guide/context).
 If you do not need to configure any types, use `new SchemaBuilder({})`.
 
 The constructor's options object configures runtime behavior. It can include plugins and their
-options, as described in [Using plugins](./using-plugins), and
-[default nullability](./changing-default-nullability) settings.
+options, as described in [Using plugins](/docs/guide/using-plugins), and
+[default nullability](/docs/guide/changing-default-nullability) settings.
 
 The `requestId` resolver returns the value supplied in the runtime context. Declaring its
 TypeScript type does not supply that value.
@@ -29,8 +29,8 @@ Call `builder.toSchema()` after registering your types and fields. It returns a 
 Query root, even when it also defines mutations or subscriptions.
 
 By default, Pothos sorts the schema lexicographically. Use `builder.toSchema({ sortSchema: false })`
-to keep definition order. See the [SchemaBuilder API](../api/schema-builder) for build options and
-[App layout](./app-layout) for registering types from multiple files before building the schema.
+to keep definition order. See the [SchemaBuilder API](/docs/api/schema-builder) for build options and
+[App layout](/docs/guide/app-layout) for registering types from multiple files before building the schema.
 
 ## Backing models
 
@@ -49,7 +49,7 @@ Pothos associates backing models with GraphQL types in three ways:
   maps to reference those types by their string names. These declarations still need corresponding
   runtime type definitions.
 
-The [Objects](./objects), [Interfaces](./interfaces), and [Input objects](./inputs) guides show
+The [Objects](/docs/guide/objects), [Interfaces](/docs/guide/interfaces), and [Input objects](/docs/guide/inputs) guides show
 these alternatives. Using a reference or class does not require adding its backing model to
 `SchemaTypes`.
 
@@ -57,12 +57,12 @@ these alternatives. Using a reference or class does not require adding its backi
 
 The generic can also configure:
 
-- `Scalars`: the values resolvers receive and return for each scalar; see [Scalars](./scalars).
+- `Scalars`: the values resolvers receive and return for each scalar; see [Scalars](/docs/guide/scalars).
 - `DefaultFieldNullability` and `DefaultInputFieldRequiredness`: defaults for output and input
-  fields. Set their matching constructor options too; see [Default nullability](./changing-default-nullability).
+  fields. Set their matching constructor options too; see [Default nullability](/docs/guide/changing-default-nullability).
 - `StrictResolveType`: when `true`, unions list their members as a record (or by name), and their
-  `resolveType` must return a member; see [Unions](./unions#strict-resolvetype).
+  `resolveType` must return a member; see [Unions](/docs/guide/unions#strict-resolvetype).
 - Plugin-specific types, such as the context-dependent scopes used by the scope auth plugin.
 
 Each entry is optional unless a plugin requires it. For the complete list, see the
-[SchemaBuilder reference](../api/schema-builder).
+[SchemaBuilder reference](/docs/api/schema-builder).

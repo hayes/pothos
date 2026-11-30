@@ -20,7 +20,7 @@ maintaining the existing API at the cost of significant performance overhead did
 Any existing usage of the `auth` plugin will need to be replaced with the new `scope-auth` plugin.
 The API of the new `scope-auth` plugin is substantially different, and the specifics of the
 migration will depend on the exact usage of the original auth plugin. Documentation on the new
-plugin can be found [here](../plugins/scope-auth).
+plugin can be found [here](/docs/plugins/scope-auth).
 
 ### Plugin names
 
@@ -76,7 +76,7 @@ resolver.
 ### Plugin API
 
 The Plugin API has been completely re-designed and is now
-[documented here](../guide/writing-plugins). new instances of plugins are now instantiated each time
+[documented here](/docs/guide/writing-plugins). new instances of plugins are now instantiated each time
 `toSchema` is called on the `SchemaBuilder`, rather than being tied to the lifetime of the
 `SchemaBuilder` itself.
 

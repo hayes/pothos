@@ -12,7 +12,7 @@ A field either reads its data from a row that has already been loaded, or runs a
 
 A field's `select` is planned into the query of the nearest ancestor that runs one: a
 `t.prismaField`, a `t.relation`, a connection, or a
-[fallback query](./relations#fallback-queries). The field then reads what it needs off the loaded
+[fallback query](/docs/plugins/prisma/relations#fallback-queries). The field then reads what it needs off the loaded
 row, without a query of its own. A field runs its own query when its `resolve` queries prisma
 directly, and when the plugin issues a fallback query for a `t.relation` that is missing from the
 row.
@@ -109,7 +109,7 @@ return a `PrismaObject`. In these cases, you can use the `queryFromInfo` helper.
 might be a mutation that wraps the prisma object in a result type.
 
 The example assumes a Post model with `id`, `title`, and `authorId` columns, an existing User
-record for `context.userId`, and the [builder setup](./setup) with that context type.
+record for `context.userId`, and the [builder setup](/docs/plugins/prisma/setup) with that context type.
 
 ```typescript
 import type { Post as PostRow } from '../lib/prisma/client';
@@ -233,7 +233,7 @@ query CompareOrderings {
 }
 ```
 
-The [published-posts field](./relations#published-posts-and-profiles) translates those arguments
+The [published-posts field](/docs/plugins/prisma/relations#published-posts-and-profiles) translates those arguments
 into different database orderings. Both results must retain their own order: “A guide to
 composting” comes first in `newest`, and “Starting a seed library” comes first in `oldest`.
 They cannot reuse the same loaded relation. The additional ordering is loaded through a fallback

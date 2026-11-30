@@ -6,7 +6,7 @@ description: GraphQL interfaces backed by contract models
 `builder.prismaInterface` defines a GraphQL interface for a Prisma model. It takes the same
 options as `builder.prismaObject`.
 
-Building on [Type variants](./variants), update the `User` and `Viewer` definitions to share a
+Building on [Type variants](/docs/plugins/prisma-next/variants), update the `User` and `Viewer` definitions to share a
 `Person` interface. Here `resolveType` chooses `Viewer` for the signed-in user's own row, and `User`
 for other authors:
 
@@ -68,7 +68,7 @@ builder.prismaInterfaceField(Person, 'displayName', (t) =>
 ```
 
 To return rows through `Node` or another interface from a plain field, see
-[Returning rows from other fields](./relations#returning-rows-from-other-fields).
+[Returning rows from other fields](/docs/plugins/prisma-next/relations#returning-rows-from-other-fields).
 
 An object type from `builder.objectRef` can implement a `prismaInterface` if its shape is
 `PrismaPlanned` for the model, such as
@@ -78,4 +78,4 @@ shape must include the interface's `select` columns and the columns its fields e
 ## Native inheritance
 
 When Prisma itself defines inherited models, such as `Task`, `Bug` and `Feature`, the plugin can
-choose the GraphQL type automatically. See [Model inheritance](./inheritance).
+choose the GraphQL type automatically. See [Model inheritance](/docs/plugins/prisma-next/inheritance).

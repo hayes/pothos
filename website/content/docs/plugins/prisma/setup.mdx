@@ -168,7 +168,7 @@ not sufficient.
 
 Selections inside a `@defer` fragment are left out of the planned query by default, so the initial
 payload is not delayed by data the client has agreed to wait for. When the deferred fragment
-resolves, its fields are loaded through [fallback queries](./relations#fallback-queries), batched as
+resolves, its fields are loaded through [fallback queries](/docs/plugins/prisma/relations#fallback-queries), batched as
 usual.
 
 Set `skipDeferredFragments: false` in the plugin options to plan deferred selections with the rest

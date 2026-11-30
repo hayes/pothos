@@ -7,7 +7,7 @@ description: API docs for Pothos SchemaBuilder
 SchemaBuilder is the core class of Pothos. It can be used to build types, and merge them into a
 graphql.js Schema. The signatures below summarize the API; placeholder types such as
 `FieldsFunction` stand for types inferred from your schema. See the
-[Schema Builder guide](../guide/schema-builder) for configuration examples.
+[Schema Builder guide](/docs/guide/schema-builder) for configuration examples.
 The optional `astNode` properties attach [AST metadata](#ast-metadata) for schema tooling.
 
 ## `constructor<SchemaTypes>(options)`
@@ -59,15 +59,15 @@ type SchemaBuilderOptions = {
 
 Plugins may contribute additional options. When changing a default, set both the corresponding
 `SchemaTypes` entry and runtime option. Fields are nullable and inputs optional by default in v4.
-See [Changing Default Nullability](../guide/changing-default-nullability).
+See [Changing Default Nullability](/docs/guide/changing-default-nullability).
 
 ## `queryType(options, fields?)`
 
 creates the `Query` with a set of Query fields
 
 - `options`: `QueryTypeOptions`
-- `fields?`: a function that receives a [`FieldBuilder`](./field-builder), and returns an object of
-  field names to field refs. See [`FieldBuilder`](./field-builder) for more details.
+- `fields?`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns an object of
+  field names to field refs. See [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ### QueryTypeOptions
 
@@ -80,31 +80,31 @@ type QueryTypeOptions = {
 ```
 
 - `description`: A description of the current type
-- `fields`: a function that receives a [`FieldBuilder`](./field-builder), and returns an object of
-  field names to field refs. See [`FieldBuilder`](./field-builder) for more details.
+- `fields`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns an object of
+  field names to field refs. See [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ## `queryFields(fields)`
 
 add a set of fields to the `Query` type.
 
-- `fields`: a function that receives a [`FieldBuilder`](./field-builder), and returns an object of
-  field names to field refs. See [`FieldBuilder`](./field-builder) for more details.
+- `fields`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns an object of
+  field names to field refs. See [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ## `queryField(name, field)`
 
 add a single field to the `Query` type.
 
 - `name`: the name of the field
-- `field`: a function that receives a [`FieldBuilder`](./field-builder), and returns field ref. See
-  [`FieldBuilder`](./field-builder) for more details.
+- `field`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns field ref. See
+  [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ## `mutationType(options, fields?)`
 
 creates the `Mutation` with a set of Mutation fields
 
 - `options`: `MutationTypeOptions`
-- `fields?`: a function that receives a [`FieldBuilder`](./field-builder), and returns an object of
-  field names to field refs. See [`FieldBuilder`](./field-builder) for more details.
+- `fields?`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns an object of
+  field names to field refs. See [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ### MutationTypeOptions
 
@@ -117,31 +117,31 @@ type MutationTypeOptions = {
 ```
 
 - `description`: A description of the current type
-- `fields`: a function that receives a [`FieldBuilder`](./field-builder), and returns an object of
-  field names to field refs. See [`FieldBuilder`](./field-builder) for more details.
+- `fields`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns an object of
+  field names to field refs. See [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ## `mutationFields(fields)`
 
 add a set of fields to the `Mutation` type.
 
-- `fields`: a function that receives a [`FieldBuilder`](./field-builder), and returns an object of
-  field names to field refs. See [`FieldBuilder`](./field-builder) for more details.
+- `fields`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns an object of
+  field names to field refs. See [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ## `mutationField(name, field)`
 
 add a single field to the `Mutation` type.
 
 - `name`: the name of the field
-- `field`: a function that receives a [`FieldBuilder`](./field-builder), and returns field ref. See
-  [`FieldBuilder`](./field-builder) for more details.
+- `field`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns field ref. See
+  [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ## `subscriptionType(options, fields?)`
 
 creates the `Subscription` with a set of Subscription fields
 
 - `options`: `SubscriptionTypeOptions`
-- `fields?`: a function that receives a [`FieldBuilder`](./field-builder), and returns an object of
-  field names to field refs. See [`FieldBuilder`](./field-builder) for more details.
+- `fields?`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns an object of
+  field names to field refs. See [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ### SubscriptionTypeOptions
 
@@ -154,23 +154,23 @@ type SubscriptionTypeOptions = {
 ```
 
 - `description`: A description of the current type
-- `fields`: a function that receives a [`FieldBuilder`](./field-builder), and returns an object of
-  field names to field refs. See [`FieldBuilder`](./field-builder) for more details.
+- `fields`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns an object of
+  field names to field refs. See [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ## `subscriptionFields(fields)`
 
 add a set of fields to the `Subscription` type.
 
-- `fields`: a function that receives a [`FieldBuilder`](./field-builder), and returns an object of
-  field names to field refs. See [`FieldBuilder`](./field-builder) for more details.
+- `fields`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns an object of
+  field names to field refs. See [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ## `subscriptionField(name, field)`
 
 add a single field to the `Subscription` type.
 
 - `name`: the name of the field
-- `field`: a function that receives a [`FieldBuilder`](./field-builder), and returns field ref. See
-  [`FieldBuilder`](./field-builder) for more details.
+- `field`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns field ref. See
+  [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ## `objectType(param, options, fields?)`
 
@@ -178,8 +178,8 @@ add a single field to the `Subscription` type.
   `builder.objectRef`
 
 - `options`: `ObjectTypeOptions`
-- `fields`: a function that receives a [`FieldBuilder`](./field-builder), and returns an object of
-  field names to field refs. See [`FieldBuilder`](./field-builder) for more details.
+- `fields`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns an object of
+  field names to field refs. See [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ### `ObjectTypeOptions`
 
@@ -195,8 +195,8 @@ type ObjectTypeOptions = {
 ```
 
 - `description`: A description of the current type
-- `fields`: a function that receives a [`FieldBuilder`](./field-builder), and returns an object of
-  field names to field refs. See [`FieldBuilder`](./field-builder) for more details.
+- `fields`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns an object of
+  field names to field refs. See [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 - `isTypeOf`: Recommended when implementing interfaces. This is a method that will be used when
   determining if a value of an implemented interface is of the current type.
@@ -213,8 +213,8 @@ add a set of fields to the object type.
 - `param`: A key of the `Objects` property in `SchemaTypes`, a class, or a TypeRef created by
   `builder.objectRef`
 
-- `fields`: a function that receives a [`FieldBuilder`](./field-builder), and returns an object of
-  field names to field refs. See [`FieldBuilder`](./field-builder) for more details.
+- `fields`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns an object of
+  field names to field refs. See [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ## `objectField(param, name, field)`
 
@@ -224,8 +224,8 @@ add a single field to the object type.
 - `param`: A key of the `Objects` property in `SchemaTypes`, a class, or a TypeRef created by
   `builder.objectRef`
 
-- `field`: a function that receives a [`FieldBuilder`](./field-builder), and returns field ref. See
-  [`FieldBuilder`](./field-builder) for more details.
+- `field`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns field ref. See
+  [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ## `objectRef<T>(name)`
 
@@ -242,8 +242,8 @@ all types in SchemaTypes, or import the actual implementation of each object typ
   `builder.interfaceRef`
 
 - `options`: `InterfaceTypeOptions`
-- `fields`: a function that receives a [`FieldBuilder`](./field-builder), and returns an object of
-  field names to field refs. See [`FieldBuilder`](./field-builder) for more details.
+- `fields`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns an object of
+  field names to field refs. See [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ### `InterfaceTypeOptions`
 
@@ -260,8 +260,8 @@ type InterfaceTypeOptions = {
 ```
 
 - `description`: A description of the current type
-- `fields`: a function that receives a [`FieldBuilder`](./field-builder), and returns an object of
-  field names to field refs. See [`FieldBuilder`](./field-builder) for more details.
+- `fields`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns an object of
+  field names to field refs. See [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 - `interfaces`: an array of interfaces implemented by this type. Items in this array
   should be an interface param. See `param` argument of `interfaceType`
@@ -269,7 +269,7 @@ type InterfaceTypeOptions = {
 - `name`: name of GraphQL type. Required when param is a class
 
 `resolveType` returns an implementing object ref, registered class, or GraphQL type name.
-If omitted, GraphQL uses `__typename` or object `isTypeOf` checks. See [Interfaces](../guide/interfaces).
+If omitted, GraphQL uses `__typename` or object `isTypeOf` checks. See [Interfaces](/docs/guide/interfaces).
 
 ## `interfaceFields(param, fields)`
 
@@ -278,8 +278,8 @@ add a set of fields to the interface type.
 - `param`: A key of the `Interfaces` property in `SchemaTypes`, a class, or a TypeRef created by
   `builder.interfaceRef`
 
-- `fields`: a function that receives a [`FieldBuilder`](./field-builder), and returns an object of
-  field names to field refs. See [`FieldBuilder`](./field-builder) for more details.
+- `fields`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns an object of
+  field names to field refs. See [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ## `interfaceField(param, name, field)`
 
@@ -289,8 +289,8 @@ add a single field to the interface type.
   `builder.interfaceRef`
 
 - `name`: the name of the field
-- `field`: a function that receives a [`FieldBuilder`](./field-builder), and returns field ref. See
-  [`FieldBuilder`](./field-builder) for more details.
+- `field`: a function that receives a [`FieldBuilder`](/docs/api/field-builder), and returns field ref. See
+  [`FieldBuilder`](/docs/api/field-builder) for more details.
 
 ## `interfaceRef<T>(name)`
 
@@ -325,7 +325,7 @@ type UnionTypeOptions = {
 - `resolveType`: A function called when resolving the type of a union value. `parent` will be a
   union of the backing models of the types provided in `types`. Return a member ref, its registered
   class, or its GraphQL type name. If omitted, GraphQL uses
-  `__typename` or member `isTypeOf` checks. See [Unions](../guide/unions).
+  `__typename` or member `isTypeOf` checks. See [Unions](/docs/guide/unions).
 
 `types` can also be a record, or a function returning one. `resolveType` then returns one of its
 keys:
@@ -340,7 +340,7 @@ type UnionTypeRecordOptions = {
 
 With `StrictResolveType: true` in `SchemaTypes`, use the record form, or an array of type names;
 `resolveType` may only return members. See
-[Strict resolveType](../guide/unions#strict-resolvetype).
+[Strict resolveType](/docs/guide/unions#strict-resolvetype).
 
 ## `enumType(param, options)`
 
@@ -410,7 +410,7 @@ type ScalarTypeOptions = {
 
 For portable scalar definitions, provide `serialize`, `parseValue`, and `parseLiteral`.
 GraphQL.js 17 also supports `coerceOutputValue`, `coerceInputValue`, `coerceInputLiteral`, and
-`valueToLiteral`. These hooks have version-specific requirements; see [Scalars](../guide/scalars).
+`valueToLiteral`. These hooks have version-specific requirements; see [Scalars](/docs/guide/scalars).
 
 ## `inputType(param, options)`
 
@@ -430,12 +430,12 @@ type InputTypeOptions = {
 
 - `description`: A description of the current type
 - `fields`: a function that receives an `InputFieldBuilder`, and returns an object of field names to
-  field definitions. See [`InputFieldBuilder`](./input-field-builder) for more details. If `param` is
+  field definitions. See [`InputFieldBuilder`](/docs/api/input-field-builder) for more details. If `param` is
   a key of the `Inputs` property in `SchemaTypes`, shape will show type errors for any fields that do
   not match the types provided in `SchemaTypes`.
 
 - `isOneOf`: defines a OneOf input object on supported GraphQL.js versions. See
-  [Input Objects](../guide/inputs). A OneOf input accepts exactly one non-null field; its fields
+  [Input Objects](/docs/guide/inputs). A OneOf input accepts exactly one non-null field; its fields
   must be optional and have no defaults. Use a GraphQL.js version with OneOf support.
 
 ## `inputRef<T>(name)`
@@ -452,8 +452,8 @@ of each input type you use.
 
 Creates an arguments object which can be used as the `args` option in a field definition.
 
-- `fields`: a function that receives an [`ArgBuilder`](./arg-builder), and returns an object of
-  field names to field definitions. See [`ArgBuilder`](./arg-builder) for more details.
+- `fields`: a function that receives an [`ArgBuilder`](/docs/api/arg-builder), and returns an object of
+  field names to field definitions. See [`ArgBuilder`](/docs/api/arg-builder) for more details.
 
 ## AST metadata
 
@@ -464,8 +464,8 @@ for example, an object type takes an `ObjectTypeDefinitionNode`, while an enum v
 for tools that read AST metadata. Continue to define fields, values, and resolver behavior through
 the Pothos options; attaching a node does not build those definitions from SDL.
 
-For applied directive metadata, see [Directives](../plugins/directives). GraphQL.js `printSchema`
-does not preserve applied custom directives; see [Printing Schemas](../guide/printing-schemas)
+For applied directive metadata, see [Directives](/docs/plugins/directives). GraphQL.js `printSchema`
+does not preserve applied custom directives; see [Printing Schemas](/docs/guide/printing-schemas)
 when choosing an output format for downstream tools.
 
 ## `toSchema(options?)`

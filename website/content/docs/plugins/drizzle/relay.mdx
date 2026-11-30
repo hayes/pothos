@@ -6,7 +6,7 @@ description: Defining refetchable nodes with the Drizzle plugin
 import { Callout } from 'fumadocs-ui/components/callout';
 
 The Relay plugin supplies node IDs and cursor connections. Register it with Drizzle as shown in
-[Setup](./setup#integration-with-other-plugins); [Connections](./connections) covers pagination.
+[Setup](/docs/plugins/drizzle/setup#integration-with-other-plugins); [Connections](/docs/plugins/drizzle/connections) covers pagination.
 
 <Callout type="warn" title="Authorize direct node lookups">
 
@@ -63,6 +63,6 @@ returns the same public fields as the author lookup, including only published po
 ## Authorize the node load path
 
 The public User type here can be refetched by anyone. Its
-[published-posts relation](./relations#published-posts-and-profiles) applies the publication filter
+[published-posts relation](/docs/plugins/drizzle/relations#published-posts-and-profiles) applies the publication filter
 wherever User is reached, including through `node`. Post stays an ordinary Drizzle object;
 defining a public feed does not also make individual drafts globally refetchable.

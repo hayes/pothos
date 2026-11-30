@@ -8,7 +8,7 @@ applies to `t.relatedConnection`, `t.drizzleConnection`, and `drizzleConnectionH
 
 ## Tied timestamps in a feed
 
-The [post connection](./connections#page-through-published-posts) orders by `createdAt`, which
+The [post connection](/docs/plugins/drizzle/connections#page-through-published-posts) orders by `createdAt`, which
 can be identical for several posts. Pothos adds a primary-key tie breaker so each post has a
 distinct position in the connection.
 

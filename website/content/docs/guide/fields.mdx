@@ -3,10 +3,10 @@ title: Fields
 description: Guide for defining fields in Pothos
 ---
 
-Fields for [Object](./objects) and [Interface](./interfaces) types are defined using a shape
-function. This is a function that takes a [FieldBuilder](../api/field-builder) as an argument, and
+Fields for [Object](/docs/guide/objects) and [Interface](/docs/guide/interfaces) types are defined using a shape
+function. This is a function that takes a [FieldBuilder](/docs/api/field-builder) as an argument, and
 returns an object whose keys are field names, and whose values are fields created by the
-[FieldBuilder](../api/field-builder). These examples will mostly add fields to the `Query` type, but
+[FieldBuilder](/docs/api/field-builder). These examples will mostly add fields to the `Query` type, but
 the topics covered in this guide should apply to any object or interface type.
 
 ## Scalars
@@ -30,15 +30,15 @@ convenience fields to the `Query` type already defined with `queryType`.
 
 Fields for non-scalar fields can also be created with the `field` method.
 
-Some types like [Objects](./objects) and [Interfaces](./interfaces) can be referenced by name if
+Some types like [Objects](/docs/guide/objects) and [Interfaces](/docs/guide/interfaces) can be referenced by name if
 they have a backing model defined in the schema builder.
 
 <includeregions cwd lang="typescript" meta='playground example="foundations-field-types"'>playground-examples/foundations-field-types/schema.ts#model,object-query</includeregions>
 
 For types not described in the `SchemaTypes` type provided to the builder, including types that can
-not be added there like [Unions](./unions) and [Enums](./enums), you can use a `Ref` returned by the
+not be added there like [Unions](/docs/guide/unions) and [Enums](/docs/guide/enums), you can use a `Ref` returned by the
 builder method that created them in the `type` parameter. For types created using a class
-\([Objects](./objects) or [Interfaces](./interfaces)\) or [Enums](./enums) created using a typescript
+\([Objects](/docs/guide/objects) or [Interfaces](/docs/guide/interfaces)\) or [Enums](/docs/guide/enums) created using a typescript
 enum, you can also use the `class` or `enum` that was used to define them.
 
 Here we add an enum field to the `Giraffe` type defined above:
@@ -55,7 +55,7 @@ To create a list field, you can wrap the type in an array
 
 Fields in Pothos are nullable by default, but fields can be made NonNullable by setting the
 `nullable` option to `false`. This default can also be changed in the SchemaBuilder constructor, see
-[Changing Default Nullability](./changing-default-nullability) for more details.
+[Changing Default Nullability](/docs/guide/changing-default-nullability) for more details.
 
 <include cwd lang="typescript" meta='playground example="foundations-field-nullability"'>playground-examples/foundations-field-nullability/schema.ts#fields</include>
 
@@ -92,7 +92,7 @@ Arguments for a field can be defined in the options for a field:
 
 <include cwd lang="typescript" meta='playground example="foundations-field-types"'>playground-examples/foundations-field-types/schema.ts#argument</include>
 
-For more information see the [Arguments Guide](./args).
+For more information see the [Arguments Guide](/docs/guide/args).
 
 ## Adding fields to existing type
 
@@ -103,7 +103,7 @@ where the type is defined\).
 
 <include cwd lang="typescript" meta='playground example="foundations-field-types"'>playground-examples/foundations-field-types/schema.ts#additional-fields</include>
 
-To see all the methods available for defining fields see the [SchemaBuilder API](../api/schema-builder)
+To see all the methods available for defining fields see the [SchemaBuilder API](/docs/api/schema-builder)
 
 The example adds `newestGiraffe` separately from the original `giraffe` field. Query
 `newestGiraffe { name nameLength }` to see both the added root field and the computed object field.

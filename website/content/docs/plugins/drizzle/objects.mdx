@@ -3,7 +3,7 @@ title: Drizzle Objects
 description: Defining GraphQL object types based on drizzle tables
 ---
 
-Use the [configured builder](./setup) to map a Drizzle table to a GraphQL type. Defining a type
+Use the [configured builder](/docs/plugins/drizzle/setup) to map a Drizzle table to a GraphQL type. Defining a type
 registers its fields; a root lookup makes them queryable.
 
 ## Defining Objects
@@ -26,7 +26,7 @@ names of the columns in your database. The returned `User` can be used like any 
 in Pothos.
 
 The example uses `builder.drizzleNode`, which adds a Relay ID and node refetching to the
-same object API. See [Relay](./relay) for node IDs and refetching.
+same object API. See [Relay](/docs/plugins/drizzle/relay) for node IDs and refetching.
 
 ## Custom fields
 
@@ -37,7 +37,7 @@ its selection and computes the string from the loaded row:
 
 This field belongs in User's `fields` callback. With the default type selection, all scalar
 columns are available; with `select: {}`, computed fields must declare what they read.
-[Selections](./selections) explains when those columns and relations are loaded.
+[Selections](/docs/plugins/drizzle/selections) explains when those columns and relations are loaded.
 
 ## Drizzle Fields
 
@@ -67,7 +67,7 @@ With the [with-input plugin](https://pothos-graphql.dev/docs/plugins/with-input)
 `t.drizzleFieldWithInput` combines `t.drizzleField` with `t.fieldWithInput`. The `input` fields
 become an input object argument, and the resolver still receives the `query` function as its first
 argument. This alternative adds an `authorWithInput` lookup to the same public User type.
-Install and register WithInputPlugin as described in [Setup](./setup#integration-with-other-plugins):
+Install and register WithInputPlugin as described in [Setup](/docs/plugins/drizzle/setup#integration-with-other-plugins):
 
 ```ts
 builder.queryFields((t) => ({

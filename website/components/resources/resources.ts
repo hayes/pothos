@@ -92,7 +92,7 @@ export const RESOURCES: Resource[] = [
     id: 'guide-kysely',
     category: 'guide',
     title: 'How to Build a Type-safe GraphQL API using Pothos and Kysely',
-    url: 'https://dev.to/franciscomendes10866/how-to-build-a-type-safe-graphql-api-using-pothos-and-kysely-4ja3',
+    url: 'https://web.archive.org/web/20251010003511/https://dev.to/franciscomendes10866/how-to-build-a-type-safe-graphql-api-using-pothos-and-kysely-4ja3',
     author: 'Francisco Mendes',
     authorUrl: 'https://github.com/FranciscoMendes10866',
     source: 'blog',
@@ -300,7 +300,7 @@ export const RESOURCES: Resource[] = [
     description: 'Hosted GraphQL infrastructure with native Pothos support.',
     url: 'https://www.nytro.dev/',
     author: 'Jordan Gensler',
-    authorUrl: 'https://twitter.com/vapejuicejordan',
+    authorUrl: 'https://github.com/kesne',
     source: 'docs',
   },
 ];

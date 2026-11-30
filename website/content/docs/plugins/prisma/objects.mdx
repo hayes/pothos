@@ -36,7 +36,7 @@ needing imports from prisma client.
 ## Adding prisma fields to non-prisma objects (including Query and Mutation)
 
 `t.prismaField` defines fields that return Prisma objects. This example uses the client and
-`userId` context from [Setup](./setup):
+`userId` context from [Setup](/docs/plugins/prisma/setup):
 
 ```typescript
 builder.queryType({
@@ -112,7 +112,7 @@ use
 
 An author page should return null when the requested author does not exist. A `t.prismaField`
 passes the requested selections into `findUnique`; its GraphQL nullability matches that method's
-result. This field uses the publishing schema described in [Setup](./setup#run-the-publishing-api):
+result. This field uses the publishing schema described in [Setup](/docs/plugins/prisma/setup#run-the-publishing-api):
 
 <include cwd lang="typescript">local-examples/prisma/schema.ts#author-query</include>
 

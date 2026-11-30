@@ -3,7 +3,7 @@ title: Indirect relations
 description: Loading relations for fields that aren't t.relation
 ---
 
-Use [`t.relation`](./relations) for a direct relation, including a renamed or filtered field.
+Use [`t.relation`](/docs/plugins/prisma-next/relations) for a direct relation, including a renamed or filtered field.
 Use `t.field` with a `select` when the field goes through a join model, wraps the rows in another
 GraphQL type, or needs its own resolver logic.
 
@@ -37,10 +37,10 @@ under the field, such as a post's `author`, needs an extra batched query. Use `n
 whenever the field's type has relations or selects of its own.
 
 `nestedSelection` takes an optional object with the same options as a
-[relation entry](./objects#selections), plus `path`:
+[relation entry](/docs/plugins/prisma-next/objects#selections), plus `path`:
 
 - `where`, `orderBy`, `limit`, `offset`: the relation's
-  [query options](./relations#filtering-and-sorting). A to-one relation takes none.
+  [query options](/docs/plugins/prisma-next/relations#filtering-and-sorting). A to-one relation takes none.
 - `select`: anything else to load for each row, on top of what the query selects.
 - `path`: the path to a nested field to read the selection from. A segment can be written as
   `{ name, type }` to only read the field inside a fragment on that type.
