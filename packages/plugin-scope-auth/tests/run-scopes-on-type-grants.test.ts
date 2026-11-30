@@ -598,3 +598,57 @@ describe.each([
     expect(result.data).toEqual({ post: { secret: 'secret' }, unpublish: { secret: null } });
   });
 });
+
+describe('runScopesOnType on the builder', () => {
+  it('still checks root types, which graphql never calls isTypeOf on', async () => {
+    const builder = new SchemaBuilder<{ Context: {}; AuthScopes: { denied: boolean } }>({
+      plugins: [ScopeAuthPlugin],
+      prisma: { client: db, dmmf: getDatamodel() },
+      scopeAuth: { authScopes: () => ({ denied: false }), runScopesOnType: true },
+    });
+
+    builder.queryType({
+      authScopes: { denied: true },
+      fields: (t) => ({ a: t.string({ nullable: true, resolve: () => 'a' }) }),
+    });
+
+    const result = await graphql({ schema: builder.toSchema(), source: '{ a }', contextValue: {} });
+
+    expect(result.data).toEqual({ a: null });
+    expect(result.errors?.map((error) => error.message)).toEqual([
+      'Not authorized to read fields for Query',
+    ]);
+  });
+});
+
+describe('$granted in $all', () => {
+  it('still requires the rest of the map', async () => {
+    const builder = new SchemaBuilder<{ Context: {}; AuthScopes: { denied: boolean } }>({
+      plugins: [ScopeAuthPlugin],
+      prisma: { client: db, dmmf: getDatamodel() },
+      scopeAuth: { authScopes: () => ({ denied: false }) },
+    });
+
+    const Item = builder.objectRef<{}>('Item').implement({
+      fields: (t) => ({
+        secret: t.string({
+          nullable: true,
+          authScopes: { $all: { $granted: 'g', $any: { denied: true } } },
+          resolve: () => 'secret',
+        }),
+      }),
+    });
+
+    builder.queryType({
+      fields: (t) => ({ item: t.field({ type: Item, grantScopes: ['g'], resolve: () => ({}) }) }),
+    });
+
+    const result = await graphql({
+      schema: builder.toSchema(),
+      source: '{ item { secret } }',
+      contextValue: {},
+    });
+
+    expect(result.data).toEqual({ item: { secret: null } });
+  });
+});

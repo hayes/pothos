@@ -778,8 +778,9 @@ Content.implement({
 ```
 
 `info` is not the field's `GraphQLResolveInfo`: the result is cached for each object and type \(and,
-for `grantScopes`, each root field\), so it does not depend on which field triggered the check. For the Relay `Node` interface, and a
-helper that narrows the parent by ref, see [Vary the policy by node type](/docs/plugins/scope-auth/relay-nodes#vary-the-policy-by-node-type).
+for `grantScopes`, each root field\), so it does not depend on which field triggered the check. For
+the Relay `Node` interface, and a helper that narrows the parent by ref, see
+[Vary the policy by node type](/docs/plugins/scope-auth/relay-nodes#vary-the-policy-by-node-type).
 
 ### Setting scopes based on the return value of a field
 

@@ -156,9 +156,9 @@ object's individual field resolvers. Those fields are protected, but `__typename
 Pothos field resolver. The [existence-check operation](/playground?example=plugin-scope-auth&op=10)
 therefore returns `Article` even for an anonymous reader. Field-level checks do not hide existence.
 
-For an ordinary policy, `runScopesOnType: true` moves type checks to GraphQL
-object completion, including selections containing only `__typename`. Denial then produces an error
-at the field returning the object. It still does not prevent the loader from running. Review its
+For an ordinary policy, `runScopesOnType: true` moves type checks to GraphQL object completion,
+including selections containing only `__typename`. Denial then produces an error at the field
+returning the object. It still does not prevent the loader from running. Review its
 [execution compatibility and override limitations](/docs/plugins/scope-auth#running-scopes-on-types-rather-than-fields).
 
 ## Grant access through a particular path
