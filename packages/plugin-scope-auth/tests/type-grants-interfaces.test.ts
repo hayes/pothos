@@ -313,3 +313,59 @@ describe.each<Mode>(['fields', 'object'])('skipInterfaceScopes (runScopesOnType 
     expect(result).toEqual({ data: { article: { id: 1, own: 'own' } } });
   });
 });
+
+describe.each<Mode>([
+  'fields',
+  'object',
+])('interface grants for one value (runScopesOnType on %s)', (mode) => {
+  it('computes them for each implementing type', async () => {
+    const builder = new SchemaBuilder<{ Context: {}; AuthScopes: {} }>({
+      plugins: [ScopeAuthPlugin],
+      prisma: { client: db, dmmf: getDatamodel() },
+      scopeAuth: { authScopes: () => ({}) },
+    });
+
+    const Content = builder.interfaceRef<Row>('Content').implement({
+      resolveType: () => 'Article',
+      grantScopes: (_row, _context, info) => [`read${info.parentType.name}`],
+      fields: (t) => ({ id: t.exposeInt('id') }),
+    });
+
+    const implement = (name: string) =>
+      builder.objectRef<Row>(name).implement({
+        runScopesOnType: mode === 'object' ? true : undefined,
+        interfaces: [Content],
+        isTypeOf: () => true,
+        fields: (t) => ({
+          secret: t.string({
+            nullable: true,
+            authScopes: { $granted: 'readArticle' },
+            resolve: () => name,
+          }),
+        }),
+      });
+
+    const Article = implement('Article');
+    const Comment = implement('Comment');
+
+    // Both under one root field, which type grants are also kept by.
+    const Both = builder.objectRef<{}>('Both').implement({
+      fields: (t) => ({
+        article: t.field({ type: Article, resolve: () => open }),
+        comment: t.field({ type: Comment, resolve: () => open }),
+      }),
+    });
+
+    builder.queryType({ fields: (t) => ({ both: t.field({ type: Both, resolve: () => ({}) }) }) });
+
+    const result = await graphql({
+      schema: builder.toSchema(),
+      source: '{ both { article { secret } comment { secret } } }',
+      contextValue: {},
+    });
+
+    expect(result.data).toEqual({
+      both: { article: { secret: 'Article' }, comment: { secret: null } },
+    });
+  });
+});

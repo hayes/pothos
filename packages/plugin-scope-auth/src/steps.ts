@@ -92,7 +92,7 @@ export function createTypeGrantScopesStep<Types extends SchemaTypes>(
     readsParent: true,
     run: (state, parent, _args, context, info, _setResolved, source) =>
       completeValue(
-        state.computeTypeGrants(key, source, () =>
+        state.computeTypeGrants(key, objectPath(info, forField), source, () =>
           grantScopes(parent, context, typeScopeInfo(info, objectType, forField)),
         ),
         () => null,

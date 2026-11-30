@@ -339,7 +339,7 @@ builder.objectType(Article, {
 });
 ```
 
-Enabling this has a couple of limitations:
+Enabling this has a few limitations:
 
 1. This does not work with `graphql-jit`. This option uses the `isTypeOf` function, but
    `graphql-jit` does not support async `isTypeOf`, and also does not correctly pass the context
@@ -348,6 +348,9 @@ Enabling this has a couple of limitations:
 
 2. Fields of types that set `runScopesOnType` to true will not be able to use `skipTypeScopes` or
    `skipInterfaceScopes`.
+
+3. Type `grantScopes` are computed in `isTypeOf` for the object GraphQL completes. If a plugin
+   listed before `scope-auth` passes the fields a different object, they don't get those grants.
 
 ### Generalized auth functions with field specific arguments
 
@@ -961,12 +964,14 @@ scope, and its parameter.
 
 ### grantScope on type
 
-`grantScopes` on a type \(object or interface\) runs once for each object. Its grants apply to the
-checks on that object's fields, not to the type's own `authScopes` or its interfaces'.
+`grantScopes` on a type \(object or interface\) runs once for each object in each root field. Its
+grants apply to the checks on that object's fields, not to the type's own `authScopes` or its
+interfaces'.
 
 They're computed when the first field whose `authScopes` or `withAuth` could use them \(a `$granted`
-scope or a function\) runs. When `runScopesOnType` applies to the object, they're computed in
-`isTypeOf` for every object instead, and an error nulls the object.
+scope or a function\) runs. For objects that run their scopes in `isTypeOf` \(`runScopesOnType` on
+the object or the builder\), they're computed there for every object instead, and an error nulls the
+object.
 
 ## API
 

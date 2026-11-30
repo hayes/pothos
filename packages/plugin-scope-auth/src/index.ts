@@ -351,34 +351,11 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
       }
     }
 
-    const fieldAuthScopes = fieldConfig.pothosOptions.authScopes;
     const fieldGrantScopes = fieldConfig.pothosOptions.grantScopes;
-    // `withAuth` scopes are kept separate so they run before the field's `authScopes`.
-    const withAuthScopes = (
-      fieldConfig.extensions as
-        | { [WITH_AUTH_SCOPES_EXTENSION]?: FieldAuthScopes<Types, {}, {}>[] }
-        | undefined
-    )?.[WITH_AUTH_SCOPES_EXTENSION];
-
     const steps: ResolveStep<Types>[] = [...stepsForType];
 
     if (!authorizedOnSubscribe) {
-      steps.push(
-        ...this.createTypeGrantSteps(objectTypeConfig, [
-          ...(withAuthScopes ?? []),
-          fieldAuthScopes,
-        ]),
-      );
-
-      const typeGrantKeys = this.typeGrantKeys(objectTypeConfig);
-
-      for (const scopes of withAuthScopes ?? []) {
-        steps.push(createFieldAuthScopesStep(scopes, typeGrantKeys));
-      }
-
-      if (fieldAuthScopes) {
-        steps.push(createFieldAuthScopesStep(fieldAuthScopes, typeGrantKeys));
-      }
+      steps.push(...this.createFieldCheckSteps(fieldConfig, objectTypeConfig));
     }
 
     steps.push(createResolveStep(resolver));
@@ -407,33 +384,36 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
       forField: true,
     });
 
-    const fieldAuthScopes = fieldConfig.pothosOptions.authScopes;
-    // `withAuth` scopes are kept separate so they run before the field's `authScopes`.
-    const withAuthScopes = (
-      fieldConfig.extensions as
-        | { [WITH_AUTH_SCOPES_EXTENSION]?: FieldAuthScopes<Types, {}, {}>[] }
-        | undefined
-    )?.[WITH_AUTH_SCOPES_EXTENSION];
+    return [
+      ...stepsForType,
+      ...this.createFieldCheckSteps(fieldConfig, typeConfig),
+      createResolveStep(subscriber),
+    ];
+  }
 
-    const steps: ResolveStep<Types>[] = [...stepsForType];
-
-    steps.push(
-      ...this.createTypeGrantSteps(typeConfig, [...(withAuthScopes ?? []), fieldAuthScopes]),
-    );
-
+  /**
+   * A field's `withAuth` and `authScopes` checks, in that order, after computing the type grants
+   * they could read.
+   */
+  private createFieldCheckSteps(
+    fieldConfig: PothosOutputFieldConfig<Types>,
+    typeConfig: FieldParentTypeConfig,
+  ): ResolveStep<Types>[] {
+    const withAuthScopes =
+      (
+        fieldConfig.extensions as
+          | { [WITH_AUTH_SCOPES_EXTENSION]?: FieldAuthScopes<Types, {}, {}>[] }
+          | undefined
+      )?.[WITH_AUTH_SCOPES_EXTENSION] ?? [];
+    const scopes = [...withAuthScopes, fieldConfig.pothosOptions.authScopes];
     const typeGrantKeys = this.typeGrantKeys(typeConfig);
 
-    for (const scopes of withAuthScopes ?? []) {
-      steps.push(createFieldAuthScopesStep(scopes, typeGrantKeys));
-    }
-
-    if (fieldAuthScopes) {
-      steps.push(createFieldAuthScopesStep(fieldAuthScopes, typeGrantKeys));
-    }
-
-    steps.push(createResolveStep(subscriber));
-
-    return steps;
+    return [
+      ...this.createTypeGrantSteps(typeConfig, scopes),
+      ...scopes.flatMap((fieldScopes) =>
+        fieldScopes ? [createFieldAuthScopesStep(fieldScopes, typeGrantKeys)] : [],
+      ),
+    ];
   }
 }
 

@@ -38,7 +38,9 @@ export default class RequestCache<Types extends SchemaTypes> {
   // Grants of fields for the objects they return, by the field's response path.
   fieldGrantsByPath = new Map<string, Set<string>>();
 
-  // Grants of each type for each object, by the value GraphQL passed for the object.
+  // Grants of each type for each object, by root field and type, then by the value GraphQL passed for
+  // the object. Parent loaders reload objects for each root field, and a mutation field can change
+  // them for the next.
   typeGrantsBySource = new Map<string, Map<unknown, MaybePromise<readonly string[]>>>();
 
   scopes?: MaybePromise<ScopeLoaderMap<Types>>;
@@ -101,7 +103,11 @@ export default class RequestCache<Types extends SchemaTypes> {
   }
 
   saveFieldGrants(scopes: readonly string[], path: Path | undefined) {
-    addScopes(this.fieldGrantsByPath, cacheKey(path), scopes);
+    const granted = getOrCreate(this.fieldGrantsByPath, cacheKey(path), () => new Set<string>());
+
+    for (const scope of scopes) {
+      granted.add(scope);
+    }
   }
 
   /** The grants of the field that returned the object at `path`. */
@@ -115,17 +121,22 @@ export default class RequestCache<Types extends SchemaTypes> {
    */
   objectGrants(path: Path | undefined, typeKeys: readonly string[], source: unknown): GrantLookup {
     return (scope) =>
-      typeKeys.some((key) => this.hasTypeGrant(key, source, scope)) ||
+      typeKeys.some((key) => this.hasTypeGrant(key, path, source, scope)) ||
       this.hasFieldGrant(path, scope);
   }
 
-  /** A type's grants for an object, computed with `compute` once per object. */
+  /** A type's grants for the object at `path`, computed with `compute` once per object. */
   computeTypeGrants(
     key: string,
+    path: Path | undefined,
     source: unknown,
     compute: () => MaybePromise<readonly string[]>,
   ): MaybePromise<readonly string[]> {
-    const bySource = getOrCreate(this.typeGrantsBySource, key, () => new Map());
+    const bySource = getOrCreate(
+      this.typeGrantsBySource,
+      typeGrantsKey(key, path),
+      () => new Map(),
+    );
     let scopes = bySource.get(source);
 
     if (!scopes) {
@@ -145,8 +156,8 @@ export default class RequestCache<Types extends SchemaTypes> {
   }
 
   // Grants are computed before the checks that read them, so a pending or missing entry grants nothing.
-  private hasTypeGrant(key: string, source: unknown, scope: string) {
-    const scopes = this.typeGrantsBySource.get(key)?.get(source);
+  private hasTypeGrant(key: string, path: Path | undefined, source: unknown, scope: string) {
+    const scopes = this.typeGrantsBySource.get(typeGrantsKey(key, path))?.get(source);
 
     return !isThenable(scopes) && !!scopes?.includes(scope);
   }
@@ -509,10 +520,13 @@ function getOrCreate<K, V>(map: Map<K, V>, key: K, create: () => V) {
   return value;
 }
 
-function addScopes(cache: Map<string, Set<string>>, key: string, scopes: readonly string[]) {
-  const set = getOrCreate(cache, key, () => new Set<string>());
+/** A type's key, under the root field of `path`; `*` is the root object itself. */
+function typeGrantsKey(key: string, path: Path | undefined) {
+  let root = path;
 
-  for (const scope of scopes) {
-    set.add(scope);
+  while (root?.prev) {
+    root = root.prev;
   }
+
+  return `${root ? root.key : '*'}:${key}`;
 }

@@ -499,3 +499,99 @@ describe.each([
     });
   });
 });
+
+describe.each([
+  false,
+  true,
+])('type grants for one value (runScopesOnType: %s)', (runScopesOnType) => {
+  it('keeps the grants of each type for the same value apart', async () => {
+    const builder = new SchemaBuilder<{ Context: {}; AuthScopes: {} }>({
+      plugins: [ScopeAuthPlugin],
+      prisma: { client: db, dmmf: getDatamodel() },
+      scopeAuth: { authScopes: () => ({}) },
+    });
+    const value = { id: 1, open: true };
+
+    const A = builder.objectRef<Row>('A').implement({
+      runScopesOnType,
+      grantScopes: () => ['x'],
+      fields: (t) => ({
+        secret: t.string({ nullable: true, authScopes: { $granted: 'x' }, resolve: () => 'a' }),
+      }),
+    });
+    const B = builder.objectRef<Row>('B').implement({
+      runScopesOnType,
+      grantScopes: () => [],
+      fields: (t) => ({
+        secret: t.string({ nullable: true, authScopes: { $granted: 'x' }, resolve: () => 'b' }),
+      }),
+    });
+
+    // Both under one root field, which type grants are also kept by.
+    const Both = builder.objectRef<{}>('Both').implement({
+      fields: (t) => ({
+        a: t.field({ type: A, resolve: () => value }),
+        b: t.field({ type: B, resolve: () => value }),
+      }),
+    });
+
+    builder.queryType({ fields: (t) => ({ both: t.field({ type: Both, resolve: () => ({}) }) }) });
+
+    const result = await graphql({
+      schema: builder.toSchema(),
+      source: '{ both { a { secret } b { secret } } }',
+      contextValue: {},
+    });
+
+    expect(result.data).toEqual({ both: { a: { secret: 'a' }, b: { secret: null } } });
+  });
+
+  it('computes them again in each root field, as a mutation can change the object', async () => {
+    const state = { published: true };
+    const builder = new SchemaBuilder<{ Context: {}; AuthScopes: {} }>({
+      plugins: [ScopeAuthPlugin],
+      prisma: { client: db, dmmf: getDatamodel() },
+      scopeAuth: { authScopes: () => ({}) },
+    });
+    const post = { id: 1, open: true };
+
+    const Post = builder.objectRef<Row>('Post').implement({
+      runScopesOnType,
+      // Reads the current state, as a database-backed loader would.
+      extensions: {
+        pothosScopeAuthParent: (parent: unknown) => ({ ...(parent as Row), open: state.published }),
+      },
+      grantScopes: (row) => (row.open ? ['read'] : []),
+      fields: (t) => ({
+        secret: t.string({
+          nullable: true,
+          authScopes: { $granted: 'read' },
+          resolve: () => 'secret',
+        }),
+      }),
+    });
+
+    builder.queryType({ fields: (t) => ({ ok: t.boolean({ resolve: () => true }) }) });
+    builder.mutationType({
+      fields: (t) => ({
+        post: t.field({ type: Post, resolve: () => post }),
+        unpublish: t.field({
+          type: Post,
+          resolve: () => {
+            state.published = false;
+
+            return post;
+          },
+        }),
+      }),
+    });
+
+    const result = await graphql({
+      schema: builder.toSchema(),
+      source: 'mutation { post { secret } unpublish { secret } }',
+      contextValue: {},
+    });
+
+    expect(result.data).toEqual({ post: { secret: 'secret' }, unpublish: { secret: null } });
+  });
+});

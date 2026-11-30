@@ -34,6 +34,7 @@ it.each([
     const result = await graphql({ schema, source, contextValue: {} });
     expect(result.errors).toBeUndefined();
     expect(result.data).toEqual({ a: [value, value], b: [value, value] });
-    expect(grants).toHaveBeenCalledTimes(1);
+    // Once for the shared value in each root field.
+    expect(grants).toHaveBeenCalledTimes(2);
   }
 });
