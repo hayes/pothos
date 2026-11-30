@@ -587,7 +587,7 @@ builder.queryField('viewerId', (t) =>
 #### Using `withAuth` with Prisma fields
 
 `withAuth` preserves plugin-specific field methods while refining their context. This alternative
-builder uses the client `prisma` and generated types from [Prisma setup](./prisma/setup), with a
+builder uses the client `prisma` and generated types from [Prisma setup](https://pothos-graphql.dev/docs/plugins/prisma/setup), with a
 User model containing an integer `id`. The request context contains either the
 signed-in user's ID or `null`:
 
