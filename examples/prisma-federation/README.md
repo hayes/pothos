@@ -8,7 +8,7 @@ A plugin for building subGraphs that are compatible with
 This page will describe the basics of the Pothos API for federation, but will not cover detailed
 information on how federation works, or what all the terms on this page mean. For more general
 information on federation, see the
-[official docs](https://www.apollographql.com/docs/federation/v2/)
+[official docs](https://www.apollographql.com/docs/graphos/schema-design/federated-schemas/federation)
 
 ### Install
 
