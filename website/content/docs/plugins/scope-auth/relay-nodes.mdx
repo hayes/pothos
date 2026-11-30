@@ -160,8 +160,6 @@ For an ordinary, path-independent policy, `runScopesOnType: true` moves type che
 object completion, including selections containing only `__typename`. Denial then produces an error
 at the field returning the object. It still does not prevent the loader from running. Review its
 [execution compatibility and override limitations](/docs/plugins/scope-auth#running-scopes-on-types-rather-than-fields).
-Keep the parent-grant pattern below on the default field-level execution: parent grants are not
-resolved at the same response path when scopes run through `isTypeOf`.
 
 ## Grant access through a particular path
 

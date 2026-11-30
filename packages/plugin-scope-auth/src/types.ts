@@ -152,6 +152,8 @@ export interface ResolveStep<Types extends SchemaTypes> {
     context: {},
     info: GraphQLResolveInfo,
     setResolved: (val: unknown) => void,
+    /** The value GraphQL passed, before `pothosScopeAuthParent` loads the parent. */
+    source: unknown,
   ) => MaybePromise<AuthFailure | null>;
   errorMessage:
     | string

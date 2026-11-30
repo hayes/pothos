@@ -1,6 +1,6 @@
 import type { Path, PothosFieldConfig, SchemaTypes } from '@pothos/core';
 
-import type { AuthScopeMap } from './index.js';
+import type { AuthScopeMap, FieldAuthScopes } from './index.js';
 
 export function canCache<Types extends SchemaTypes>(map: AuthScopeMap<Types>): boolean {
   if (map.$granted) {
@@ -8,6 +8,13 @@ export function canCache<Types extends SchemaTypes>(map: AuthScopeMap<Types>): b
   }
 
   return (map.$all ? canCache(map.$all) : true) && (map.$any ? canCache(map.$any) : true);
+}
+
+/** Whether field scopes could use `$granted`. A function's scope map isn't known until it runs. */
+export function mayReadGrants<Types extends SchemaTypes>(
+  scopes: FieldAuthScopes<Types, {}, {}> | undefined,
+): boolean {
+  return typeof scopes === 'function' || (!!scopes && !canCache(scopes));
 }
 
 export function cacheKey(path: Path | undefined) {

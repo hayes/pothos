@@ -33,6 +33,7 @@ export default class RequestCache<Types extends SchemaTypes> {
     Map<unknown, (info: GraphQLResolveInfo) => MaybePromise<AuthFailure | null>>
   >();
 
+  // Type grants by type and then by the value GraphQL passed, so `grantScopes` runs once per object.
   typeGrants = new Map<string, Map<unknown, MaybePromise<readonly string[]>>>();
 
   grantCache = new Map<string, Set<string>>();
@@ -116,37 +117,81 @@ export default class RequestCache<Types extends SchemaTypes> {
     if (this.grantCache.get(cacheKey(path.prev))?.has(scope)) {
       return true;
     }
-    if (
-      typeof path.prev?.key === 'number' &&
-      this.grantCache.get(cacheKey(path.prev.prev))?.has(scope)
-    ) {
-      return true;
+
+    // Grants of a field returning lists apply to its items, however deeply the lists are nested.
+    let current = path.prev;
+
+    while (typeof current?.key === 'number') {
+      current = current.prev;
+
+      if (this.grantCache.get(cacheKey(current))?.has(scope)) {
+        return true;
+      }
     }
 
     return false;
   }
 
-  grantTypeScopes(
+  cacheTypeGrants(
     type: string,
-    parent: unknown,
-    path: Path | undefined,
+    source: unknown,
     cb: () => MaybePromise<readonly string[]>,
-  ) {
+  ): MaybePromise<readonly string[]> {
     if (!this.typeGrants.has(type)) {
       this.typeGrants.set(type, new Map());
     }
 
     const cache = this.typeGrants.get(type)!;
 
-    if (!cache.has(parent)) {
-      cache.set(parent, cb());
+    if (!cache.has(source)) {
+      const scopes = cb();
+
+      cache.set(
+        source,
+        isThenable(scopes)
+          ? scopes.then((resolved) => {
+              cache.set(source, resolved);
+
+              return resolved;
+            })
+          : scopes,
+      );
     }
 
-    const scopes = cache.get(parent)!;
+    return cache.get(source)!;
+  }
+
+  grantTypeScopes(
+    type: string,
+    source: unknown,
+    path: Path | undefined,
+    cb: () => MaybePromise<readonly string[]>,
+  ) {
+    const scopes = this.cacheTypeGrants(type, source, cb);
 
     return isThenable(scopes)
       ? scopes.then((resolved) => this.saveGrantedScopes(resolved, path))
       : this.saveGrantedScopes(scopes, path);
+  }
+
+  /**
+   * Saves the grants `isTypeOf` cached for `source`. Missing if a plugin listed before scope-auth
+   * replaced the parent, which then gets no grants.
+   */
+  saveTypeGrants(types: readonly string[], source: unknown, path: Path | undefined) {
+    const pending: Promise<null>[] = [];
+
+    for (const type of types) {
+      const scopes = this.typeGrants.get(type)?.get(source);
+
+      if (isThenable(scopes)) {
+        pending.push(scopes.then((resolved) => this.saveGrantedScopes(resolved, path)));
+      } else if (scopes) {
+        this.saveGrantedScopes(scopes, path);
+      }
+    }
+
+    return pending.length > 0 ? Promise.all(pending).then(() => null) : null;
   }
 
   evaluateScopeLoader<T extends keyof Types['AuthScopes']>(

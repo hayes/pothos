@@ -13,10 +13,6 @@ export function typeAuthScopesStepKey(type: string) {
   return `authScopes:${type}`;
 }
 
-export function typeGrantScopesStepKey(type: string) {
-  return `grantScopes:${type}`;
-}
-
 /**
  * The `info` passed to type scope functions. A field check's `info` already has the object being
  * checked as its `parentType`; `isTypeOf` gets the `info` of the field returning the object.
@@ -81,22 +77,59 @@ export function createTypeAuthScopesStep<Types extends SchemaTypes>(
   };
 }
 
+/** Computes a type's grants in a field of the object, and saves them at the object's path. */
 export function createTypeGrantScopesStep<Types extends SchemaTypes>(
   grantScopes: TypeGrantScopes<Types, unknown>,
   type: string,
   objectType: string,
-  forField: boolean,
 ): ResolveStep<Types> {
   const cacheKey = typeScopeCacheKey(type, objectType);
 
   return {
-    key: typeGrantScopesStepKey(type),
     readsParent: true,
-    run: (state, parent, _args, context, info) =>
-      state.grantTypeScopes(cacheKey, parent, forField ? info.path.prev : info.path, () =>
-        grantScopes(parent, context, typeScopeInfo(info, objectType, forField)),
+    run: (state, parent, _args, context, info, _setResolved, source) =>
+      state.grantTypeScopes(cacheKey, source, info.path.prev, () =>
+        grantScopes(parent, context, info),
       ),
     errorMessage: `Unknown error creating grants for ${type}`,
+  };
+}
+
+/**
+ * Computes a type's grants in `isTypeOf`, which only knows the path of the field returning the
+ * object. The object's fields save them, with `createSaveTypeGrantsStep`.
+ */
+export function createCacheTypeGrantsStep<Types extends SchemaTypes>(
+  grantScopes: TypeGrantScopes<Types, unknown>,
+  type: string,
+  objectType: string,
+): ResolveStep<Types> {
+  const cacheKey = typeScopeCacheKey(type, objectType);
+
+  return {
+    readsParent: true,
+    run: (state, parent, _args, context, info, _setResolved, source) => {
+      const scopes = state.cacheTypeGrants(cacheKey, source, () =>
+        grantScopes(parent, context, typeScopeInfo(info, objectType, false)),
+      );
+
+      return isThenable(scopes) ? scopes.then(() => null) : null;
+    },
+    errorMessage: `Unknown error creating grants for ${type}`,
+  };
+}
+
+/** Saves the grants `isTypeOf` computed for the object at its path. */
+export function createSaveTypeGrantsStep<Types extends SchemaTypes>(
+  types: readonly string[],
+  objectType: string,
+): ResolveStep<Types> {
+  const cacheKeys = types.map((type) => typeScopeCacheKey(type, objectType));
+
+  return {
+    run: (state, _parent, _args, _context, info, _setResolved, source) =>
+      state.saveTypeGrants(cacheKeys, source, info.path.prev),
+    errorMessage: `Unknown error saving grants for ${objectType}`,
   };
 }
 

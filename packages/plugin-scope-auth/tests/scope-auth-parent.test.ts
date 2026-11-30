@@ -288,7 +288,8 @@ describe('pothosScopeAuthParent for field checks', () => {
     });
     expect(result).toEqual({ data: { item: { a: 'a', b: 'b' } } });
     expect(seen.filter(([kind]) => kind === 'type')).toHaveLength(1);
-    expect(seen.filter(([kind]) => kind === 'grants')).toHaveLength(1);
+    // Neither field has a check that could read grants.
+    expect(seen.filter(([kind]) => kind === 'grants')).toHaveLength(0);
   });
 
   it('denies a field check that fails on the loaded parent', async () => {
