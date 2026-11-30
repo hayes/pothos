@@ -37,6 +37,14 @@ import type {
 } from './types.js';
 import { mayReadGrants } from './util.js';
 
+/** The config of a type that has fields. */
+type FieldParentTypeConfig =
+  | PothosInterfaceTypeConfig
+  | PothosMutationTypeConfig
+  | PothosObjectTypeConfig
+  | PothosQueryTypeConfig
+  | PothosSubscriptionTypeConfig;
+
 export * from './errors.js';
 export * from './types.js';
 export { RequestCache };
@@ -94,14 +102,7 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
     return resolver;
   }
 
-  runTypeScopesOnField(
-    typeConfig:
-      | PothosInterfaceTypeConfig
-      | PothosMutationTypeConfig
-      | PothosObjectTypeConfig
-      | PothosQueryTypeConfig
-      | PothosSubscriptionTypeConfig,
-  ) {
+  runTypeScopesOnField(typeConfig: FieldParentTypeConfig) {
     const nonRoot =
       (typeConfig.graphqlKind === 'Interface' || typeConfig.graphqlKind === 'Object') &&
       typeConfig.kind !== 'Query' &&
@@ -204,12 +205,7 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
   }
 
   createStepsForType(
-    typeConfig:
-      | PothosInterfaceTypeConfig
-      | PothosMutationTypeConfig
-      | PothosObjectTypeConfig
-      | PothosQueryTypeConfig
-      | PothosSubscriptionTypeConfig,
+    typeConfig: FieldParentTypeConfig,
     objectType: string,
     {
       skipTypeScopes,
@@ -219,10 +215,7 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
   ) {
     const parentAuthScope = typeConfig.pothosOptions.authScopes;
 
-    const interfaceConfigs =
-      typeConfig.kind === 'Object' || typeConfig.kind === 'Interface'
-        ? typeConfig.interfaces.map((iface) => this.buildCache.getTypeConfig(iface, 'Interface'))
-        : [];
+    const interfaceConfigs = this.interfaceConfigs(typeConfig);
 
     const steps: ResolveStep<Types>[] = [];
 
@@ -258,23 +251,15 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
     return steps;
   }
 
-  /** The grant scopes of an object, its own and its interfaces'. Skipping scopes doesn't skip them. */
-  grantSources(
-    typeConfig:
-      | PothosInterfaceTypeConfig
-      | PothosMutationTypeConfig
-      | PothosObjectTypeConfig
-      | PothosQueryTypeConfig
-      | PothosSubscriptionTypeConfig,
-  ) {
-    const configs = [
-      typeConfig,
-      ...(typeConfig.kind === 'Object' || typeConfig.kind === 'Interface'
-        ? typeConfig.interfaces.map((iface) => this.buildCache.getTypeConfig(iface, 'Interface'))
-        : []),
-    ];
+  interfaceConfigs(typeConfig: FieldParentTypeConfig) {
+    return typeConfig.kind === 'Object' || typeConfig.kind === 'Interface'
+      ? typeConfig.interfaces.map((iface) => this.buildCache.getTypeConfig(iface, 'Interface'))
+      : [];
+  }
 
-    return configs.flatMap(({ name, pothosOptions }) =>
+  /** The grant scopes of an object, its own and its interfaces'. Skipping scopes doesn't skip them. */
+  grantSources(typeConfig: FieldParentTypeConfig) {
+    return [typeConfig, ...this.interfaceConfigs(typeConfig)].flatMap(({ name, pothosOptions }) =>
       pothosOptions.grantScopes
         ? [
             {
@@ -286,44 +271,23 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
     );
   }
 
-  /** Steps that save an object's type grants at its path, for a field whose checks could read them. */
-  createTypeGrantSteps(
-    typeConfig:
-      | PothosInterfaceTypeConfig
-      | PothosMutationTypeConfig
-      | PothosObjectTypeConfig
-      | PothosQueryTypeConfig
-      | PothosSubscriptionTypeConfig,
-  ): ResolveStep<Types>[] {
-    const sources = this.grantSources(typeConfig);
+  /**
+   * Steps that save an object's type grants at its path, for a field whose checks could read them.
+   * Types that run their scopes in `isTypeOf` compute the grants there.
+   */
+  createTypeGrantSteps(typeConfig: FieldParentTypeConfig): ResolveStep<Types>[] {
+    const inIsTypeOf = !this.runTypeScopesOnField(typeConfig);
 
-    if (sources.length === 0) {
-      return [];
-    }
-
-    // Types that run their scopes in `isTypeOf` compute their grants there.
-    if (!this.runTypeScopesOnField(typeConfig)) {
-      return [
-        createSaveTypeGrantsStep(
-          sources.map(({ type }) => type),
-          typeConfig.name,
-        ),
-      ];
-    }
-
-    return sources.map(({ type, grantScopes }) =>
-      createTypeGrantScopesStep(grantScopes, type, typeConfig.name),
+    return this.grantSources(typeConfig).map(({ type, grantScopes }) =>
+      inIsTypeOf
+        ? createSaveTypeGrantsStep(type, typeConfig.name)
+        : createTypeGrantScopesStep(grantScopes, type, typeConfig.name),
     );
   }
 
   createResolveSteps(
     fieldConfig: PothosOutputFieldConfig<Types>,
-    typeConfig:
-      | PothosInterfaceTypeConfig
-      | PothosMutationTypeConfig
-      | PothosObjectTypeConfig
-      | PothosQueryTypeConfig
-      | PothosSubscriptionTypeConfig,
+    typeConfig: FieldParentTypeConfig,
     resolver: GraphQLFieldResolver<unknown, Types['Context'], object>,
     shouldRunTypeScopes: boolean,
     authorizedOnSubscribe: boolean,
@@ -420,12 +384,7 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
 
   createSubscribeSteps(
     fieldConfig: PothosOutputFieldConfig<Types>,
-    typeConfig:
-      | PothosInterfaceTypeConfig
-      | PothosMutationTypeConfig
-      | PothosObjectTypeConfig
-      | PothosQueryTypeConfig
-      | PothosSubscriptionTypeConfig,
+    typeConfig: FieldParentTypeConfig,
     subscriber: GraphQLFieldResolver<unknown, Types['Context'], object>,
   ): ResolveStep<Types>[] {
     const stepsForType = this.createStepsForType(typeConfig, typeConfig.name, {

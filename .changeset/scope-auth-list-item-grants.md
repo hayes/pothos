@@ -6,5 +6,7 @@ Make type `grantScopes` behave the same with and without `runScopesOnType`:
 
 - The grants of one item in a list no longer apply to the other items in that list.
 - Interface `grantScopes` now run when scopes run on the type, and apply to every field of the objects implementing the interface, not only to fields the interface declares.
-- `grantScopes` only runs for fields whose checks could use `$granted`.
+- A type's grants no longer satisfy its own `authScopes` or its interfaces'. They did when another field of the object had run first.
+- With `runScopesOnType`, grants of a parent object or the Query type no longer satisfy a type's `$granted` checks, as without it.
+- Without `runScopesOnType`, type `grantScopes` only run when a field's checks could use `$granted`.
 - Grants of a field returning nested lists apply to the items of the inner lists.

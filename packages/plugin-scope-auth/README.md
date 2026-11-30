@@ -866,7 +866,8 @@ for that Object type.
 
 Inherited fields use the object's `authScopes` and `grantScopes`, along with the policies of the
 interface that declared the field and the other interfaces the object implements. All required
-checks must pass, including when querying through an interface.
+checks must pass, including when querying through an interface. The `grantScopes` of an interface
+apply to every field of the objects that implement it.
 
 `skipInterfaceScopes` on the field or object skips all interface checks, including the declaring
 interface's check. The object's own `authScopes` still runs. `skipTypeScopes` on the field skips the
@@ -952,8 +953,12 @@ scope, and its parameter.
 
 ### grantScope on type
 
-`grantScopes` on a type \(object or interface\) will run when the first field on the type is
-resolved. It's result will be cached and reused for each field of the same instance of the type.
+`grantScopes` on a type \(object or interface\) runs once for each instance of the type. The grants
+apply to the checks of that instance's fields, not to the `authScopes` of its types.
+
+They are computed when the first field whose checks could use `$granted` resolves. Objects that run
+their scopes in `isTypeOf` (`runScopesOnType` on the object or the builder) compute them there, for
+every instance, and an error nulls the object.
 
 ## API
 

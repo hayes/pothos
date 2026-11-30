@@ -4,6 +4,7 @@ import type {
   InputShapeFromFields,
   MaybePromise,
   Merge,
+  Path,
   SchemaTypes,
   ShapeFromTypeParam,
   TypeParam,
@@ -139,6 +140,16 @@ export type AuthFailure =
 export interface ForbiddenResult {
   message: string;
   failure: AuthFailure;
+}
+
+/**
+ * The object a `$granted` check is for. `path` is its response path; in `isTypeOf`, the path of the
+ * field returning it, since `isTypeOf` isn't told the list index. The object's type grants apply to
+ * the checks of its fields, not to its types' own checks.
+ */
+export interface GrantTarget {
+  path: Path | undefined;
+  typeGrants: boolean;
 }
 
 export interface ResolveStep<Types extends SchemaTypes> {

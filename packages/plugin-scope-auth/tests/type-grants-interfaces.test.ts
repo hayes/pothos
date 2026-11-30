@@ -189,3 +189,62 @@ describe.each<Mode>([
     );
   });
 });
+
+describe.each<Mode>([
+  'fields',
+  'object',
+  'interface',
+  'builder',
+])("a type's own checks (runScopesOnType on %s)", (mode) => {
+  const builder = new SchemaBuilder<{ Context: {}; AuthScopes: { denied: boolean } }>({
+    plugins: [ScopeAuthPlugin],
+    prisma: { client: db, dmmf: getDatamodel() },
+    scopeAuth: { authScopes: () => ({ denied: false }), runScopesOnType: mode === 'builder' },
+  });
+
+  const Content = builder.interfaceRef<Row>('Content').implement({
+    runScopesOnType: mode === 'interface' ? true : undefined,
+    resolveType: () => 'Article',
+    grantScopes: () => ['fromInterface'],
+    fields: (t) => ({ id: t.exposeInt('id') }),
+  });
+
+  const Article = builder.objectRef<Row>('Article').implement({
+    runScopesOnType: mode === 'object' ? true : undefined,
+    interfaces: [Content],
+    isTypeOf: () => true,
+    grantScopes: () => ['fromObject'],
+    authScopes: { $any: { $granted: 'fromInterface', $all: { $granted: 'fromQuery' } } },
+    fields: (t) => ({
+      checked: t.string({
+        nullable: true,
+        skipTypeScopes: true,
+        authScopes: { $granted: 'fromObject' },
+        resolve: () => 'checked',
+      }),
+      plain: t.string({ nullable: true, resolve: () => 'plain' }),
+    }),
+  });
+
+  builder.queryType({
+    grantScopes: () => ['fromQuery'],
+    fields: (t) => ({
+      article: t.field({ type: Article, nullable: true, resolve: () => open }),
+    }),
+  });
+
+  const schema = builder.toSchema();
+
+  it.each([
+    ['{ article { plain } }', { plain: null }],
+    ['{ article { checked plain } }', { checked: 'checked', plain: null }],
+    ['{ article { plain checked } }', { plain: null, checked: 'checked' }],
+  ])("ignore its own, its interfaces' and the parent type's grants: %s", async (source, fields) => {
+    const result = await graphql({ schema, source, contextValue: {} });
+
+    expect(result.data).toEqual({ article: checksInIsTypeOf(mode) ? null : fields });
+    expect(result.errors?.map((error) => error.message)).toEqual([
+      'Not authorized to read fields for Article',
+    ]);
+  });
+});

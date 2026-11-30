@@ -1,9 +1,9 @@
-import { isThenable, type SchemaTypes } from '@pothos/core';
+import { completeValue, isThenable, type SchemaTypes } from '@pothos/core';
 import type { GraphQLFieldResolver, GraphQLResolveInfo } from 'graphql';
-import type { GrantTarget } from './request-cache.js';
 import type {
   FieldAuthScopes,
   FieldGrantScopes,
+  GrantTarget,
   ResolveStep,
   TypeAuthScopes,
   TypeGrantScopes,
@@ -36,7 +36,7 @@ function typeScopeInfo(
  * gets the `info` of the field returning it.
  */
 function grantTarget(info: GraphQLResolveInfo, forField: boolean): GrantTarget {
-  return { path: forField ? info.path.prev : info.path };
+  return { path: forField ? info.path.prev : info.path, typeGrants: false };
 }
 
 // Scopes from an interface run once for each implementing object type, and their functions see
@@ -77,59 +77,60 @@ export function createTypeAuthScopesStep<Types extends SchemaTypes>(
   };
 }
 
-/** Computes a type's grants in a field of the object, and saves them at the object's path. */
+/** Saves the object's grants from `type` at its path, for the checks of the object's fields. */
 export function createTypeGrantScopesStep<Types extends SchemaTypes>(
   grantScopes: TypeGrantScopes<Types, unknown>,
   type: string,
   objectType: string,
 ): ResolveStep<Types> {
-  const cacheKey = typeScopeCacheKey(type, objectType);
+  const key = typeScopeCacheKey(type, objectType);
 
   return {
     readsParent: true,
     run: (state, parent, _args, context, info, _setResolved, source) =>
-      state.grantTypeScopes(cacheKey, source, info.path.prev, () =>
-        grantScopes(parent, context, info),
-      ),
+      state.grantTypeScopes(key, source, info.path.prev, () => grantScopes(parent, context, info)),
     errorMessage: `Unknown error creating grants for ${type}`,
   };
 }
 
 /**
- * Computes a type's grants in `isTypeOf`, which only knows the path of the field returning the
- * object. The object's fields save them, with `createSaveTypeGrantsStep`.
+ * Computes the object's grants from `type` in `isTypeOf`, which only knows the path of the field
+ * returning the object. The object's fields save them, with `createSaveTypeGrantsStep`.
  */
 export function createCacheTypeGrantsStep<Types extends SchemaTypes>(
   grantScopes: TypeGrantScopes<Types, unknown>,
   type: string,
   objectType: string,
 ): ResolveStep<Types> {
-  const cacheKey = typeScopeCacheKey(type, objectType);
+  const key = typeScopeCacheKey(type, objectType);
 
   return {
     readsParent: true,
-    run: (state, parent, _args, context, info, _setResolved, source) => {
-      const scopes = state.cacheTypeGrants(cacheKey, source, () =>
-        grantScopes(parent, context, typeScopeInfo(info, objectType, false)),
-      );
-
-      return isThenable(scopes) ? scopes.then(() => null) : null;
-    },
+    run: (state, parent, _args, context, info, _setResolved, source) =>
+      completeValue(
+        state.cacheTypeGrants(key, source, () =>
+          grantScopes(parent, context, typeScopeInfo(info, objectType, false)),
+        ),
+        () => null,
+      ),
     errorMessage: `Unknown error creating grants for ${type}`,
   };
 }
 
-/** Saves the grants `isTypeOf` computed for the object at its path. */
+/**
+ * Saves the object's grants from `type`, computed in `isTypeOf`, at its path. If `isTypeOf` saw a
+ * different value, as when a plugin listed before scope-auth replaces the parent, there are none.
+ */
 export function createSaveTypeGrantsStep<Types extends SchemaTypes>(
-  types: readonly string[],
+  type: string,
   objectType: string,
 ): ResolveStep<Types> {
-  const cacheKeys = types.map((type) => typeScopeCacheKey(type, objectType));
+  const key = typeScopeCacheKey(type, objectType);
 
   return {
     run: (state, _parent, _args, _context, info, _setResolved, source) =>
-      state.saveTypeGrants(cacheKeys, source, info.path.prev),
-    errorMessage: `Unknown error saving grants for ${objectType}`,
+      state.grantTypeScopes(key, source, info.path.prev, () => []),
+    errorMessage: `Unknown error creating grants for ${type}`,
   };
 }
 
