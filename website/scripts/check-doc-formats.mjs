@@ -19,9 +19,15 @@ const normalize = (text) =>
 const files = (await readdir(resolve(website, 'content/docs'), { recursive: true }))
   .filter((file) => file.endsWith('.mdx'))
   .sort();
+// Paths that redirected to a different page, such as `/docs/sponsors` → `/sponsors` (see
+// `redirects()` in next.config.mjs). The sitemap deliberately leaves these out.
+const redirected = new Set();
 async function get(path) {
   const response = await fetch(new URL(path, base), { signal: AbortSignal.timeout(30000) });
   assert.equal(response.status, 200, `${path}: HTTP ${response.status}`);
+  if (new URL(response.url).pathname.replace(/(.)\/$/, '$1') !== path) {
+    redirected.add(path);
+  }
   if (path.endsWith('.txt') || path.endsWith('.mdx') || path.startsWith('/llms.mdx')) {
     assert.match(
       response.headers.get('content-type') ?? '',
@@ -58,7 +64,7 @@ try {
       `${route}: missing from LLM index`,
     );
     assert.ok(
-      sitemap.includes(`https://pothos-graphql.dev${route}</loc>`),
+      redirected.has(route) || sitemap.includes(`https://pothos-graphql.dev${route}</loc>`),
       `${route}: missing from sitemap`,
     );
     assert.ok(full.includes(text), `${route}: full corpus differs from per-page text`);
