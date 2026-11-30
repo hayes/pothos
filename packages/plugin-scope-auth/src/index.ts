@@ -352,19 +352,13 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
     }
 
     const fieldGrantScopes = fieldConfig.pothosOptions.grantScopes;
-    const steps: ResolveStep<Types>[] = [...stepsForType];
 
-    if (!authorizedOnSubscribe) {
-      steps.push(...this.createFieldCheckSteps(fieldConfig, objectTypeConfig));
-    }
-
-    steps.push(createResolveStep(resolver));
-
-    if (fieldGrantScopes) {
-      steps.push(createFieldGrantScopesStep(fieldGrantScopes));
-    }
-
-    return steps;
+    return [
+      ...stepsForType,
+      ...(authorizedOnSubscribe ? [] : this.createFieldCheckSteps(fieldConfig, objectTypeConfig)),
+      createResolveStep(resolver),
+      ...(fieldGrantScopes ? [createFieldGrantScopesStep(fieldGrantScopes)] : []),
+    ];
   }
 
   createSubscribeSteps(
@@ -410,8 +404,8 @@ export class PothosScopeAuthPlugin<Types extends SchemaTypes> extends BasePlugin
 
     return [
       ...this.createTypeGrantSteps(typeConfig, scopes),
-      ...scopes.flatMap((fieldScopes) =>
-        fieldScopes ? [createFieldAuthScopesStep(fieldScopes, typeGrantKeys)] : [],
+      ...scopes.flatMap((check) =>
+        check ? [createFieldAuthScopesStep(check, typeGrantKeys)] : [],
       ),
     ];
   }

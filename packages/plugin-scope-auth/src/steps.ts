@@ -113,7 +113,7 @@ export function createFieldAuthScopesStep<Types extends SchemaTypes>(
         `Not authorized to resolve ${info.parentType}.${info.fieldName}`,
       run: (state, parent, args, context, info, _setResolved, source) => {
         const scopeMap = authScopes(parent as {}, args, context, info);
-        const granted = state.objectGrants(info.path.prev, typeGrantKeys, source);
+        const granted = state.objectGrants(objectPath(info, true), typeGrantKeys, source);
 
         if (isThenable(scopeMap)) {
           return scopeMap.then((resolved) => state.evaluateScopeMap(resolved, granted));
@@ -128,7 +128,10 @@ export function createFieldAuthScopesStep<Types extends SchemaTypes>(
     errorMessage: (_parent, _args, _context, info) =>
       `Not authorized to resolve ${info.parentType}.${info.fieldName}`,
     run: (state, _parent, _args, _context, info, _setResolved, source) =>
-      state.evaluateScopeMap(authScopes, state.objectGrants(info.path.prev, typeGrantKeys, source)),
+      state.evaluateScopeMap(
+        authScopes,
+        state.objectGrants(objectPath(info, true), typeGrantKeys, source),
+      ),
   };
 }
 

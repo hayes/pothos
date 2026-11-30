@@ -120,9 +120,10 @@ export default class RequestCache<Types extends SchemaTypes> {
    * (`typeKeys`) for its value, `source`.
    */
   objectGrants(path: Path | undefined, typeKeys: readonly string[], source: unknown): GrantLookup {
+    const keys = typeKeys.map((key) => typeGrantsKey(key, path));
+
     return (scope) =>
-      typeKeys.some((key) => this.hasTypeGrant(key, path, source, scope)) ||
-      this.hasFieldGrant(path, scope);
+      keys.some((key) => this.hasTypeGrant(key, source, scope)) || this.hasFieldGrant(path, scope);
   }
 
   /** A type's grants for the object at `path`, computed with `compute` once per object. */
@@ -156,8 +157,8 @@ export default class RequestCache<Types extends SchemaTypes> {
   }
 
   // Grants are computed before the checks that read them, so a pending or missing entry grants nothing.
-  private hasTypeGrant(key: string, path: Path | undefined, source: unknown, scope: string) {
-    const scopes = this.typeGrantsBySource.get(typeGrantsKey(key, path))?.get(source);
+  private hasTypeGrant(key: string, source: unknown, scope: string) {
+    const scopes = this.typeGrantsBySource.get(key)?.get(source);
 
     return !isThenable(scopes) && !!scopes?.includes(scope);
   }
@@ -520,7 +521,7 @@ function getOrCreate<K, V>(map: Map<K, V>, key: K, create: () => V) {
   return value;
 }
 
-/** A type's key, under the root field of `path`; `*` is the root object itself. */
+/** A type's key, under the root field of `path`, or `*` when the object is the operation's root. */
 function typeGrantsKey(key: string, path: Path | undefined) {
   let root = path;
 

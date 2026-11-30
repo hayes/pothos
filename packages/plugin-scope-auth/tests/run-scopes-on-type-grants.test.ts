@@ -392,21 +392,21 @@ describe('Subscription type grants', () => {
   const subscriptionGrants = vi.fn((_root: unknown, context: { granted: boolean }) =>
     context.granted ? ['subscribe'] : [],
   );
+  // Counts subscribers that ran, which must only happen after their checks pass.
+  const subscribed = vi.fn(async function* () {
+    yield await Promise.resolve(1);
+  });
 
   builder.subscriptionType({
     grantScopes: subscriptionGrants,
     fields: (t) => ({
       count: t.int({
         authScopes: { $granted: 'subscribe' },
-        subscribe: async function* () {
-          yield await Promise.resolve(1);
-        },
+        subscribe: () => subscribed(),
         resolve: (value: number) => value,
       }),
       withAuthCount: t.withAuth({ $granted: 'subscribe' }).int({
-        subscribe: async function* () {
-          yield await Promise.resolve(1);
-        },
+        subscribe: () => subscribed(),
         resolve: (value: number) => value,
       }),
     }),
@@ -421,6 +421,7 @@ describe('Subscription type grants', () => {
     ['withAuthCount', false],
   ] as const)('applies to checks run when subscribing to %s (granted: %s)', async (field, granted) => {
     subscriptionGrants.mockClear();
+    subscribed.mockClear();
 
     const result = await subscribe({
       schema,
@@ -435,10 +436,12 @@ describe('Subscription type grants', () => {
       await iterator.return(undefined);
       // Once when subscribing, not again for the event.
       expect(subscriptionGrants).toHaveBeenCalledTimes(1);
+      expect(subscribed).toHaveBeenCalledTimes(1);
     } else {
       expect((result as { errors?: { message: string }[] }).errors?.map((e) => e.message)).toEqual([
         `Not authorized to resolve Subscription.${field}`,
       ]);
+      expect(subscribed).not.toHaveBeenCalled();
     }
   });
 });

@@ -349,8 +349,8 @@ Enabling this has a few limitations:
 2. Fields of types that set `runScopesOnType` to true will not be able to use `skipTypeScopes` or
    `skipInterfaceScopes`.
 
-3. Type `grantScopes` are computed in `isTypeOf` for the object GraphQL completes. If a plugin
-   listed before `scope-auth` passes the fields a different object, they don't get those grants.
+3. Type `grantScopes` are computed in `isTypeOf`. If a plugin listed before `scope-auth` gives the
+   object's fields a different parent, those fields don't get its grants.
 
 ### Generalized auth functions with field specific arguments
 
@@ -777,8 +777,8 @@ Content.implement({
 });
 ```
 
-`info` is not the field's `GraphQLResolveInfo`: the result is cached for each object and type, so it
-does not depend on which field or path triggered the check. For the Relay `Node` interface, and a
+`info` is not the field's `GraphQLResolveInfo`: the result is cached for each object and type \(and,
+for `grantScopes`, each root field\), so it does not depend on which field triggered the check. For the Relay `Node` interface, and a
 helper that narrows the parent by ref, see [Vary the policy by node type](/docs/plugins/scope-auth/relay-nodes#vary-the-policy-by-node-type).
 
 ### Setting scopes based on the return value of a field
