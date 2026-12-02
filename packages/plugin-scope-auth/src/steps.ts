@@ -8,6 +8,7 @@ import type {
   TypeGrantScopes,
   TypeScopeInfo,
 } from './types.js';
+import { mayReadGrants } from './util.js';
 
 export function typeAuthScopesStepKey(type: string) {
   return `authScopes:${type}`;
@@ -121,6 +122,14 @@ export function createFieldAuthScopesStep<Types extends SchemaTypes>(
 
         return state.evaluateScopeMap(scopeMap, granted);
       },
+    };
+  }
+
+  if (!mayReadGrants(authScopes)) {
+    return {
+      errorMessage: (_parent, _args, _context, info) =>
+        `Not authorized to resolve ${info.parentType}.${info.fieldName}`,
+      run: (state) => state.evaluateScopeMap(authScopes),
     };
   }
 

@@ -120,10 +120,16 @@ export default class RequestCache<Types extends SchemaTypes> {
    * (`typeKeys`) for its value, `source`.
    */
   objectGrants(path: Path | undefined, typeKeys: readonly string[], source: unknown): GrantLookup {
-    const keys = typeKeys.map((key) => typeGrantsKey(key, path));
+    // Built on first use: most checks never read `$granted`.
+    let keys: string[] | undefined;
 
-    return (scope) =>
-      keys.some((key) => this.hasTypeGrant(key, source, scope)) || this.hasFieldGrant(path, scope);
+    return (scope) => {
+      keys ??= typeKeys.map((key) => typeGrantsKey(key, path));
+
+      return (
+        keys.some((key) => this.hasTypeGrant(key, source, scope)) || this.hasFieldGrant(path, scope)
+      );
+    };
   }
 
   /** A type's grants for the object at `path`, computed with `compute` once per object. */
