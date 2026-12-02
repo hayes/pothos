@@ -127,6 +127,7 @@ export function resolveHelper<Types extends SchemaTypes>(
           (val) => {
             resolvedValue = val;
           },
+          parent,
         );
 
         if (isThenable(stepResult)) {

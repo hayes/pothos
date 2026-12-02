@@ -6,7 +6,6 @@ import {
   PothosValidationError,
   type SchemaTypes,
 } from '@pothos/core';
-import type { GraphQLResolveInfo } from 'graphql';
 import {
   type AuthFailure,
   AuthScopeFailureType,
@@ -15,7 +14,10 @@ import {
   type TypeAuthScopesFunction,
   type TypeScopeInfo,
 } from './types.js';
-import { cacheKey, canCache } from './util.js';
+import { cacheKey, readsGrants } from './util.js';
+
+/** Whether a scope was granted to the object a check is for. */
+export type GrantLookup = (scope: string) => boolean;
 
 const contextCache = createContextCache(() => new WeakMap<object, RequestCache<SchemaTypes>>());
 
@@ -30,12 +32,16 @@ export default class RequestCache<Types extends SchemaTypes> {
 
   typeCache = new Map<
     string,
-    Map<unknown, (info: GraphQLResolveInfo) => MaybePromise<AuthFailure | null>>
+    Map<unknown, (granted: GrantLookup) => MaybePromise<AuthFailure | null>>
   >();
 
-  typeGrants = new Map<string, Map<unknown, MaybePromise<readonly string[]>>>();
+  // Grants of fields for the objects they return, by the field's response path.
+  fieldGrantsByPath = new Map<string, Set<string>>();
 
-  grantCache = new Map<string, Set<string>>();
+  // Grants of each type for each object, by root field and type, then by the value GraphQL passed for
+  // the object. Parent loaders reload objects for each root field, and a mutation field can change
+  // them for the next.
+  typeGrantsBySource = new Map<string, Map<unknown, MaybePromise<readonly string[]>>>();
 
   scopes?: MaybePromise<ScopeLoaderMap<Types>>;
 
@@ -96,57 +102,82 @@ export default class RequestCache<Types extends SchemaTypes> {
     return cb(scopes);
   }
 
-  saveGrantedScopes(scopes: readonly string[], path: Path | undefined) {
-    const key = cacheKey(path);
+  saveFieldGrants(scopes: readonly string[], path: Path | undefined) {
+    const granted = getOrCreate(this.fieldGrantsByPath, cacheKey(path), () => new Set<string>());
 
-    if (this.grantCache.has(key)) {
-      const set = this.grantCache.get(key)!;
-
-      for (const scope of scopes) {
-        set.add(scope);
-      }
-    } else {
-      this.grantCache.set(key, new Set(scopes));
+    for (const scope of scopes) {
+      granted.add(scope);
     }
-
-    return null;
   }
 
-  testGrantedScopes(scope: string, path: Path) {
-    if (this.grantCache.get(cacheKey(path.prev))?.has(scope)) {
-      return true;
-    }
-    if (
-      typeof path.prev?.key === 'number' &&
-      this.grantCache.get(cacheKey(path.prev.prev))?.has(scope)
-    ) {
-      return true;
-    }
-
-    return false;
+  /** The grants of the field that returned the object at `path`. */
+  fieldGrants(path: Path | undefined): GrantLookup {
+    return (scope) => this.hasFieldGrant(path, scope);
   }
 
-  grantTypeScopes(
-    type: string,
-    parent: unknown,
+  /**
+   * The grants of the object at `path`: those of the field that returned it, and those of its types
+   * (`typeKeys`) for its value, `source`.
+   */
+  objectGrants(path: Path | undefined, typeKeys: readonly string[], source: unknown): GrantLookup {
+    // Built on first use: most checks never read `$granted`.
+    let keys: string[] | undefined;
+
+    return (scope) => {
+      keys ??= typeKeys.map((key) => typeGrantsKey(key, path));
+
+      return (
+        keys.some((key) => this.hasTypeGrant(key, source, scope)) || this.hasFieldGrant(path, scope)
+      );
+    };
+  }
+
+  /** A type's grants for the object at `path`, computed with `compute` once per object. */
+  computeTypeGrants(
+    key: string,
     path: Path | undefined,
-    cb: () => MaybePromise<readonly string[]>,
-  ) {
-    if (!this.typeGrants.has(type)) {
-      this.typeGrants.set(type, new Map());
+    source: unknown,
+    compute: () => MaybePromise<readonly string[]>,
+  ): MaybePromise<readonly string[]> {
+    const bySource = getOrCreate(
+      this.typeGrantsBySource,
+      typeGrantsKey(key, path),
+      () => new Map(),
+    );
+    let scopes = bySource.get(source);
+
+    if (!scopes) {
+      const computed = compute();
+
+      scopes = isThenable(computed)
+        ? computed.then((resolved) => {
+            bySource.set(source, resolved);
+
+            return resolved;
+          })
+        : computed;
+      bySource.set(source, scopes);
     }
 
-    const cache = this.typeGrants.get(type)!;
+    return scopes;
+  }
 
-    if (!cache.has(parent)) {
-      cache.set(parent, cb());
+  // Grants are computed before the checks that read them, so a pending or missing entry grants nothing.
+  private hasTypeGrant(key: string, source: unknown, scope: string) {
+    const scopes = this.typeGrantsBySource.get(key)?.get(source);
+
+    return !isThenable(scopes) && !!scopes?.includes(scope);
+  }
+
+  private hasFieldGrant(path: Path | undefined, scope: string) {
+    // The field that returned the object: its path without the indexes of any lists.
+    let fieldPath = path;
+
+    while (typeof fieldPath?.key === 'number') {
+      fieldPath = fieldPath.prev;
     }
 
-    const scopes = cache.get(parent)!;
-
-    return isThenable(scopes)
-      ? scopes.then((resolved) => this.saveGrantedScopes(resolved, path))
-      : this.saveGrantedScopes(scopes, path);
+    return !!this.fieldGrantsByPath.get(cacheKey(fieldPath))?.has(scope);
   }
 
   evaluateScopeLoader<T extends keyof Types['AuthScopes']>(
@@ -233,7 +264,7 @@ export default class RequestCache<Types extends SchemaTypes> {
   evaluateScopeMapWithScopes(
     { $all, $any, $granted, ...map }: AuthScopeMap<Types>,
     scopes: ScopeLoaderMap<Types>,
-    info: GraphQLResolveInfo | undefined,
+    granted: GrantLookup | undefined,
     forAll: boolean,
   ): MaybePromise<AuthFailure | null> {
     const scopeNames = Object.keys(map) as (keyof typeof map)[];
@@ -289,7 +320,7 @@ export default class RequestCache<Types extends SchemaTypes> {
 
     try {
       if ($granted) {
-        const result = !!info && this.testGrantedScopes($granted, info.path);
+        const result = !!granted?.($granted);
 
         if (result && !forAll) {
           return null;
@@ -308,7 +339,7 @@ export default class RequestCache<Types extends SchemaTypes> {
       }
 
       if ($any) {
-        const anyResult = this.evaluateScopeMap($any, info, false);
+        const anyResult = this.evaluateScopeMap($any, granted, false);
 
         if (isThenable(anyResult)) {
           promises.push(anyResult);
@@ -324,7 +355,7 @@ export default class RequestCache<Types extends SchemaTypes> {
       }
 
       if ($all) {
-        const allResult = this.evaluateScopeMap($all, info, true);
+        const allResult = this.evaluateScopeMap($all, granted, true);
 
         if (isThenable(allResult)) {
           promises.push(allResult);
@@ -390,9 +421,10 @@ export default class RequestCache<Types extends SchemaTypes> {
     }
   }
 
+  /** Evaluates `map`, with `granted` for `$granted`, which fails without it. */
   evaluateScopeMap(
     map: AuthScopeMap<Types> | boolean,
-    info?: GraphQLResolveInfo,
+    granted?: GrantLookup,
     forAll = this.defaultStrategy === 'all',
   ): MaybePromise<AuthFailure | null> {
     if (typeof map === 'boolean') {
@@ -408,10 +440,11 @@ export default class RequestCache<Types extends SchemaTypes> {
 
     if (!strategyCache?.has(forAll)) {
       const result = this.withScopes((scopes) =>
-        this.evaluateScopeMapWithScopes(map, scopes, info, forAll),
+        this.evaluateScopeMapWithScopes(map, scopes, granted, forAll),
       );
 
-      if (canCache(map)) {
+      // The result of a map using `$granted` depends on the object.
+      if (!readsGrants(map)) {
         if (!strategyCache) {
           strategyCache = new Map();
           this.mapCache.set(map, strategyCache);
@@ -430,7 +463,7 @@ export default class RequestCache<Types extends SchemaTypes> {
     authScopes: TypeAuthScopesFunction<Types, unknown>,
     type: string,
     parent: unknown,
-    info: GraphQLResolveInfo,
+    granted: GrantLookup,
     typeInfo: () => TypeScopeInfo,
   ) {
     const { typeCache } = this;
@@ -456,14 +489,16 @@ export default class RequestCache<Types extends SchemaTypes> {
           error: error as Error,
         }));
 
-        return cache.get(parent)!(info);
+        return cache.get(parent)!(granted);
       }
 
-      // Cache the function result, but evaluate grants against each response path.
-      // evaluateScopeMap still caches maps whose outcome is independent of the path.
-      cache.set(parent, (currentInfo) => {
+      // Cache the function result, but evaluate `$granted` for each object.
+      // evaluateScopeMap still caches maps that don't use it.
+      cache.set(parent, (currentGranted) => {
         if (isThenable(result)) {
-          const promise = result.then((resolved) => this.evaluateScopeMap(resolved, currentInfo));
+          const promise = result.then((resolved) =>
+            this.evaluateScopeMap(resolved, currentGranted),
+          );
 
           return this.treatErrorsAsUnauthorized
             ? promise.catch((error: unknown) => ({
@@ -473,10 +508,32 @@ export default class RequestCache<Types extends SchemaTypes> {
             : promise;
         }
 
-        return this.evaluateScopeMap(result, currentInfo);
+        return this.evaluateScopeMap(result, currentGranted);
       });
     }
 
-    return cache.get(parent)!(info);
+    return cache.get(parent)!(granted);
   }
+}
+
+function getOrCreate<K, V>(map: Map<K, V>, key: K, create: () => V) {
+  let value = map.get(key);
+
+  if (value === undefined) {
+    value = create();
+    map.set(key, value);
+  }
+
+  return value;
+}
+
+/** A type's key, under the root field of `path`, or `*` when the object is the operation's root. */
+function typeGrantsKey(key: string, path: Path | undefined) {
+  let root = path;
+
+  while (root?.prev) {
+    root = root.prev;
+  }
+
+  return `${root ? root.key : '*'}:${key}`;
 }

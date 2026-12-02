@@ -72,7 +72,7 @@ export function isTypeOfHelper<Types extends SchemaTypes>(
           parent = loaded;
         }
 
-        const stepResult = run(cache, parent, {}, context, info, () => {});
+        const stepResult = run(cache, parent, {}, context, info, () => {}, source);
 
         if (isThenable(stepResult)) {
           return stepResult.then((result) => {
