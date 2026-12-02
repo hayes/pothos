@@ -1,5 +1,13 @@
 # @pothos-examples/complex-app
 
+## 2.1.65
+
+### Patch Changes
+
+- Updated dependencies [066049f]
+- Updated dependencies [89c2c7f]
+  - @pothos/plugin-scope-auth@4.6.0
+
 ## 2.1.64
 
 ### Patch Changes
