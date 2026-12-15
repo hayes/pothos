@@ -50,27 +50,11 @@ import type {
   RelayPluginOptions,
 } from './types.js';
 
-type RelayMutationPayloadShape<
-  ResolveShape,
-  Errors extends readonly (new (
-    ...args: never[]
-  ) => unknown)[],
-> = Exclude<ResolveShape, InstanceType<Errors[number]>>;
-
-type RelayMutationErrorOptions<FieldOptions> = FieldOptions extends {
-  errors?: infer Options;
-}
-  ? NonNullable<Options>
-  : {};
-
-type RelayMutationFieldOptionsWithErrors<FieldOptions, Errors> = Omit<FieldOptions, 'errors'> &
-  ('errors' extends keyof FieldOptions
-    ? {
-        errors?: Omit<RelayMutationErrorOptions<FieldOptions>, 'types'> & {
-          types?: Errors;
-        };
-      }
-    : {});
+// graphql-js turns a returned Error into a field error before child fields resolve, so payload
+// fields never receive one. The guard keeps a success shape that only looks like an Error.
+type RelayMutationPayloadShape<ResolveShape> = [Exclude<ResolveShape, Error>] extends [never]
+  ? ResolveShape
+  : Exclude<ResolveShape, Error>;
 
 declare global {
   export namespace PothosSchemaTypes {
@@ -153,35 +137,29 @@ declare global {
         const Interfaces extends InterfaceParam<Types>[],
         InputName extends string = 'input',
         Args extends InputFieldMap = {},
-        const Errors extends readonly (new (
-          ...args: never[]
-        ) => unknown)[] = [],
       >(
         name: string,
         inputOptions:
           | InputObjectRef<Types, unknown>
           | RelayMutationInputOptions<Types, Fields, InputName>
           | null,
-        fieldOptions: RelayMutationFieldOptionsWithErrors<
-          RelayMutationFieldOptions<
-            Types,
-            Fields,
-            Nullable,
-            InputName,
-            ResolveShape,
-            ResolveReturnShape,
-            Args
-          >,
-          Errors
+        fieldOptions: RelayMutationFieldOptions<
+          Types,
+          Fields,
+          Nullable,
+          InputName,
+          ResolveShape,
+          ResolveReturnShape,
+          Args
         >,
         payloadOptions: RelayMutationPayloadOptions<
           Types,
-          RelayMutationPayloadShape<ResolveShape, Errors>,
+          RelayMutationPayloadShape<ResolveShape>,
           Interfaces
         >,
       ) => {
         inputType: InputObjectRef<Types, InputShapeWithClientMutationId<Types, Fields>>;
-        payloadType: ObjectRef<Types, RelayMutationPayloadShape<ResolveShape, Errors>>;
+        payloadType: ObjectRef<Types, RelayMutationPayloadShape<ResolveShape>>;
       };
 
       connectionObject: <
