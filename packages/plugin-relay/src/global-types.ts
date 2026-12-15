@@ -50,6 +50,12 @@ import type {
   RelayPluginOptions,
 } from './types.js';
 
+// graphql-js turns a returned Error into a field error before child fields resolve, so payload
+// fields never receive one. The guard keeps a success shape that only looks like an Error.
+type RelayMutationPayloadShape<ResolveShape> = [Exclude<ResolveShape, Error>] extends [never]
+  ? ResolveShape
+  : Exclude<ResolveShape, Error>;
+
 declare global {
   export namespace PothosSchemaTypes {
     export interface Plugins<Types extends SchemaTypes> {
@@ -146,10 +152,14 @@ declare global {
           ResolveReturnShape,
           Args
         >,
-        payloadOptions: RelayMutationPayloadOptions<Types, ResolveShape, Interfaces>,
+        payloadOptions: RelayMutationPayloadOptions<
+          Types,
+          RelayMutationPayloadShape<ResolveShape>,
+          Interfaces
+        >,
       ) => {
         inputType: InputObjectRef<Types, InputShapeWithClientMutationId<Types, Fields>>;
-        payloadType: ObjectRef<Types, ResolveShape>;
+        payloadType: ObjectRef<Types, RelayMutationPayloadShape<ResolveShape>>;
       };
 
       connectionObject: <
