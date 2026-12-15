@@ -1,5 +1,15 @@
 # @pothos-examples/complex-app
 
+## 2.1.66
+
+### Patch Changes
+
+- Updated dependencies [028f728]
+  - @pothos/plugin-relay@4.9.1
+  - @pothos/plugin-dataloader@4.5.0
+  - @pothos/plugin-prisma@4.17.4
+  - @pothos/plugin-scope-auth@4.6.0
+
 ## 2.1.65
 
 ### Patch Changes

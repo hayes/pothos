@@ -1,5 +1,11 @@
 # Change Log
 
+## 4.9.1
+
+### Patch Changes
+
+- 028f728: Exclude returned errors from the parent type of `relayMutationField` payload fields
+
 ## 4.9.0
 
 ### Minor Changes
