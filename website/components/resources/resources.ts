@@ -198,6 +198,18 @@ export const RESOURCES: Resource[] = [
     authorUrl: 'https://github.com/fcanela',
     source: 'github',
   },
+  {
+    id: 'tool-pothos-paymos',
+    category: 'tool',
+    title: 'pothos-paymos',
+    description:
+      'Zero-dependency Pothos v4 plugin for Paymos crypto payments, invoices, payment channels, withdrawals, and verified webhooks.',
+    url: 'https://github.com/Paymos-labs/pothos-paymos',
+    author: 'Paymos Labs',
+    authorUrl: 'https://paymos.io',
+    date: '2026-12-20',
+    source: 'github',
+  },
 
   // ── Templates & Examples ──────────────────────────────────────────
   {
