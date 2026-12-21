@@ -6,7 +6,6 @@
     "lib": "lib"
   },
   "scripts": {
-    "preinstall": "npx only-allow pnpm",
     "generate": "pnpm turbo run generate --filter='@pothos/*'",
     "build": "pnpm turbo run build --filter='@pothos/*'",
     "clean:all": "pnpm clean && rm -rf ./packages/*/node_modules node_modules && pnpm i",
