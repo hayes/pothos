@@ -1,8 +1,9 @@
 import { getHighlighter } from 'fumadocs-core/highlight';
 import { ServerCodeBlock } from 'fumadocs-ui/components/codeblock.rsc';
-import { Braces, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { type ComponentProps, cache } from 'react';
 import { themes } from '../../lib/code-themes';
+import { GraphQLIcon } from '../icons/GraphQLIcon';
 import { PlaygroundCodeBlock } from './PlaygroundCodeBlock';
 import { type TypeHintProps, TypeHover, TypeSignature } from './TypeHover';
 
@@ -106,7 +107,7 @@ export async function PreComponent(props: ComponentProps<'pre'>) {
       {schema && (
         <details className="group border-t">
           <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-fd-muted-foreground text-xs font-medium hover:text-fd-foreground">
-            <Braces size={14} />
+            <GraphQLIcon />
             Generated schema
             <ChevronRight className="ml-auto group-open:rotate-90" size={14} />
           </summary>
