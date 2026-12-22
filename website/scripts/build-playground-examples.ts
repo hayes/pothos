@@ -12,6 +12,7 @@
 
 import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { printSchema } from 'graphql';
 
 interface ExampleFile {
   filename: string;
@@ -80,6 +81,7 @@ interface PlaygroundExample {
   steps?: Step[];
   variants?: Variant[];
   files: ExampleFile[];
+  sdl?: string;
   defaultQuery: string;
   queries?: Array<{ title?: string; query: string; variables?: string; context?: string }>;
   /** Index into `files` to focus when this example/step is loaded. */
@@ -293,6 +295,9 @@ async function buildFlatExample(
     steps: metadata.steps,
     variants: metadata.variants,
     files,
+    sdl: files.some((file) => file.filename === 'database.ts')
+      ? undefined
+      : printSchema(require(join(examplePath, 'schema.ts')).schema),
     defaultQuery,
     queries: queries.length > 0 ? queries : undefined,
     defaultActiveFile: resolveDefaultActiveFile(files, metadata.defaultActiveFile),

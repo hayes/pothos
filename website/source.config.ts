@@ -1,4 +1,5 @@
 import { defineConfig, defineDocs } from 'fumadocs-mdx/config';
+import { inspectSnippet } from './lib/docs-twoslash';
 // Shared Pothos syntax themes — the SAME token/palette definitions the
 // playground Monaco editor loads (lib/playground/monaco-theme.ts). Wiring
 // shiki to these exact files keeps docs code blocks and the editor on one
@@ -49,6 +50,25 @@ export default defineConfig({
       transformers: [
         {
           name: 'playground-attributes',
+          preprocess(code, options) {
+            if (options.lang !== 'ts' && options.lang !== 'typescript') {
+              return;
+            }
+            const id = options.meta?.__raw?.match(/example=["']([\w-]+)["']/)?.[1];
+            if (
+              !id &&
+              !code.includes('@pothos/core') &&
+              !options.meta?.__raw?.includes('twoslash')
+            ) {
+              return;
+            }
+            const { decorations, sdl } = inspectSnippet(code, id);
+            options.decorations = decorations;
+            if (options.meta && sdl) {
+              options.meta['data-schema'] = sdl;
+              options.meta.title ??= 'TypeScript';
+            }
+          },
           pre(node) {
             // node.properties contains the HTML attributes
             // In Shiki transformers, meta is available via this.options

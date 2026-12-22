@@ -1,4 +1,8 @@
+import { ServerCodeBlock } from 'fumadocs-ui/components/codeblock.rsc';
+import { Braces, ChevronRight } from 'lucide-react';
 import type { ComponentProps } from 'react';
+import cuttingLight from '../../lib/playground/themes/cutting-light.json';
+import forestDark from '../../lib/playground/themes/forest-dark.json';
 import { PlaygroundCodeBlock } from './PlaygroundCodeBlock';
 
 /**
@@ -32,6 +36,7 @@ export function PreComponent(props: ComponentProps<'pre'>) {
     'data-query'?: string;
     'data-op'?: string;
     'data-raw-code'?: string;
+    'data-schema'?: string;
   };
 
   const hasPlayground = propsWithData['data-playground'] === 'true';
@@ -48,13 +53,38 @@ export function PreComponent(props: ComponentProps<'pre'>) {
     }
   }
 
-  return (
+  const { 'data-schema': schema, ...blockProps } = propsWithData;
+  const block = (
     <PlaygroundCodeBlock
-      {...props}
+      {...blockProps}
       playground={hasPlayground}
       exampleId={exampleId}
       query={query}
       code={rawCode}
     />
+  );
+  if (!schema) {
+    return block;
+  }
+
+  return (
+    <div className="not-prose my-4 overflow-hidden rounded-xl border bg-[var(--bm-editor-bg)] shadow-sm [&_figure.shiki]:m-0 [&_figure.shiki]:rounded-none [&_figure.shiki]:border-0 [&_figure.shiki]:shadow-none">
+      {block}
+      <details className="group border-t">
+        <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-fd-muted-foreground text-xs font-medium hover:text-fd-foreground">
+          <Braces size={14} />
+          Generated schema
+          <ChevronRight className="ml-auto group-open:rotate-90" size={14} />
+        </summary>
+        <ServerCodeBlock
+          lang="graphql"
+          code={schema}
+          themes={{
+            light: { ...cuttingLight, type: 'light', semanticTokenColors: undefined },
+            dark: { ...forestDark, type: 'dark', semanticTokenColors: undefined },
+          }}
+        />
+      </details>
+    </div>
   );
 }

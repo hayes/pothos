@@ -49,6 +49,17 @@ let includes = 0;
 let readmeSnippets = 0;
 const failures = [];
 try {
+  await page.goto(new URL('/docs', base).href);
+  const schema = page.locator('details').filter({ hasText: 'Generated schema' });
+  assert.equal(await schema.count(), 1);
+  await schema.locator('summary').click();
+  assert.equal(
+    normalize(await schema.locator('pre').innerText()),
+    'type Query {\nhello(name: String): String\n}',
+  );
+  await page.locator('.twoslash-hover').getByText('name', { exact: true }).last().hover();
+  assert.match(await page.getByRole('tooltip').innerText(), /name: string \| null \| undefined/);
+
   for (const file of files) {
     const route = `/docs/${file.replaceAll('\\', '/').slice(0, -4)}`.replace(/\/index$/, '');
     const source = await readFile(resolve(website, 'content/docs', file), 'utf8');
