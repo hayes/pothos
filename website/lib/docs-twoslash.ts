@@ -46,7 +46,8 @@ export function inspectSnippet(code: string, id?: string) {
         continue;
       }
       const line = offset + row;
-      const character = hover.character - (lines[hover.line].length - excerpt[row].length);
+      const character =
+        hover.character - lines[hover.line].search(/\S/) + excerpt[row].search(/\S/);
       decorations.push({
         start: { line, character },
         end: { line, character: character + hover.length },
