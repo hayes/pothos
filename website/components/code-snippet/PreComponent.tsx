@@ -1,90 +1,75 @@
+import { getHighlighter } from 'fumadocs-core/highlight';
 import { ServerCodeBlock } from 'fumadocs-ui/components/codeblock.rsc';
 import { Braces, ChevronRight } from 'lucide-react';
-import type { ComponentProps } from 'react';
-import cuttingLight from '../../lib/playground/themes/cutting-light.json';
-import forestDark from '../../lib/playground/themes/forest-dark.json';
+import { type ComponentProps, cache, type ReactNode } from 'react';
+import { themes } from '../../lib/code-themes';
 import { PlaygroundCodeBlock } from './PlaygroundCodeBlock';
+import { TypeHover, TypeSignature } from './TypeHover';
 
-/**
- * Universal base64 decoder. Uses `atob` in the browser (which works
- * without a Node-style `Buffer` polyfill) and `Buffer` on the server.
- * Inline + tiny so it inlines into the bundle on tree-shake.
- */
-function decodeBase64(s: string): string {
-  if (typeof window !== 'undefined') {
-    // Browser path — `atob` returns a binary string; round-trip through
-    // a UTF-8 decoder so multi-byte characters survive.
-    const binary = atob(s);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
-    }
-    return new TextDecoder('utf-8').decode(bytes);
-  }
-  return Buffer.from(s, 'base64').toString('utf8');
+const signature = cache(async (info: string) => {
+  const shiki = await getHighlighter('js', { langs: ['ts'], themes: Object.values(themes) });
+  const kind = info.match(/^\(([^)]+)\) /);
+  const code = info.slice(kind?.[0].length ?? 0);
+  const lines = shiki.codeToTokensWithThemes(code, { lang: 'ts', themes });
+  const tokens = lines.flatMap((line, row) =>
+    line.map(
+      ({ offset, content, variants }, column) =>
+        [
+          offset,
+          row && !column ? `\n${content}` : content,
+          variants.light.color,
+          variants.dark.color,
+        ] as const,
+    ),
+  );
+  return { kind: kind?.[1], tokens };
+});
+
+export async function TypeHint({
+  info,
+  ...props
+}: {
+  info: string;
+  docs?: string;
+  queried?: boolean;
+  children: ReactNode;
+}) {
+  return <TypeHover {...props} {...(await signature(info))} />;
 }
 
-/**
- * Custom pre component that handles playground meta attributes.
- * This component is used in MDX to support interactive playground code blocks.
- */
-export function PreComponent(props: ComponentProps<'pre'>) {
-  // Extract custom data attributes added by our Shiki transformer
-  const propsWithData = props as ComponentProps<'pre'> & {
-    'data-playground'?: string;
-    'data-example'?: string;
-    'data-query'?: string;
-    'data-op'?: string;
-    'data-raw-code'?: string;
-    'data-schema'?: string;
-  };
-
-  const hasPlayground = propsWithData['data-playground'] === 'true';
-  const exampleId = propsWithData['data-example'];
-  const query = propsWithData['data-query'];
-
-  // Decode the raw code if available
-  let rawCode: string | undefined;
-  if (propsWithData['data-raw-code']) {
-    try {
-      rawCode = decodeBase64(propsWithData['data-raw-code']);
-    } catch (err) {
-      console.error('Failed to decode raw code:', err);
-    }
-  }
-
-  const { 'data-schema': schema, ...blockProps } = propsWithData;
-  const block = (
-    <PlaygroundCodeBlock
-      {...blockProps}
-      playground={hasPlayground}
-      exampleId={exampleId}
-      query={query}
-      code={rawCode}
-    />
-  );
-  if (!schema) {
+export async function PreComponent({
+  'data-schema': schema,
+  'data-type-query': query,
+  'data-raw-code': code,
+  ...props
+}: ComponentProps<'pre'> & {
+  'data-schema'?: string;
+  'data-type-query'?: string;
+  'data-raw-code'?: string;
+}) {
+  const block = <PlaygroundCodeBlock {...props} code={code} />;
+  if (!schema && !query) {
     return block;
   }
 
   return (
-    <div className="not-prose my-4 overflow-hidden rounded-xl border bg-[var(--bm-editor-bg)] shadow-sm [&_figure.shiki]:m-0 [&_figure.shiki]:rounded-none [&_figure.shiki]:border-0 [&_figure.shiki]:shadow-none">
+    <div className="not-prose my-4 overflow-hidden rounded-xl border bg-bm-editor-bg shadow-sm [&_figure.shiki]:m-0 [&_figure.shiki]:rounded-none [&_figure.shiki]:border-0 [&_figure.shiki]:shadow-none">
       {block}
-      <details className="group border-t">
-        <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-fd-muted-foreground text-xs font-medium hover:text-fd-foreground">
-          <Braces size={14} />
-          Generated schema
-          <ChevronRight className="ml-auto group-open:rotate-90" size={14} />
-        </summary>
-        <ServerCodeBlock
-          lang="graphql"
-          code={schema}
-          themes={{
-            light: { ...cuttingLight, type: 'light', semanticTokenColors: undefined },
-            dark: { ...forestDark, type: 'dark', semanticTokenColors: undefined },
-          }}
-        />
-      </details>
+      {query && (
+        <div className="twoslash-query border-t bg-bm-accent/5">
+          <TypeSignature tokens={(await signature(query)).tokens} kind="Inferred type" />
+        </div>
+      )}
+      {schema && (
+        <details className="group border-t">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-fd-muted-foreground text-xs font-medium hover:text-fd-foreground">
+            <Braces size={14} />
+            Generated schema
+            <ChevronRight className="ml-auto group-open:rotate-90" size={14} />
+          </summary>
+          <ServerCodeBlock lang="graphql" code={schema} themes={themes} />
+        </details>
+      )}
     </div>
   );
 }

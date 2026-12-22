@@ -57,8 +57,19 @@ try {
     normalize(await schema.locator('pre').innerText()),
     'type Query {\nhello(name: String): String\n}',
   );
-  await page.locator('.twoslash-hover').getByText('name', { exact: true }).last().hover();
-  assert.match(await page.getByRole('tooltip').innerText(), /name: string \| null \| undefined/);
+  const target = page.locator('.twoslash-hover[data-query]');
+  assert.equal(await target.textContent(), 'name');
+  await target.hover();
+  const tooltip = page.getByRole('tooltip');
+  assert.match(await tooltip.innerText(), /name: string \| null \| undefined/);
+  const colors = await tooltip
+    .locator('code span')
+    .evaluateAll((spans) => spans.map((span) => getComputedStyle(span).color));
+  assert.ok(new Set(colors).size > 1, 'TypeScript hover should have syntax highlighting');
+  assert.equal(
+    await page.locator('.twoslash-query code').innerText(),
+    await tooltip.locator('code').innerText(),
+  );
 
   for (const file of files) {
     const route = `/docs/${file.replaceAll('\\', '/').slice(0, -4)}`.replace(/\/index$/, '');

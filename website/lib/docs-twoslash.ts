@@ -3,14 +3,14 @@ import { createTwoslasher, type TwoslashReturn } from 'twoslash';
 import { findSnippetLine } from './playground/snippet';
 
 const twoslash = createTwoslasher({ handbookOptions: { noErrors: true, keepNotations: true } });
-const cache = new Map<string, TwoslashReturn['hovers']>();
+const cache = new Map<string, Pick<TwoslashReturn, 'hovers' | 'queries'>>();
 
 interface Example {
   files: { filename: string; content: string }[];
   sdl?: string;
 }
 
-export function inspectSnippet(code: string, id?: string) {
+export function inspectSnippet(code: string, id?: string | null, typeQuery?: string | null) {
   const example: Example | undefined = id
     ? JSON.parse(readFileSync(`public/playground-examples/${id}.json`, 'utf8'))
     : undefined;
@@ -20,11 +20,19 @@ export function inspectSnippet(code: string, id?: string) {
         .map((file) => `// @filename: ${file.filename}\n${file.content}`)
         .join('\n')
     : code;
-  let hovers = cache.get(source);
-  if (!hovers) {
-    hovers = twoslash(source).hovers;
-    cache.set(source, hovers);
+  const key = `${typeQuery ?? ''}\n${source}`;
+  let result = cache.get(key);
+  if (!result) {
+    const { hovers, queries } = twoslash(source, 'ts', {
+      positionQueries: typeQuery ? [source.indexOf(typeQuery)] : [],
+    });
+    result = { hovers, queries };
+    cache.set(key, result);
   }
+  const {
+    hovers,
+    queries: [query],
+  } = result;
 
   const lines = source.split('\n');
   const decorations = [];
@@ -51,11 +59,11 @@ export function inspectSnippet(code: string, id?: string) {
       decorations.push({
         start: { line, character },
         end: { line, character: character + hover.length },
-        tagName: 'TypeHover',
+        tagName: 'TypeHint',
         alwaysWrap: true,
-        properties: { info: hover.text },
+        properties: { info: hover.text, docs: hover.docs, queried: hover.start === query?.start },
       });
     }
   }
-  return { decorations, sdl: example?.sdl };
+  return { decorations, sdl: example?.sdl, query: query?.text };
 }
