@@ -55,11 +55,7 @@ export default defineConfig({
               return;
             }
             const id = options.meta?.__raw?.match(/example=["']([\w-]+)["']/)?.[1];
-            if (
-              !id &&
-              !code.includes('@pothos/core') &&
-              !options.meta?.__raw?.includes('twoslash')
-            ) {
+            if (!id && !code.includes('@pothos/core')) {
               return;
             }
             const { decorations, sdl } = inspectSnippet(code, id);
