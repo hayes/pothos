@@ -1,31 +1,131 @@
 import { getHighlighter } from 'fumadocs-core/highlight';
-import { ServerCodeBlock } from 'fumadocs-ui/components/codeblock.rsc';
-import { ChevronRight } from 'lucide-react';
-import { type ComponentProps, cache } from 'react';
+import type { ComponentProps } from 'react';
 import { themes } from '../../lib/code-themes';
-import { GraphQLIcon } from '../icons/GraphQLIcon';
+import type { RawTypeHint } from '../../lib/docs-twoslash';
 import { PlaygroundCodeBlock } from './PlaygroundCodeBlock';
-import { type TypeHintProps, TypeHover, TypeSignature } from './TypeHover';
+import {
+  type ColorPalette,
+  GeneratedSchema,
+  type HintEntry,
+  type TokenRun,
+  TypeHintBoundary,
+  TypeSignature,
+} from './TypeHover';
 
-const signature = cache(async (info: string) => {
-  const shiki = await getHighlighter('js', { langs: ['ts'], themes: Object.values(themes) });
+const defaultLight = themes.light.colors['editor.foreground']?.toLowerCase();
+const defaultDark = themes.dark.colors['editor.foreground']?.toLowerCase();
+const palette: [light?: string, dark?: string][] = [[defaultLight, defaultDark]];
+const pairIndex = new Map<string, number>([[`${defaultLight ?? ''}\0${defaultDark ?? ''}`, 0]]);
+
+let highlighterPromise: ReturnType<typeof getHighlighter> | undefined;
+const signatureCache = new Map<string, readonly [tokens: readonly TokenRun[], kind?: string]>();
+const hintCache = new Map<string, HintEntry>();
+const schemaCache = new Map<string, readonly (readonly TokenRun[])[]>();
+
+function getCodeHighlighter() {
+  highlighterPromise ??= getHighlighter('js', {
+    langs: ['ts', 'graphql'],
+    themes: Object.values(themes),
+  });
+  return highlighterPromise;
+}
+
+function internColorPair(light?: string, dark?: string) {
+  const l = light?.toLowerCase() ?? defaultLight;
+  const d = dark?.toLowerCase() ?? defaultDark;
+  const key = `${l ?? ''}\0${d ?? ''}`;
+  let index = pairIndex.get(key);
+  if (index === undefined) {
+    index = palette.length;
+    palette.push([l, d]);
+    pairIndex.set(key, index);
+  }
+  return index;
+}
+
+function packRuns(
+  parts: readonly {
+    content: string;
+    variants: Record<string, { color?: string; fontStyle?: number }>;
+  }[],
+): TokenRun[] {
+  const runs: TokenRun[] = [];
+  for (const part of parts) {
+    if (!part.content) {
+      continue;
+    }
+    const prev = runs[runs.length - 1];
+    if (!/\S/.test(part.content) && prev !== undefined) {
+      runs[runs.length - 1] =
+        typeof prev === 'string'
+          ? prev + part.content
+          : prev[2]
+            ? [prev[0] + part.content, prev[1], 1]
+            : [prev[0] + part.content, prev[1]];
+      continue;
+    }
+    const color = internColorPair(part.variants.light?.color, part.variants.dark?.color);
+    const italic: 1 | undefined = (part.variants.light?.fontStyle ?? 0) & 1 ? 1 : undefined;
+    if (color === 0 && !italic) {
+      if (typeof prev === 'string') {
+        runs[runs.length - 1] = prev + part.content;
+      } else {
+        runs.push(part.content);
+      }
+    } else if (Array.isArray(prev) && prev[1] === color && prev[2] === italic) {
+      runs[runs.length - 1] = italic
+        ? [prev[0] + part.content, color, 1]
+        : [prev[0] + part.content, color];
+    } else {
+      runs.push(italic ? [part.content, color, 1] : [part.content, color]);
+    }
+  }
+  return runs;
+}
+
+async function highlightSignature(
+  info: string,
+): Promise<readonly [tokens: readonly TokenRun[], kind?: string]> {
+  const cached = signatureCache.get(info);
+  if (cached) {
+    return cached;
+  }
+  const shiki = await getCodeHighlighter();
   const kind = info.match(/^\(([^)]+)\) /);
   const code = info.slice(kind?.[0].length ?? 0);
   const parts = shiki.codeToTokensWithThemes(code, { lang: 'ts', themes }).flat();
-  const tokens = parts.map(
-    ({ offset, variants }, index) =>
-      [
-        offset,
-        code.slice(offset, parts[index + 1]?.offset),
-        variants.light.color,
-        variants.dark.color,
-      ] as const,
-  );
-  return { kind: kind?.[1], tokens };
-});
+  const slices = parts.map(({ offset, variants }, index) => ({
+    content: code.slice(offset, parts[index + 1]?.offset),
+    variants,
+  }));
+  const entry = kind ? ([packRuns(slices), kind[1]] as const) : ([packRuns(slices)] as const);
+  signatureCache.set(info, entry);
+  return entry;
+}
 
-export async function TypeHint({ info, ...props }: TypeHintProps & { info: string }) {
-  return <TypeHover {...props} {...(await signature(info))} />;
+async function resolveHint(raw: RawTypeHint): Promise<HintEntry> {
+  const key = raw.docs ? `${raw.info}\0${raw.docs}` : raw.info;
+  const cached = hintCache.get(key);
+  if (cached) {
+    return cached;
+  }
+  const [tokens, kind] = await highlightSignature(raw.info);
+  const entry: HintEntry = raw.docs ? [tokens, kind, raw.docs] : kind ? [tokens, kind] : [tokens];
+  hintCache.set(key, entry);
+  return entry;
+}
+
+async function highlightSchema(sdl: string): Promise<readonly (readonly TokenRun[])[]> {
+  const cached = schemaCache.get(sdl);
+  if (cached) {
+    return cached;
+  }
+  const shiki = await getCodeHighlighter();
+  const lines = shiki
+    .codeToTokensWithThemes(sdl.trimEnd(), { lang: 'graphql', themes })
+    .map((line) => packRuns(line));
+  schemaCache.set(sdl, lines);
+  return lines;
 }
 
 /**
@@ -59,11 +159,13 @@ export async function PreComponent(props: ComponentProps<'pre'>) {
     'data-query'?: string;
     'data-op'?: string;
     'data-raw-code'?: string;
+    'data-hints'?: string;
     'data-schema'?: string;
     'data-type-query'?: string;
   };
 
   const {
+    'data-hints': rawHints,
     'data-schema': schema,
     'data-type-query': typeQuery,
     'data-raw-code': encodedCode,
@@ -83,7 +185,16 @@ export async function PreComponent(props: ComponentProps<'pre'>) {
     }
   }
 
-  const block = (
+  const hints = rawHints
+    ? await Promise.all((JSON.parse(rawHints) as RawTypeHint[]).map(resolveHint))
+    : undefined;
+  const [querySignature, schemaLines] = await Promise.all([
+    typeQuery ? highlightSignature(typeQuery) : undefined,
+    schema ? highlightSchema(schema) : undefined,
+  ]);
+  const colorPalette: ColorPalette = palette.slice();
+
+  const codeBlock = (
     <PlaygroundCodeBlock
       {...blockProps}
       playground={hasPlayground}
@@ -92,28 +203,26 @@ export async function PreComponent(props: ComponentProps<'pre'>) {
       code={rawCode}
     />
   );
-  if (!schema && !typeQuery) {
+  const block = hints?.length ? (
+    <TypeHintBoundary hints={hints} palette={colorPalette}>
+      {codeBlock}
+    </TypeHintBoundary>
+  ) : (
+    codeBlock
+  );
+  if (!schemaLines && !querySignature) {
     return block;
   }
 
   return (
     <div className="not-prose my-4 overflow-hidden rounded-xl border bg-bm-editor-bg shadow-sm [&_figure.shiki]:m-0 [&_figure.shiki]:rounded-none [&_figure.shiki]:border-0 [&_figure.shiki]:shadow-none">
       {block}
-      {typeQuery && (
+      {querySignature && (
         <div className="twoslash-query border-t bg-bm-accent/5">
-          <TypeSignature tokens={(await signature(typeQuery)).tokens} kind="Inferred type" />
+          <TypeSignature tokens={querySignature[0]} kind="Inferred type" palette={colorPalette} />
         </div>
       )}
-      {schema && (
-        <details className="group border-t">
-          <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-fd-muted-foreground text-xs font-medium hover:text-fd-foreground">
-            <GraphQLIcon />
-            Generated schema
-            <ChevronRight className="ml-auto group-open:rotate-90" size={14} />
-          </summary>
-          <ServerCodeBlock lang="graphql" code={schema} themes={themes} />
-        </details>
-      )}
+      {schemaLines && <GeneratedSchema lines={schemaLines} palette={colorPalette} />}
     </div>
   );
 }

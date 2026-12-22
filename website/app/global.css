@@ -553,3 +553,18 @@ article#nd-page .fd-scroll-container {
 .monaco-editor .playground-source-highlight-gutter {
   border-left: 3px solid var(--bm-accent);
 }
+
+.twoslash-hover {
+  cursor: help;
+  border-radius: 0.125rem;
+}
+.twoslash-hover[data-query] {
+  background-color: color-mix(in oklab, var(--bm-accent) 15%, transparent);
+  text-decoration: underline;
+  text-decoration-color: var(--bm-accent);
+  text-underline-offset: 4px;
+}
+.twoslash-hover[data-state="open"] {
+  background-color: color-mix(in oklab, var(--bm-accent) 20%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--bm-accent) 30%, transparent);
+}

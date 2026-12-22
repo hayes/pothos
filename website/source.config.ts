@@ -53,6 +53,7 @@ export default defineConfig({
 
             const result = inspectSnippet(code, example, typeQuery);
             options.decorations = result.decorations;
+            meta['data-hints'] = result.hints.length ? JSON.stringify(result.hints) : undefined;
             meta['data-schema'] = result.sdl;
             meta['data-type-query'] = result.query;
             if (result.sdl || result.query) {

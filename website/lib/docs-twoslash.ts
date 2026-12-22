@@ -6,6 +6,11 @@ import { findSnippetLine } from './playground/snippet';
 const twoslash = createTwoslasher({ handbookOptions: { noErrors: true, keepNotations: true } });
 const cache = new Map<string, Pick<TwoslashReturn, 'hovers' | 'queries'>>();
 
+export interface RawTypeHint {
+  info: string;
+  docs?: string;
+}
+
 export function inspectSnippet(code: string, id?: string | null, typeQuery?: string | null) {
   const example: PlaygroundExample | undefined = id
     ? JSON.parse(readFileSync(`public/playground-examples/${id}.json`, 'utf8'))
@@ -32,6 +37,9 @@ export function inspectSnippet(code: string, id?: string | null, typeQuery?: str
 
   const lines = source.split('\n');
   const decorations = [];
+  const hints: RawTypeHint[] = [];
+  const hintIndex = new Map<string, number>();
+
   for (const match of code.matchAll(/[^\n]+(?:\n[^\n]+)*/g)) {
     const first = findSnippetLine(source, match[0]);
     if (first < 0) {
@@ -52,14 +60,26 @@ export function inspectSnippet(code: string, id?: string | null, typeQuery?: str
       const line = offset + row;
       const character =
         hover.character - lines[hover.line].search(/\S/) + excerpt[row].search(/\S/);
+      const hintKey = `${hover.text}\0${hover.docs ?? ''}`;
+      let idx = hintIndex.get(hintKey);
+      if (idx === undefined) {
+        idx = hints.length;
+        hintIndex.set(hintKey, idx);
+        hints.push(hover.docs ? { info: hover.text, docs: hover.docs } : { info: hover.text });
+      }
       decorations.push({
         start: { line, character },
         end: { line, character: character + hover.length },
-        tagName: 'TypeHint',
+        tagName: 'button',
         alwaysWrap: true,
-        properties: { info: hover.text, docs: hover.docs, queried: hover.start === query?.start },
+        properties: {
+          type: 'button',
+          className: 'twoslash-hover',
+          'data-h': String(idx),
+          ...(hover.start === query?.start ? { 'data-query': '' } : {}),
+        },
       });
     }
   }
-  return { decorations, sdl: example?.sdl, query: query?.text };
+  return { decorations, hints, sdl: example?.sdl, query: query?.text };
 }
