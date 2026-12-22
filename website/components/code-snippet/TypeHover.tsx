@@ -6,8 +6,6 @@ import {
   type CSSProperties,
   Fragment,
   type ReactNode,
-  useCallback,
-  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -105,140 +103,64 @@ export function TypeHintBoundary({
   const tooltipId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
-  const activeRef = useRef<ActiveHint | null>(null);
-  activeRef.current = active;
 
-  const positionTooltip = useCallback((anchor: HTMLButtonElement) => {
-    const tip = tooltipRef.current;
-    if (!tip) {
-      return;
+  const lookup = (target: EventTarget | null) => {
+    if (!(target instanceof Element)) {
+      return null;
     }
-    const rect = anchor.getBoundingClientRect();
-    const scrollBox = (
-      anchor.closest('.fd-scroll-container') ?? containerRef.current
-    )?.getBoundingClientRect();
-    const visibleLeft = Math.max(0, scrollBox?.left ?? 0);
-    const visibleRight = Math.min(window.innerWidth, scrollBox?.right ?? window.innerWidth);
-    if (
-      rect.bottom < 0 ||
-      rect.top > window.innerHeight ||
-      rect.right < visibleLeft ||
-      rect.left > visibleRight
-    ) {
-      setActive(null);
-      return;
+    const button = target.closest<HTMLButtonElement>('button.twoslash-hover[data-h]');
+    if (!button || !containerRef.current?.contains(button)) {
+      return null;
     }
-    const availAbove = Math.max(80, rect.top - VIEWPORT_PADDING);
-    const availBelow = Math.max(80, window.innerHeight - rect.bottom - VIEWPORT_PADDING);
-    const tipHeight = tip.scrollHeight;
-    const placeAbove = tipHeight <= availAbove || availAbove >= availBelow;
-    const maxHeight = placeAbove ? availAbove : availBelow;
-    const renderedHeight = Math.min(tipHeight, maxHeight);
-    const top = placeAbove ? Math.max(VIEWPORT_PADDING, rect.top - renderedHeight) : rect.bottom;
-    const left = Math.max(
-      VIEWPORT_PADDING,
-      Math.min(rect.left, window.innerWidth - tip.offsetWidth - VIEWPORT_PADDING),
-    );
-    tip.style.top = `${top}px`;
-    tip.style.left = `${left}px`;
-    tip.style.maxHeight = `${maxHeight}px`;
-  }, []);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) {
-      return;
-    }
-    const lookup = (target: EventTarget | null) => {
-      if (!(target instanceof Element)) {
-        return null;
-      }
-      const button = target.closest<HTMLButtonElement>('button.twoslash-hover[data-h]');
-      if (!button || !container.contains(button)) {
-        return null;
-      }
-      const hint = hints[Number(button.dataset.h)];
-      return hint ? { anchor: button, hint } : null;
-    };
-
-    const onPointerOver = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') {
-        return;
-      }
-      const match = lookup(event.target);
-      if (match && activeRef.current?.anchor !== match.anchor) {
-        setActive({ ...match, trigger: 'mouse' });
-      }
-    };
-    const onPointerOut = (event: PointerEvent) => {
-      const current = activeRef.current;
-      if (event.pointerType !== 'mouse' || !current || current.trigger === 'click') {
-        return;
-      }
-      const related = event.relatedTarget as Node | null;
-      if (current.anchor.contains(related) || tooltipRef.current?.contains(related)) {
-        return;
-      }
-      setActive(null);
-    };
-    const onFocusIn = (event: FocusEvent) => {
-      const match = lookup(event.target);
-      if (match?.anchor.matches(':focus-visible')) {
-        setActive({ ...match, trigger: 'focus' });
-      }
-    };
-    const onFocusOut = (event: FocusEvent) => {
-      const related = event.relatedTarget as Node | null;
-      if (tooltipRef.current?.contains(related)) {
-        return;
-      }
-      setActive(null);
-    };
-    const onClick = (event: MouseEvent) => {
-      const match = lookup(event.target);
-      if (!match) {
-        return;
-      }
-      setActive((prev) =>
-        prev?.anchor === match.anchor && prev.trigger === 'click'
-          ? null
-          : { ...match, trigger: 'click' },
-      );
-    };
-
-    container.addEventListener('pointerover', onPointerOver);
-    container.addEventListener('pointerout', onPointerOut);
-    container.addEventListener('focusin', onFocusIn);
-    container.addEventListener('focusout', onFocusOut);
-    container.addEventListener('click', onClick);
-    return () => {
-      container.removeEventListener('pointerover', onPointerOver);
-      container.removeEventListener('pointerout', onPointerOut);
-      container.removeEventListener('focusin', onFocusIn);
-      container.removeEventListener('focusout', onFocusOut);
-      container.removeEventListener('click', onClick);
-    };
-  }, [hints]);
+    const hint = hints[Number(button.dataset.h)];
+    return hint ? { anchor: button, hint } : null;
+  };
 
   useLayoutEffect(() => {
     if (!active) {
       return;
     }
     const { anchor } = active;
+    const position = () => {
+      const tip = tooltipRef.current;
+      if (!tip) {
+        return;
+      }
+      const rect = anchor.getBoundingClientRect();
+      const scrollBox = (
+        anchor.closest('.fd-scroll-container') ?? containerRef.current
+      )?.getBoundingClientRect();
+      const visibleLeft = Math.max(0, scrollBox?.left ?? 0);
+      const visibleRight = Math.min(window.innerWidth, scrollBox?.right ?? window.innerWidth);
+      if (
+        rect.bottom < 0 ||
+        rect.top > window.innerHeight ||
+        rect.right < visibleLeft ||
+        rect.left > visibleRight
+      ) {
+        setActive(null);
+        return;
+      }
+      const availAbove = Math.max(80, rect.top - VIEWPORT_PADDING);
+      const availBelow = Math.max(80, window.innerHeight - rect.bottom - VIEWPORT_PADDING);
+      const tipHeight = tip.scrollHeight;
+      const placeAbove = tipHeight <= availAbove || availAbove >= availBelow;
+      const maxHeight = placeAbove ? availAbove : availBelow;
+      const renderedHeight = Math.min(tipHeight, maxHeight);
+      const top = placeAbove ? Math.max(VIEWPORT_PADDING, rect.top - renderedHeight) : rect.bottom;
+      const left = Math.max(
+        VIEWPORT_PADDING,
+        Math.min(rect.left, window.innerWidth - tip.offsetWidth - VIEWPORT_PADDING),
+      );
+      tip.style.top = `${top}px`;
+      tip.style.left = `${left}px`;
+      tip.style.maxHeight = `${maxHeight}px`;
+    };
+
     anchor.dataset.state = 'open';
     anchor.setAttribute('aria-describedby', tooltipId);
-    positionTooltip(anchor);
-    return () => {
-      delete anchor.dataset.state;
-      anchor.removeAttribute('aria-describedby');
-    };
-  }, [active, positionTooltip, tooltipId]);
+    position();
 
-  useEffect(() => {
-    if (!active) {
-      return;
-    }
-    const { anchor } = active;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setActive(null);
@@ -255,22 +177,71 @@ export function TypeHintBoundary({
       if (event.target instanceof Node && tooltipRef.current?.contains(event.target)) {
         return;
       }
-      positionTooltip(anchor);
+      position();
     };
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('pointerdown', onPointerDown, true);
     window.addEventListener('scroll', onViewportChange, { capture: true, passive: true });
     window.addEventListener('resize', onViewportChange, { passive: true });
     return () => {
+      delete anchor.dataset.state;
+      anchor.removeAttribute('aria-describedby');
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('pointerdown', onPointerDown, true);
       window.removeEventListener('scroll', onViewportChange, true);
       window.removeEventListener('resize', onViewportChange);
     };
-  }, [active, positionTooltip]);
+  }, [active, tooltipId]);
 
   return (
-    <div ref={containerRef}>
+    // biome-ignore lint/a11y/useKeyWithClickEvents: delegates interactions from native buttons inside the code block
+    // biome-ignore lint/a11y/noStaticElementInteractions: delegates interactions from native buttons inside the code block
+    <div
+      ref={containerRef}
+      onPointerOver={(event) => {
+        if (event.pointerType !== 'mouse') {
+          return;
+        }
+        const match = lookup(event.target);
+        if (match && active?.anchor !== match.anchor) {
+          setActive({ ...match, trigger: 'mouse' });
+        }
+      }}
+      onPointerOut={(event) => {
+        if (event.pointerType !== 'mouse' || !active || active.trigger === 'click') {
+          return;
+        }
+        const related = event.relatedTarget as Node | null;
+        if (active.anchor.contains(related) || tooltipRef.current?.contains(related)) {
+          return;
+        }
+        setActive(null);
+      }}
+      onFocus={(event) => {
+        const match = lookup(event.target);
+        if (match?.anchor.matches(':focus-visible')) {
+          setActive({ ...match, trigger: 'focus' });
+        }
+      }}
+      onBlur={(event) => {
+        const related = event.relatedTarget as Node | null;
+        if (tooltipRef.current?.contains(related)) {
+          return;
+        }
+        setActive(null);
+      }}
+      onClick={(event) => {
+        const match = lookup(event.target);
+        if (!match) {
+          return;
+        }
+        setActive((prev) =>
+          prev?.anchor === match.anchor && prev.trigger === 'click'
+            ? null
+            : { ...match, trigger: 'click' },
+        );
+      }}
+    >
       {children}
       {active &&
         createPortal(
@@ -279,16 +250,6 @@ export function TypeHintBoundary({
             id={tooltipId}
             role="tooltip"
             className="fixed z-50 min-w-[240px] max-w-[min(38rem,90vw)] overflow-y-auto rounded-xl border border-bm-accent/30 bg-fd-popover p-0 text-sm text-fd-popover-foreground shadow-lg"
-            onPointerLeave={(event) => {
-              if (event.pointerType !== 'mouse' || active.trigger === 'click') {
-                return;
-              }
-              const related = event.relatedTarget as Node | null;
-              if (active.anchor.contains(related)) {
-                return;
-              }
-              setActive(null);
-            }}
           >
             <TypeSignature kind={active.hint[1]} tokens={active.hint[0]} palette={palette} />
             {active.hint[2] && (

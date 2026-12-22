@@ -19,7 +19,6 @@ const pairIndex = new Map<string, number>([[`${defaultLight ?? ''}\0${defaultDar
 
 let highlighterPromise: ReturnType<typeof getHighlighter> | undefined;
 const signatureCache = new Map<string, readonly [tokens: readonly TokenRun[], kind?: string]>();
-const hintCache = new Map<string, HintEntry>();
 const schemaCache = new Map<string, readonly (readonly TokenRun[])[]>();
 
 function getCodeHighlighter() {
@@ -49,19 +48,18 @@ function packRuns(
     variants: Record<string, { color?: string; fontStyle?: number }>;
   }[],
 ): TokenRun[] {
-  const runs: TokenRun[] = [];
+  const runs: (string | [string, number, 1?])[] = [];
   for (const part of parts) {
     if (!part.content) {
       continue;
     }
     const prev = runs[runs.length - 1];
     if (!/\S/.test(part.content) && prev !== undefined) {
-      runs[runs.length - 1] =
-        typeof prev === 'string'
-          ? prev + part.content
-          : prev[2]
-            ? [prev[0] + part.content, prev[1], 1]
-            : [prev[0] + part.content, prev[1]];
+      if (typeof prev === 'string') {
+        runs[runs.length - 1] = prev + part.content;
+      } else {
+        prev[0] += part.content;
+      }
       continue;
     }
     const color = internColorPair(part.variants.light?.color, part.variants.dark?.color);
@@ -73,9 +71,7 @@ function packRuns(
         runs.push(part.content);
       }
     } else if (Array.isArray(prev) && prev[1] === color && prev[2] === italic) {
-      runs[runs.length - 1] = italic
-        ? [prev[0] + part.content, color, 1]
-        : [prev[0] + part.content, color];
+      prev[0] += part.content;
     } else {
       runs.push(italic ? [part.content, color, 1] : [part.content, color]);
     }
@@ -100,18 +96,6 @@ async function highlightSignature(
   }));
   const entry = kind ? ([packRuns(slices), kind[1]] as const) : ([packRuns(slices)] as const);
   signatureCache.set(info, entry);
-  return entry;
-}
-
-async function resolveHint(raw: RawTypeHint): Promise<HintEntry> {
-  const key = raw.docs ? `${raw.info}\0${raw.docs}` : raw.info;
-  const cached = hintCache.get(key);
-  if (cached) {
-    return cached;
-  }
-  const [tokens, kind] = await highlightSignature(raw.info);
-  const entry: HintEntry = raw.docs ? [tokens, kind, raw.docs] : kind ? [tokens, kind] : [tokens];
-  hintCache.set(key, entry);
   return entry;
 }
 
@@ -186,7 +170,12 @@ export async function PreComponent(props: ComponentProps<'pre'>) {
   }
 
   const hints = rawHints
-    ? await Promise.all((JSON.parse(rawHints) as RawTypeHint[]).map(resolveHint))
+    ? await Promise.all(
+        (JSON.parse(rawHints) as RawTypeHint[]).map(async ({ info, docs }): Promise<HintEntry> => {
+          const [tokens, kind] = await highlightSignature(info);
+          return docs ? [tokens, kind, docs] : kind ? [tokens, kind] : [tokens];
+        }),
+      )
     : undefined;
   const [querySignature, schemaLines] = await Promise.all([
     typeQuery ? highlightSignature(typeQuery) : undefined,
