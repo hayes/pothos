@@ -1,5 +1,6 @@
 import { parseCodeBlockAttributes } from 'fumadocs-core/mdx-plugins/codeblock-utils';
 import { defineConfig, defineDocs } from 'fumadocs-mdx/config';
+import { defaultHandlers } from 'remark-rehype';
 // Shared Pothos syntax themes — the SAME token/palette definitions the
 // playground Monaco editor loads (lib/playground/monaco-theme.ts). Wiring
 // shiki to these exact files keeps docs code blocks and the editor on one
@@ -8,6 +9,24 @@ import { defineConfig, defineDocs } from 'fumadocs-mdx/config';
 import { themes } from './lib/code-themes';
 import { inspectSnippet } from './lib/docs-twoslash';
 import { remarkMultiRegion } from './lib/remark-multi-region';
+
+const playgroundTitles = new Map([
+  ['ts', 'TypeScript'],
+  ['typescript', 'TypeScript'],
+  ['gql', 'GraphQL'],
+  ['graphql', 'GraphQL'],
+]);
+
+const playgroundCode: typeof defaultHandlers.code = (state, node) => {
+  const title = node.lang && playgroundTitles.get(node.lang.toLowerCase());
+  if (title && node.meta && !node.data?.tab) {
+    const { attributes } = parseCodeBlockAttributes(node.meta);
+    if ('playground' in attributes && !('title' in attributes)) {
+      return defaultHandlers.code(state, { ...node, meta: `${node.meta} title="${title}"` });
+    }
+  }
+  return defaultHandlers.code(state, node);
+};
 
 export const { docs, meta } = defineDocs({
   dir: 'content/docs',
@@ -34,6 +53,7 @@ export default defineConfig({
     // (the `unified` types are not resolvable from the project root), so
     // bridge it to Pluggable via `v`'s element type at this one boundary.
     remarkPlugins: (v) => [remarkMultiRegion as unknown as (typeof v)[number], ...v],
+    remarkRehypeOptions: { handlers: { code: playgroundCode } },
     rehypeCodeOptions: {
       themes,
       // Add transformer to preserve custom meta attributes
@@ -56,9 +76,6 @@ export default defineConfig({
             meta['data-hints'] = result.hints.length ? JSON.stringify(result.hints) : undefined;
             meta['data-schema'] = result.sdl;
             meta['data-type-query'] = result.query;
-            if (result.sdl || result.query) {
-              meta.title ??= 'TypeScript';
-            }
           },
           pre(node) {
             // node.properties contains the HTML attributes

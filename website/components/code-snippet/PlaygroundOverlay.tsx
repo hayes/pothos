@@ -2,6 +2,7 @@
 
 import { X } from 'lucide-react';
 import { type FC, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { encodePlaygroundState } from '@/lib/playground/url-state';
 import { useModalFocusTrap } from './useModalFocusTrap';
 
@@ -86,7 +87,7 @@ export const PlaygroundOverlay: FC<PlaygroundOverlayProps> = ({
   const dialogRef = useRef<HTMLDivElement>(null);
   const { focusFirst, focusLast } = useModalFocusTrap(dialogRef, onClose);
 
-  return (
+  return createPortal(
     // biome-ignore lint/a11y/useKeyWithClickEvents: Escape key handler is in useEffect
     // biome-ignore lint/a11y/noStaticElementInteractions: This is an overlay backdrop
     <div
@@ -137,6 +138,7 @@ export const PlaygroundOverlay: FC<PlaygroundOverlayProps> = ({
         {/* biome-ignore lint/a11y/noNoninteractiveTabindex: intentional focus-trap sentinel — must be Tab-reachable to wrap focus */}
         <span data-focus-guard tabIndex={0} aria-hidden="true" onFocus={focusFirst} />
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

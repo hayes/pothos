@@ -60,13 +60,13 @@ export function TypeSignature({
 }) {
   const [defaultLight, defaultDark] = palette[0] ?? [];
   return (
-    <div className="shiki px-4 py-2.5">
-      <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-bm-accent">
-        <CodeXml size={14} />
+    <div className="shiki px-4 py-3">
+      <div className="mb-1.5 flex items-center gap-2 text-sm font-bold text-bm-accent">
+        <CodeXml size={16} />
         <span className="first-letter:uppercase">{kind ?? 'TypeScript'}</span>
       </div>
       <code
-        className="block bg-transparent! p-0! whitespace-pre-wrap [overflow-wrap:anywhere] font-mono text-[13px] leading-relaxed"
+        className="block whitespace-pre-wrap [overflow-wrap:anywhere] font-mono text-sm leading-[1.6]"
         style={
           {
             '--shiki-light': defaultLight,
@@ -275,15 +275,25 @@ export function GeneratedSchema({
   const [defaultLight, defaultDark] = palette[0] ?? [];
   let lineOffset = 0;
   return (
-    <details className="group border-t" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-fd-muted-foreground text-xs font-medium hover:text-fd-foreground">
+    <details
+      className="group/schema relative border-t bg-bm-surface/50"
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary className="flex h-11 cursor-pointer list-none items-center gap-2 pr-12 pl-4 text-sm font-bold text-bm-ink-soft transition-colors hover:text-bm-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-bm-accent [&::-webkit-details-marker]:hidden">
         <GraphQLIcon />
         Generated schema
-        <ChevronRight className="ml-auto group-open:rotate-90" size={14} />
+        <ChevronRight
+          className="group-open/schema:rotate-90 motion-safe:transition-transform"
+          size={16}
+        />
       </summary>
       {open && (
         <CodeBlock
-          className="shiki my-0"
+          className="static"
+          viewportProps={{ className: 'pt-0' }}
+          Actions={({ children }) => (
+            <div className="snippet-actions absolute top-1.5 right-2 flex">{children}</div>
+          )}
           style={
             {
               '--shiki-light': defaultLight,

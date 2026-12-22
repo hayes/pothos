@@ -353,7 +353,7 @@ article#nd-page > .prose > :first-child {
 }
 
 /* Inline code in body — soft-cream chip */
-article#nd-page :not(pre) > code {
+article#nd-page :not(pre, .shiki) > code {
   background: var(--bm-surface-alt);
   color: var(--bm-syntax-keyword);
   padding: 1px 5px;
@@ -379,6 +379,26 @@ article#nd-page figure.shiki {
   background: var(--bm-editor-bg);
 }
 
+article#nd-page .has-playground .line:last-child:empty {
+  display: none;
+}
+article#nd-page .has-playground > div:has(> figcaption) {
+  height: 2.75rem;
+  color: var(--bm-ink-soft);
+  font-weight: 700;
+}
+article#nd-page :is(.code-example, .has-playground, [role="tabpanel"]) .snippet-actions {
+  > button:not(.playground-action) {
+    width: 2rem;
+    height: 2rem;
+    color: var(--bm-ink-soft);
+  }
+  > button:not(.playground-action):is(:hover, [data-checked]) {
+    background: var(--bm-accent-soft);
+    color: var(--bm-accent-ink);
+  }
+}
+
 /* TABBED block (CodeBlockTabs): fumadocs nests a code `figure.bg-fd-secondary`
    inside a `div.bg-fd-card.rounded-xl.border` that also holds the tab row —
    two frames (card + figure), each with its own border, radius and a
@@ -386,8 +406,66 @@ article#nd-page figure.shiki {
    card owns the border/radius/background; the inner figure and its scroll
    viewport go transparent, borderless and square. */
 article#nd-page div.bg-fd-card:has(> [role="tablist"]) {
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
   background: var(--bm-editor-bg);
+
+  > [role="tablist"] {
+    min-height: 2.75rem;
+    margin-inline-end: 3rem;
+    color: var(--bm-ink-soft);
+  }
+  &:has(.has-playground) > [role="tablist"] {
+    margin-inline-end: 9.5rem;
+  }
+  [role="tab"]:focus-visible {
+    outline: 2px solid var(--bm-accent);
+    outline-offset: -2px;
+  }
+  [role="tab"][aria-selected="true"] {
+    font-weight: 700;
+    color: var(--bm-accent);
+  }
+  [role="tab"][aria-selected="true"] > div {
+    height: 2px;
+    background: currentColor;
+  }
+  .snippet-actions {
+    top: 0.375rem;
+    backdrop-filter: none;
+  }
+
+  @container (width < 32rem) {
+    &:has(.has-playground) > [role="tablist"] {
+      margin-inline-end: 4.75rem;
+      padding-inline-end: 0;
+    }
+    [role="tab"] {
+      padding-inline: 1.5cqw;
+      font-size: clamp(0.75rem, 4cqw, 0.875rem);
+      line-height: 1.15;
+      white-space: normal;
+      text-wrap: balance;
+    }
+    [role="tab"] > div {
+      inset-inline: 1.5cqw;
+    }
+    .snippet-actions .playground-action {
+      width: 2rem;
+    }
+    .snippet-actions .playground-action span {
+      display: none;
+    }
+  }
 }
+article#nd-page [role="tabpanel"] > .code-example {
+  display: contents;
+}
+article#nd-page figure.shiki.bg-fd-secondary {
+  position: static;
+}
+article#nd-page .code-example figure.shiki,
 article#nd-page figure.shiki.bg-fd-secondary {
   background: transparent;
   border: 0;
@@ -401,8 +479,8 @@ article#nd-page figure.shiki.bg-fd-secondary {
 /* Tab row sits on the same surface — separated by a single hairline, never a
    background change + border + radius. (The active-tab underline draws over
    this line via fumadocs' own indicator.) */
-article#nd-page div.bg-fd-card:has(> [role="tablist"]) > [role="tablist"] {
-  border-bottom: 1px solid var(--bm-line);
+article#nd-page div.bg-fd-card > [role="tabpanel"] {
+  border-top: 1px solid var(--bm-line);
 }
 
 /* Inner <pre>: no second border, radius, or fill. The frame is the figure

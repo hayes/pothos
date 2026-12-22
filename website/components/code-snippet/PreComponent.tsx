@@ -204,7 +204,7 @@ export async function PreComponent(props: ComponentProps<'pre'>) {
   }
 
   return (
-    <div className="not-prose my-4 overflow-hidden rounded-xl border bg-bm-editor-bg shadow-sm [&_figure.shiki]:m-0 [&_figure.shiki]:rounded-none [&_figure.shiki]:border-0 [&_figure.shiki]:shadow-none">
+    <div className="code-example not-prose my-4 overflow-hidden rounded-xl border bg-bm-editor-bg shadow-sm">
       {block}
       {querySignature && (
         <div className="twoslash-query border-t bg-bm-accent/5">
