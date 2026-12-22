@@ -67,7 +67,7 @@ function stripRegionMarkers(content: string): string {
     .join('\n');
 }
 
-interface PlaygroundExample {
+export interface PlaygroundExample {
   id: string;
   title: string;
   description?: string;

@@ -1,10 +1,10 @@
 import { getHighlighter } from 'fumadocs-core/highlight';
 import { ServerCodeBlock } from 'fumadocs-ui/components/codeblock.rsc';
 import { Braces, ChevronRight } from 'lucide-react';
-import { type ComponentProps, cache, type ReactNode } from 'react';
+import { type ComponentProps, cache } from 'react';
 import { themes } from '../../lib/code-themes';
 import { PlaygroundCodeBlock } from './PlaygroundCodeBlock';
-import { TypeHover, TypeSignature } from './TypeHover';
+import { type TypeHintProps, TypeHover, TypeSignature } from './TypeHover';
 
 const signature = cache(async (info: string) => {
   const shiki = await getHighlighter('js', { langs: ['ts'], themes: Object.values(themes) });
@@ -23,15 +23,7 @@ const signature = cache(async (info: string) => {
   return { kind: kind?.[1], tokens };
 });
 
-export async function TypeHint({
-  info,
-  ...props
-}: {
-  info: string;
-  docs?: string;
-  queried?: boolean;
-  children: ReactNode;
-}) {
+export async function TypeHint({ info, ...props }: TypeHintProps & { info: string }) {
   return <TypeHover {...props} {...(await signature(info))} />;
 }
 

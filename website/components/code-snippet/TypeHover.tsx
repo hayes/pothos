@@ -30,16 +30,18 @@ export function TypeSignature({ kind, tokens }: SignatureProps) {
   );
 }
 
+export interface TypeHintProps {
+  docs?: string;
+  queried?: boolean;
+  children: ReactNode;
+}
+
 export function TypeHover({
   docs,
   queried,
   children,
   ...signature
-}: SignatureProps & {
-  docs?: string;
-  queried?: boolean;
-  children: ReactNode;
-}) {
+}: TypeHintProps & SignatureProps) {
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>

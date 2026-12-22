@@ -1,17 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { createTwoslasher, type TwoslashReturn } from 'twoslash';
+import type { PlaygroundExample } from '../scripts/build-playground-examples';
 import { findSnippetLine } from './playground/snippet';
 
 const twoslash = createTwoslasher({ handbookOptions: { noErrors: true, keepNotations: true } });
 const cache = new Map<string, Pick<TwoslashReturn, 'hovers' | 'queries'>>();
 
-interface Example {
-  files: { filename: string; content: string }[];
-  sdl?: string;
-}
-
 export function inspectSnippet(code: string, id?: string | null, typeQuery?: string | null) {
-  const example: Example | undefined = id
+  const example: PlaygroundExample | undefined = id
     ? JSON.parse(readFileSync(`public/playground-examples/${id}.json`, 'utf8'))
     : undefined;
   const source = example
