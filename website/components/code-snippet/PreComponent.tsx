@@ -10,17 +10,15 @@ const signature = cache(async (info: string) => {
   const shiki = await getHighlighter('js', { langs: ['ts'], themes: Object.values(themes) });
   const kind = info.match(/^\(([^)]+)\) /);
   const code = info.slice(kind?.[0].length ?? 0);
-  const lines = shiki.codeToTokensWithThemes(code, { lang: 'ts', themes });
-  const tokens = lines.flatMap((line, row) =>
-    line.map(
-      ({ offset, content, variants }, column) =>
-        [
-          offset,
-          row && !column ? `\n${content}` : content,
-          variants.light.color,
-          variants.dark.color,
-        ] as const,
-    ),
+  const parts = shiki.codeToTokensWithThemes(code, { lang: 'ts', themes }).flat();
+  const tokens = parts.map(
+    ({ offset, variants }, index) =>
+      [
+        offset,
+        code.slice(offset, parts[index + 1]?.offset),
+        variants.light.color,
+        variants.dark.color,
+      ] as const,
   );
   return { kind: kind?.[1], tokens };
 });
