@@ -8,6 +8,7 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -101,6 +102,7 @@ export function TypeHintBoundary({
   children: ReactNode;
 }) {
   const [active, setActive] = useState<ActiveHint | null>(null);
+  const tooltipId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<ActiveHint | null>(null);
@@ -112,7 +114,17 @@ export function TypeHintBoundary({
       return;
     }
     const rect = anchor.getBoundingClientRect();
-    if (rect.bottom < 0 || rect.top > window.innerHeight) {
+    const scrollBox = (
+      anchor.closest('.fd-scroll-container') ?? containerRef.current
+    )?.getBoundingClientRect();
+    const visibleLeft = Math.max(0, scrollBox?.left ?? 0);
+    const visibleRight = Math.min(window.innerWidth, scrollBox?.right ?? window.innerWidth);
+    if (
+      rect.bottom < 0 ||
+      rect.top > window.innerHeight ||
+      rect.right < visibleLeft ||
+      rect.left > visibleRight
+    ) {
       setActive(null);
       return;
     }
@@ -214,11 +226,13 @@ export function TypeHintBoundary({
     }
     const { anchor } = active;
     anchor.dataset.state = 'open';
+    anchor.setAttribute('aria-describedby', tooltipId);
     positionTooltip(anchor);
     return () => {
       delete anchor.dataset.state;
+      anchor.removeAttribute('aria-describedby');
     };
-  }, [active, positionTooltip]);
+  }, [active, positionTooltip, tooltipId]);
 
   useEffect(() => {
     if (!active) {
@@ -262,6 +276,7 @@ export function TypeHintBoundary({
         createPortal(
           <div
             ref={tooltipRef}
+            id={tooltipId}
             role="tooltip"
             className="fixed z-50 min-w-[240px] max-w-[min(38rem,90vw)] overflow-y-auto rounded-xl border border-bm-accent/30 bg-fd-popover p-0 text-sm text-fd-popover-foreground shadow-lg"
             onPointerLeave={(event) => {

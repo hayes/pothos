@@ -52,6 +52,7 @@ try {
   await page.goto(new URL('/docs', base).href);
   const schema = page.locator('details').filter({ hasText: 'Generated schema' });
   assert.equal(await schema.count(), 1);
+  assert.equal(await schema.locator('pre').count(), 0);
   await schema.locator('summary').click();
   assert.equal(
     normalize(await schema.locator('pre').innerText()),
@@ -61,6 +62,9 @@ try {
   assert.equal(await target.textContent(), 'name');
   await target.hover();
   const tooltip = page.getByRole('tooltip');
+  const tooltipId = await tooltip.getAttribute('id');
+  assert.ok(tooltipId, 'TypeScript tooltip should have an id');
+  assert.equal(await target.getAttribute('aria-describedby'), tooltipId);
   assert.match(await tooltip.innerText(), /name: string \| null \| undefined/);
   const colors = await tooltip
     .locator('code span')
