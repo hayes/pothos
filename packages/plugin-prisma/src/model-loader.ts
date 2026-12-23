@@ -34,6 +34,12 @@ type DefaultFindUnique = ((model: Record<string, unknown>) => {}) & {
   keyFields: readonly string[];
 };
 
+/**
+ * How many key values one `findMany` filters by. Prisma's SQLite limit is 999 parameters, which
+ * leaves some for the filters a client extension adds.
+ */
+const MAX_KEY_PARAMETERS = 900;
+
 export class ModelLoader {
   context: object;
 
@@ -45,6 +51,8 @@ export class ModelLoader {
 
   /** The fields to batch rows by with `findMany`, or null when each row uses `findUnique`. */
   findManyKey: readonly string[] | null;
+
+  maxBatchSize: number;
 
   // One parent-row plan per `fieldKey` per execution, played where it is made since it is never
   // played behind another selection; a promise while a select beneath the field is async. Kept
@@ -72,6 +80,9 @@ export class ModelLoader {
       (builder.options.prisma.batchReloadsWithFindMany &&
         (findUnique as Partial<DefaultFindUnique>).keyFields) ||
       null;
+    this.maxBatchSize = this.findManyKey
+      ? Math.floor(MAX_KEY_PARAMETERS / this.findManyKey.length)
+      : Number.POSITIVE_INFINITY;
   }
 
   static forRef<Types extends SchemaTypes>(
@@ -104,26 +115,15 @@ export class ModelLoader {
           fields: string[];
         },
   ): DefaultFindUnique {
-    if (typeof findBy === 'string') {
-      return Object.assign((parent: Record<string, unknown>) => ({ [findBy]: parent[findBy] }), {
-        keyFields: [findBy],
-      });
-    }
+    const keyFields = typeof findBy === 'string' ? [findBy] : findBy.fields;
 
-    const { fields, name: primaryKeyName } = findBy;
+    const findUnique = (parent: Record<string, unknown>) => {
+      const key = Object.fromEntries(keyFields.map((field) => [field, parent[field]]));
 
-    return Object.assign(
-      (parent: Record<string, unknown>) => {
-        const primaryKey: Record<string, unknown> = {};
+      return typeof findBy === 'string' ? key : { [findBy.name ?? keyFields.join('_')]: key };
+    };
 
-        for (const key of fields) {
-          primaryKey[key] = parent[key];
-        }
-
-        return { [primaryKeyName ?? fields.join('_')]: primaryKey };
-      },
-      { keyFields: fields },
-    );
+    return Object.assign(findUnique, { keyFields });
   }
 
   static getDefaultFindBy<Types extends SchemaTypes>(
@@ -297,17 +297,23 @@ export class ModelLoader {
   }
 
   /** The filtered count of `relation` for `model`, batched like any other reload. */
-  loadCount(fieldMap: FieldMap, relation: string, count: unknown, model: object) {
+  loadCount(fieldMap: FieldMap, relation: string, count: unknown, model: object): Promise<number> {
     const root = prismaAdapter.createNode(fieldMap);
     prismaAdapter.mergeQuery(root, {
       select: { _count: { select: { [relation]: count } } },
     } as SelectionMap);
 
-    return this.stageQuery({ root }, model);
+    return this.stageQuery({ root }, model).then(
+      (row) => (row as { _count: Record<string, number> })._count[relation],
+    );
   }
 
   stageQuery(played: Pick<PrismaPlayedPlan, 'root'>, model: object) {
     for (const entry of this.staged) {
+      if (entry.models.size >= this.maxBatchSize && !entry.models.has(model)) {
+        continue;
+      }
+
       // Node to node: the batch takes the field's play whole, never through a query.
       if (prismaAdapter.canMergeNode(entry.root, played.root)) {
         prismaAdapter.mergeNode(entry.root, played.root);
@@ -372,13 +378,13 @@ export class ModelLoader {
               where: { ...where },
             } as never);
 
+      if (this.findManyKey) {
+        this.loadMany(delegate, this.findManyKey, entry).catch(rejectBatch);
+
+        return;
+      }
+
       try {
-        if (this.findManyKey) {
-          this.loadMany(delegate, this.findManyKey, entry).catch(rejectBatch);
-
-          return;
-        }
-
         for (const [model, { resolve, reject }] of entry.models) {
           const where = this.findUnique(model as Record<string, unknown>, this.context);
 
@@ -432,13 +438,19 @@ export class ModelLoader {
       return;
     }
 
-    const query = prismaAdapter.toQuery(root);
-    const results = await Promise.all(
-      keyFilters([...rows.values()], fields).map(
-        (where) => delegate.findMany({ ...query, where }) as Promise<Record<string, unknown>[]>,
-      ),
-    );
-    const loaded = new Map(results.flat().map((row) => [rowKey(row, fields), row]));
+    const parents = [...rows.values()];
+    const results = await delegate.findMany({
+      ...prismaAdapter.toQuery(root),
+      where:
+        fields.length === 1
+          ? { [fields[0]]: { in: parents.map((row) => row[fields[0]]) } }
+          : {
+              OR: parents.map((row) =>
+                Object.fromEntries(fields.map((field) => [field, { equals: row[field] }])),
+              ),
+            },
+    });
+    const loaded = new Map(results.map((row) => [rowKey(row, fields), row]));
 
     for (const { key, load } of waiting) {
       const row = loaded.get(key);
@@ -452,32 +464,6 @@ export class ModelLoader {
   }
 }
 
-/** SQLite allows 999 parameters per query. The rest are left for filters an extension adds. */
-const MAX_KEY_PARAMETERS = 900;
-
-/**
- * The `where`s matching `rows` by `fields`. Prisma splits a long `in` across queries itself, but
- * not an `OR`.
- */
-function keyFilters(rows: Record<string, unknown>[], fields: readonly string[]): {}[] {
-  if (fields.length === 1) {
-    return [{ [fields[0]]: { in: rows.map((row) => row[fields[0]]) } }];
-  }
-
-  const size = Math.max(1, Math.floor(MAX_KEY_PARAMETERS / fields.length));
-  const filters: {}[] = [];
-
-  for (let i = 0; i < rows.length; i += size) {
-    filters.push({
-      OR: rows
-        .slice(i, i + size)
-        .map((row) => Object.fromEntries(fields.map((field) => [field, { equals: row[field] }]))),
-    });
-  }
-
-  return filters;
-}
-
 /** The values of `fields`, equal for rows whose dates, bytes, decimals and scalars are equal. */
 function rowKey(row: Record<string, unknown>, fields: readonly string[]) {
   return JSON.stringify(
@@ -489,7 +475,7 @@ function rowKey(row: Record<string, unknown>, fields: readonly string[]) {
       }
 
       // A Buffer's own `toString` decodes it, which can make different bytes equal.
-      return value instanceof Uint8Array ? Array.from(value).join() : String(value);
+      return value instanceof Uint8Array ? value.join() : String(value);
     }),
   );
 }

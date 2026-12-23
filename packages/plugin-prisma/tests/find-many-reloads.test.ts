@@ -25,12 +25,12 @@ const scoped = prisma.$extends({
   },
 }) as unknown as typeof prisma;
 
-function createSchema(batchReloadsWithFindMany: boolean | undefined) {
+function createSchema(batchReloadsWithFindMany: boolean | undefined, client = scoped) {
   const builder = new SchemaBuilder<{
     PrismaTypes: PrismaTypesFromClient<typeof prisma>;
   }>({
     plugins: [PrismaPlugin, RelayPlugin],
-    prisma: { client: scoped, dmmf: getDatamodel(), batchReloadsWithFindMany },
+    prisma: { client, dmmf: getDatamodel(), batchReloadsWithFindMany },
   });
 
   builder.prismaObject('Post', { fields: (t) => ({ id: t.exposeID('id') }) });
@@ -61,10 +61,21 @@ function createSchema(batchReloadsWithFindMany: boolean | undefined) {
     }),
   });
 
-  // Selects only its name, so the loader has to add the key it matches rows by.
   const EmailUser = builder.prismaNode('User', {
     variant: 'EmailUser',
     id: { field: 'email' },
+    select: { name: true },
+    fields: (t) => ({
+      postCount: t.int({
+        select: { posts: { select: { id: true } } },
+        resolve: (user) => user.posts.length,
+      }),
+    }),
+  });
+
+  // Selects only its name, so the loader has to add the key it matches rows by.
+  const NamedUser = builder.prismaObject('User', {
+    variant: 'NamedUser',
     select: { name: true },
     fields: (t) => ({
       postCount: t.int({
@@ -105,7 +116,11 @@ function createSchema(batchReloadsWithFindMany: boolean | undefined) {
     }),
   });
 
-  const users = (ids: (number | undefined)[]) => ids.map((id) => ({ id })) as never;
+  // One post per author, so a row matched to the wrong parent has the wrong author.
+  const firstPosts = () =>
+    prisma.post.findMany({ distinct: ['authorId'], orderBy: { id: 'asc' }, take: 5 });
+
+  const users = (ids: (number | null | undefined)[]) => ids.map((id) => ({ id })) as never;
 
   builder.queryType({
     fields: (t) => ({
@@ -122,10 +137,14 @@ function createSchema(batchReloadsWithFindMany: boolean | undefined) {
       withoutKey: t.field({
         type: [User],
         nullable: { list: false, items: true },
-        resolve: () => users([1, undefined, 2]),
+        resolve: () => users([1, undefined, null, 2]),
       }),
       emailUsers: t.field({
         type: [EmailUser],
+        resolve: () => prisma.user.findMany({ where: visible, orderBy: { id: 'asc' } }),
+      }),
+      namedUsers: t.field({
+        type: [NamedUser],
         resolve: () => prisma.user.findMany({ where: visible, orderBy: { id: 'asc' } }),
       }),
       customUsers: t.field({
@@ -134,20 +153,17 @@ function createSchema(batchReloadsWithFindMany: boolean | undefined) {
       }),
       datedPosts: t.field({
         type: [DatedPost],
-        resolve: () => prisma.post.findMany({ orderBy: { id: 'asc' }, take: 5 }),
+        resolve: () => firstPosts(),
       }),
       bigIntPosts: t.field({
         type: [BigIntPost],
-        resolve: () => prisma.post.findMany({ orderBy: { id: 'asc' }, take: 5 }),
+        resolve: () => firstPosts(),
       }),
       manyFollows: t.field({
         type: [Follow],
-        nullable: { list: false, items: true },
-        // One stored row, last, after more keys than a query can have parameters for.
-        resolve: async () => [
-          ...Array.from({ length: 600 }, (_, i) => ({ fromId: -1 - i, toId: 1 })),
-          await prisma.follow.findFirstOrThrow(),
-        ],
+        // More keys than a query can have parameters for.
+        resolve: () =>
+          prisma.follow.findMany({ orderBy: [{ fromId: 'asc' }, { toId: 'asc' }], take: 600 }),
       }),
       follows: t.field({
         type: [Follow],
@@ -217,40 +233,72 @@ describe('batchReloadsWithFindMany', () => {
     expect(ran.map((query) => query.args.where)).toEqual([{ id: { in: [1, 2] } }]);
   });
 
-  it('matches rows by a unique field the type does not select', async () => {
+  it('selects the key it matches rows by', async () => {
+    const ran = await expectSameData('{ namedUsers { postCount } }');
+
+    expect(actions(ran, 'User')).toEqual(['findMany', 'findMany']);
+    expect(ran[1].args.select).toMatchObject({ id: true });
+  });
+
+  it('matches the rows of a prismaNode by its id field', async () => {
     const ran = await expectSameData('{ emailUsers { postCount } }');
 
     expect(actions(ran, 'User')).toEqual(['findMany', 'findMany']);
-    expect(ran[1].args.select).toMatchObject({ email: true });
+    expect(ran[1].args.where).toEqual({ email: { in: expect.any(Array) } });
   });
 
-  it.each(['datedPosts', 'bigIntPosts'])('matches rows by the key of %s', async (field) => {
+  it.each([
+    ['datedPosts', 'createdAt'],
+    ['bigIntPosts', 'bigIntId'],
+  ])('matches the rows of %s by %s', async (field, key) => {
     const ran = await expectSameData(`{ ${field} { author { id } } }`);
 
     expect(actions(ran, 'Post')).toEqual(['findMany', 'findMany']);
+    expect(ran[1].args.where).toEqual({ [key]: { in: expect.any(Array) } });
   });
 
   it('matches rows by a compound key', async () => {
     const ran = await expectSameData('{ follows { fromId toId to { id } } }');
 
     expect(actions(ran, 'Follow')).toEqual(['findMany', 'findMany']);
-    expect(ran[1].args.where).toMatchObject({
-      OR: expect.arrayContaining([
-        { fromId: { equals: expect.any(Number) }, toId: { equals: expect.any(Number) } },
-      ]),
+    expect(ran[1].args.where).toEqual({
+      OR: Array(5).fill({
+        fromId: { equals: expect.any(Number) },
+        toId: { equals: expect.any(Number) },
+      }),
     });
   });
 
-  it('splits a large batch of compound keys', async () => {
-    const { result, ran } = await run('{ manyFollows { to { id } } }');
-    const rows = (result.data as { manyFollows: unknown[] }).manyFollows;
+  it('starts another batch when one is full', async () => {
+    const { result, ran } = await run('{ manyFollows { toId to { id } } }');
+    const rows = (result.data as { manyFollows: { toId: number; to: unknown }[] }).manyFollows;
 
-    expect(rows.at(-1)).toEqual({ to: { id: expect.any(String) } });
-    expect(result.errors).toHaveLength(600);
-    expect(result.errors?.[0].originalError?.cause).toMatchObject({
-      message: 'Unable to load Follow: no row matches ["-1","1"]',
-    });
-    expect(actions(ran, 'Follow')).toEqual(['findFirstOrThrow', 'findMany', 'findMany']);
+    expect(result.errors).toBeUndefined();
+    expect(rows).toHaveLength(600);
+    expect(rows).toEqual(rows.map(({ toId }) => ({ toId, to: { id: String(toId) } })));
+
+    expect(actions(ran, 'Follow')).toEqual(['findMany', 'findMany', 'findMany']);
+  });
+
+  it('leaves room for the parameters of a filter that is added', async () => {
+    // Prisma can't split the ids into several queries beside a `not`.
+    const filtered = prisma.$extends({
+      query: {
+        user: {
+          findMany: ({ args, query }) =>
+            query({ ...args, where: { ...args.where, email: { not: '' } } }),
+        },
+      },
+    }) as unknown as typeof prisma;
+    const ids = Array.from({ length: 1200 }, (_, i) => i + 1);
+    const { result, ran } = await run(
+      `{ rows(ids: [${ids}]) { postIds(published: true) } }`,
+      createSchema(true, filtered),
+    );
+
+    expect(actions(ran, 'User')).toEqual(['findMany', 'findMany']);
+    // The rest of the ids have no user.
+    expect(result.errors).toHaveLength(1200 - (await prisma.user.count()));
   });
 
   it('fails only the totalCount of a row that is filtered out', async () => {
@@ -288,6 +336,24 @@ describe('batchReloadsWithFindMany', () => {
     expect(result.errors?.map(({ message, path }) => ({ message, path }))).toEqual([
       { message: 'Unexpected error.', path: ['rows', 1, 'postIds'] },
     ]);
+    expect(result.errors?.[0].originalError?.cause).toMatchObject({
+      message: 'Unable to load User: no row matches ["6"]',
+    });
+  });
+
+  it('fails every row of a batch when the query throws', async () => {
+    const failing = prisma.$extends({
+      query: { user: { findMany: () => Promise.reject(new Error('query failed')) } },
+    }) as unknown as typeof prisma;
+    const { result } = await run(
+      '{ rows(ids: [1, 2]) { postIds(published: true) } }',
+      createSchema(true, failing),
+    );
+
+    expect(result.errors?.map(({ message, path }) => ({ message, path }))).toEqual([
+      { message: 'query failed', path: ['rows', 0, 'postIds'] },
+      { message: 'query failed', path: ['rows', 1, 'postIds'] },
+    ]);
   });
 
   it('never queries for a row without a key', async () => {
@@ -296,6 +362,7 @@ describe('batchReloadsWithFindMany', () => {
     expect(ran.map((query) => query.args.where)).toEqual([{ id: { in: [1, 2] } }]);
     expect(result.errors?.map(({ message, path }) => ({ message, path }))).toEqual([
       { message: 'Unexpected error.', path: ['withoutKey', 1, 'postIds'] },
+      { message: 'Unexpected error.', path: ['withoutKey', 2, 'postIds'] },
     ]);
   });
 });

@@ -40,7 +40,7 @@ export interface PrismaDelegate {
   // biome-ignore lint/suspicious/noExplicitAny: this is fine
   findUnique: (...args: any[]) => Promise<unknown>;
   // biome-ignore lint/suspicious/noExplicitAny: this is fine
-  findMany: (...args: any[]) => Promise<unknown[]>;
+  findMany: (...args: any[]) => Promise<Record<string, unknown>[]>;
 }
 
 export const prismaModelName = Symbol.for('Pothos.prismaModelName');

@@ -110,6 +110,14 @@ A type in include mode can also opt out of fallback queries with `findUnique: nu
 would need one fails with `Unexpected error.` instead of querying. The original error
 (`Missing findUnique for User`) is on `error.cause`.
 
+With `ScopeAuthPlugin`, scope checks that read the parent see what its type loads (its `select`, or
+every scalar and its `include`), even for a row returned from a plain `t.field`, unless the type
+sets `findUnique: null`. A row missing that data is reloaded, so a row that no longer exists fails
+the field with `Unexpected error.`. To return a deleted row, use `t.prismaField` and pass its
+`query` to `delete`. Only top-level keys are checked, so a row with a partly loaded relation isn't
+reloaded. When `ScopeAuthPlugin` comes before `PrismaPlugin`, a field's own `select` is loaded after
+its `authScopes` run.
+
 #### Batching with `findMany`
 
 Prisma only batches `findUnique` calls that filter by plain equality. If a client extension adds
@@ -132,23 +140,12 @@ const builder = new SchemaBuilder<{
 Types that define their own `findUnique` still use `findUnique`, and so does loading a `prismaNode`
 by its ID.
 
-Rows are matched to their parents by comparing keys exactly. In a case-insensitive column, a parent
-object you build yourself must use the key as it is stored.
+Client extensions see these queries as `findMany`, so a filter that only covers `findUnique` or
+`findUniqueOrThrow` does not apply to them. If a filter excludes a row that was loaded through a
+relation, fields of that row that need a fallback query fail with `Unexpected error.`
 
-Client extensions see these queries as `findMany`, so an extension that only filters `findUnique`
-or `findUniqueOrThrow` no longer applies to them. A row that the extension filters out can still be
-reached through a relation, and its field fails with `Unexpected error.` if it needs a fallback
-query.
-
-#### Fallback queries with `ScopeAuthPlugin`
-
-With `ScopeAuthPlugin`, scope checks that read the parent see what its type loads (its `select`, or
-every scalar and its `include`), even for a row returned from a plain `t.field`, unless the type
-sets `findUnique: null`. A row missing that data is reloaded, so a row that no longer exists fails
-the field with `Unexpected error.`. To return a deleted row, use `t.prismaField` and pass its
-`query` to `delete`. Only top-level keys are checked, so a row with a partly loaded relation isn't
-reloaded. When `ScopeAuthPlugin` comes before `PrismaPlugin`, a field's own `select` is loaded after
-its `authScopes` run.
+If you build a parent object yourself, its key must have the same value Prisma returns, such as a
+`Date` rather than a string.
 
 ### Filters, Sorting, and arguments
 
