@@ -3,7 +3,7 @@ import type { GraphQLResolveInfo } from 'graphql';
 import type { KeyDirective, Selection } from './types.js';
 
 type DirectiveList = { name: string; args?: object }[];
-type DirectiveOption = DirectiveList | Record<string, object>;
+export type DirectiveOption = DirectiveList | Record<string, object>;
 
 export function keyDirective(key: KeyDirective<object> | KeyDirective<object>[]): {
   name: string;

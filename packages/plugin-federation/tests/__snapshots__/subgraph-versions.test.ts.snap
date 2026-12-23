@@ -1,0 +1,20 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`@apollo/subgraph > prints a subgraph without a query type 1`] = `
+"extend schema @link(url: "https://specs.apollo.dev/federation/v2.6", import: ["@key"])
+
+type User @key(fields: "id") {
+  id: ID
+}"
+`;
+
+exports[`apollo-subgraph-2.13 > prints a subgraph without a query type 1`] = `
+"extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.6", import: ["@key"])
+
+type User
+  @key(fields: "id")
+{
+  id: ID
+}"
+`;

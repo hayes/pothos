@@ -52,12 +52,13 @@
   "devDependencies": {
     "@apollo/gateway": "^2.13.3",
     "@apollo/server": "^5.5.0",
-    "@apollo/subgraph": "2.13.3",
+    "@apollo/subgraph": "2.17.2",
     "@graphql-tools/utils": "^11.0.1",
     "@pothos/core": "workspace:*",
     "@pothos/plugin-add-graphql": "workspace:*",
     "@pothos/plugin-directives": "workspace:*",
     "@pothos/test-utils": "workspace:*",
+    "apollo-subgraph-2.13": "npm:@apollo/subgraph@2.13.3",
     "axios": "^1.15.0",
     "graphql-tag": "^2.12.6"
   },

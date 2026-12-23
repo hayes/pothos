@@ -1,5 +1,5 @@
 import { printSubgraphSchema } from '@apollo/subgraph';
-import { EntityType, entitiesField, serviceField } from '@apollo/subgraph/dist/types.js';
+import { entitiesResolver } from '@apollo/subgraph/dist/types.js';
 import SchemaBuilder, { type MaybePromise, type SchemaTypes } from '@pothos/core';
 import {
   GraphQLList,
@@ -7,13 +7,16 @@ import {
   GraphQLNonNull,
   GraphQLObjectType,
   type GraphQLResolveInfo,
+  GraphQLScalarType,
   GraphQLSchema,
+  GraphQLString,
   GraphQLUnionType,
   isIntrospectionType,
   isObjectType,
   isOutputType,
   lexicographicSortSchema,
 } from 'graphql';
+import { keyDirectiveExtensionsByName } from './directive-extensions.js';
 import { ExternalEntityRef } from './external-ref.js';
 import {
   type OutputTypeMap,
@@ -29,6 +32,20 @@ import {
 import { entityMapping, getUsedDirectives, mergeDirectives } from './util.js';
 
 const schemaBuilderProto = SchemaBuilder.prototype as PothosSchemaTypes.SchemaBuilder<SchemaTypes>;
+
+// `@apollo/subgraph` stopped exporting these types in 2.15
+const AnyType = new GraphQLScalarType({ name: '_Any' });
+
+const ServiceType = new GraphQLObjectType({
+  name: '_Service',
+  fields: {
+    sdl: {
+      type: GraphQLString,
+      description:
+        'The sdl representing the federated service capabilities. Includes federation directives, removes federation types, and includes rest of full schema after schema directives have been applied',
+    },
+  },
+});
 
 export function hasResolvableKey(type: GraphQLNamedType) {
   if (Array.isArray(type.extensions?.directives)) {
@@ -124,6 +141,8 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
       ]),
     },
   });
+  keyDirectiveExtensionsByName(schema);
+
   const queryType = schema.getQueryType();
   const types = schema.getTypeMap();
 
@@ -143,7 +162,7 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
     extensions: queryType?.extensions,
     fields: () => {
       const updatedEntityType = new GraphQLUnionType({
-        ...EntityType.toConfig(),
+        name: '_Entity',
         types: entityTypes
           .filter(isObjectType)
           .map((type) => replaceOutputType(type, replacements)),
@@ -151,12 +170,18 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
       return {
         ...(hasEntities && {
           _entities: {
-            ...entitiesField,
             type: new GraphQLNonNull(new GraphQLList(updatedEntityType)),
+            args: {
+              representations: {
+                type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(AnyType))),
+              },
+            },
+            resolve: (_source, { representations }, context, info) =>
+              entitiesResolver({ representations, context, info }),
           },
         }),
         _service: {
-          ...serviceField,
+          type: new GraphQLNonNull(ServiceType),
           resolve: () => ({ sdl }),
         },
         ...replaceOutputFields(queryType?.toConfig().fields ?? {}, replacements),
@@ -188,7 +213,8 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
 
   const sorted = lexicographicSortSchema(subGraphSchema);
 
-  const sdl = printSubgraphSchema(sorted);
+  // Printed without the `_service` and `_entities` fields, which 2.15+ no longer removes
+  const sdl = printSubgraphSchema(lexicographicSortSchema(schema));
 
   return sorted;
 };
