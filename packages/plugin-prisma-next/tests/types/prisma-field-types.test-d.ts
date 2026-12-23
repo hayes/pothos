@@ -377,3 +377,172 @@ inheritance.mutationType({
   }),
 });
 declare const bugRows: Promise<{ id: string; type: 'bug' }[] & PlannedRowBrand<'Bug'>[]>;
+
+// A shorthand `where` can't hold what the ORM throws for: a column the rows don't have, or a value
+// that can be undefined.
+const dynamicColumn = 'title' as string;
+inheritance.queryFields((t) => ({
+  whereAccepted: t.prismaField({
+    type: ['Bug'],
+    args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+    query: (args) => ({
+      where: { title: args.title, severity: 'high', ...(args.s ? { ownerId: args.s } : {}) },
+    }),
+  }),
+  whereNull: t.prismaField({ type: ['Bug'], query: { where: { title: null } } }),
+  whereNullish: t.prismaField({
+    type: ['Bug'],
+    args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+    query: (args) => ({ where: { title: args.s ?? null } }),
+  }),
+  whereBranches: t.prismaField({
+    type: ['Bug'],
+    args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+    query: (args) => ({ where: args.s ? { title: args.s } : { severity: 'high' } }),
+  }),
+  whereOmitted: t.prismaField({
+    type: ['Bug'],
+    args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+    query: (args) => ({ where: args.s ? { title: args.s } : undefined, limit: 1 }),
+  }),
+  whereLiterals: t.prismaField({
+    type: ['Bug'],
+    args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+    query: (args) => (args.s ? { where: { title: args.s } } : { limit: 1 }),
+  }),
+  whereReturns: t.prismaField({
+    type: ['Bug'],
+    args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+    query: (args) => {
+      if (!args.s) {
+        return undefined;
+      }
+      return { where: { title: args.s } };
+    },
+  }),
+  whereComputed: t.prismaField({ type: ['Bug'], query: { where: { [dynamicColumn]: 'x' } } }),
+  whereAny: t.prismaField({ type: ['Bug'], query: { where: { title: JSON.parse('null') } } }),
+  wherePredicate: t.prismaField({
+    type: ['Bug'],
+    args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+    query: (args) => ({
+      where: (bug, { fns }) => fns.and(bug.title.eq(args.title), bug.severity.eq('high')),
+    }),
+  }),
+  pageAccepted: t.prismaConnection({
+    type: 'Bug',
+    args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+    query: (args) => ({ where: { severity: 'high', ...(args.s ? { title: args.s } : {}) } }),
+  }),
+  // @ts-expect-error `priority` is a column of another variant
+  mixed: t.prismaField({ type: ['Bug'], query: { where: { severity: 'x', priority: 1 } } }),
+  mixedCallback: t.prismaField({
+    type: ['Bug'],
+    // @ts-expect-error `priority` is a column of another variant
+    query: () => ({ where: { severity: 'x', priority: 1 } }),
+  }),
+  mixedBranch: t.prismaField({
+    type: ['Bug'],
+    args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+    // @ts-expect-error `priority` is a column of another variant
+    query: (args) => ({ where: args.s ? { title: 'x' } : { severity: 'x', priority: 1 } }),
+  }),
+  mixedPage: t.prismaConnection({
+    type: 'Bug',
+    // @ts-expect-error `priority` is a column of another variant
+    query: { where: { severity: 'x', priority: 1 } },
+  }),
+  mixedPageCallback: t.prismaConnection({
+    type: 'Bug',
+    // @ts-expect-error `priority` is a column of another variant
+    query: () => ({ where: { severity: 'x', priority: 1 } }),
+  }),
+  undefinedValue: t.prismaField({
+    type: ['Bug'],
+    args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+    // @ts-expect-error `args.s` can be undefined
+    query: (args) => ({ where: { title: args.s } }),
+  }),
+  undefinedBranch: t.prismaField({
+    type: ['Bug'],
+    args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+    // @ts-expect-error `args.s` can be undefined
+    query: (args) => ({ where: args.title ? { title: args.s } : { severity: 'high' } }),
+  }),
+  undefinedPage: t.prismaConnection({
+    type: 'Bug',
+    args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+    // @ts-expect-error `args.s` can be undefined
+    query: (args) => ({ where: { severity: 'high', title: args.s } }),
+  }),
+}));
+inheritance.prismaObject('User', {
+  variant: 'WhereChecks',
+  fields: (t) => ({
+    accepted: t.relation('championed', {
+      args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+      query: (args) => ({
+        where: { priority: 5, ...(args.s ? { title: args.s } : {}) },
+        orderBy: { title: 'asc' },
+      }),
+    }),
+    acceptedCount: t.relationCount('championed', {
+      args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+      query: (args) => ({ where: args.s ? { title: args.s } : { priority: 5 } }),
+    }),
+    acceptedPage: t.relatedConnection('championed', {
+      args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+      query: (args) => ({ where: { title: args.s ?? null } }),
+    }),
+    // @ts-expect-error `severity` is a column of another variant
+    mixed: t.relation('championed', { query: { where: { title: 'x', severity: 'x' } } }),
+    mixedCallback: t.relation('championed', {
+      // @ts-expect-error `severity` is a column of another variant
+      query: () => ({ where: { title: 'x', severity: 'x' } }),
+    }),
+    mixedCount: t.relationCount('championed', {
+      // @ts-expect-error `severity` is a column of another variant
+      query: { where: { title: 'x', severity: 'x' } },
+    }),
+    mixedCountCallback: t.relationCount('championed', {
+      // @ts-expect-error `severity` is a column of another variant
+      query: () => ({ where: { title: 'x', severity: 'x' } }),
+    }),
+    mixedPage: t.relatedConnection('championed', {
+      // @ts-expect-error `severity` is a column of another variant
+      query: { where: { title: 'x', severity: 'x' } },
+    }),
+    mixedPageCallback: t.relatedConnection('championed', {
+      // @ts-expect-error `severity` is a column of another variant
+      query: () => ({ where: { title: 'x', severity: 'x' } }),
+    }),
+    undefinedValue: t.relation('championed', {
+      args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+      // @ts-expect-error `args.s` can be undefined
+      query: (args) => ({ where: { title: args.s } }),
+    }),
+    undefinedCount: t.relationCount('championed', {
+      args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+      // @ts-expect-error `args.s` can be undefined
+      query: (args) => ({ where: { title: args.s } }),
+    }),
+    undefinedPage: t.relatedConnection('championed', {
+      args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+      // @ts-expect-error `args.s` can be undefined
+      query: (args) => ({ where: { title: args.s } }),
+    }),
+    entryAccepted: t.int({
+      args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+      select: (args) => ({
+        championed: { where: { priority: 5, ...(args.s ? { title: args.s } : {}) } },
+      }),
+      resolve: (user) => user.championed.length,
+    }),
+    entryUndefined: t.int({
+      args: { s: t.arg.string(), title: t.arg.string({ required: true }) },
+      // @ts-expect-error `args.s` can be undefined
+      select: (args) => ({ championed: { where: { title: args.s } } }),
+      resolve: () => 0,
+    }),
+  }),
+});
