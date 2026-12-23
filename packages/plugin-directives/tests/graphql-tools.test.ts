@@ -139,6 +139,24 @@ describe('reading directives with graphql-tools', () => {
     ).toHaveLength(1);
   });
 
+  it('uses the first of two definitions with the same name', () => {
+    const builder = createBuilder();
+    builder.queryType({
+      fields: (t) => ({
+        hello: t.string({ directives: { limit: { max: 1 } }, resolve: () => '' }),
+      }),
+    });
+    const other = new GraphQLDirective({
+      name: 'limit',
+      locations: [DirectiveLocation.FIELD_DEFINITION],
+    });
+    const schema = builder.toSchema({ directives: [limit, other] });
+
+    expect(getDirectives(schema, schema.getQueryType()!.getFields().hello)).toEqual([
+      { name: 'limit', args: { max: 1, window: 5 } },
+    ]);
+  });
+
   it('fills in defaults for directives defined in SDL', () => {
     const builder = createBuilder();
     builder.queryType({

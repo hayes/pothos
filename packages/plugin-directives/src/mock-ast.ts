@@ -138,10 +138,17 @@ function directiveDefinitions(schema: GraphQLSchema, sortSchema: boolean): Direc
   const sorted = sortSchema ? lexicographicSortSchema(new GraphQLSchema({ directives })) : schema;
 
   return new Map(
-    directives.map(({ name, args }) => [
-      name,
-      sorted.getDirective(name)!.args.map((arg) => args.find((other) => other.name === arg.name)!),
-    ]),
+    directives.map(({ name }) => {
+      // Looked up by name, because nothing prevents two definitions with the same name
+      const { args } = schema.getDirective(name)!;
+
+      return [
+        name,
+        sorted
+          .getDirective(name)!
+          .args.map((arg) => args.find((other) => other.name === arg.name)!),
+      ];
+    }),
   );
 }
 
