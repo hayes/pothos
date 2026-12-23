@@ -31,5 +31,7 @@ export type Directives<Types extends SchemaTypes, Location extends DirectiveLoca
         : never;
     }[keyof Types['Directives']][]
   | {
-      [K in DirectivesFor<Types, Location>]?: Types['Directives'][K]['args'] & {};
+      [K in DirectivesFor<Types, Location>]?:
+        | (Types['Directives'][K]['args'] & {})
+        | (Types['Directives'][K]['args'] & {})[];
     };

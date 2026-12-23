@@ -120,8 +120,5 @@ typedBuilder.queryType({
 });
 
 typedBuilder.toSubGraphSchema({
-  schemaDirectives: [
-    { name: 'source', args: { name: 'a' } },
-    { name: 'source', args: { name: 'b' } },
-  ],
+  schemaDirectives: { source: [{ name: 'a' }, { name: 'b' }] },
 });

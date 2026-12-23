@@ -25,4 +25,37 @@ describe('directive types', () => {
 
     expectTypeOf(builder.toSchema()).toEqualTypeOf<GraphQLSchema>();
   });
+
+  it('accepts repeated directives in the object format', () => {
+    const builder = new SchemaBuilder<{
+      Directives: {
+        multi: { locations: 'FIELD_DEFINITION'; args: { name: string } };
+        schema: { locations: 'SCHEMA'; args: { name: string } };
+      };
+    }>({
+      plugins: [DirectivesPlugin],
+    });
+
+    builder.queryType({
+      fields: (t) => ({
+        once: t.string({ directives: { multi: { name: 'a' } }, resolve: () => '' }),
+        repeated: t.string({
+          directives: { multi: [{ name: 'a' }, { name: 'b' }] },
+          resolve: () => '',
+        }),
+        invalid: t.string({
+          // @ts-expect-error name must be a string
+          directives: { multi: [{ name: 'a' }, { name: 1 }] },
+          resolve: () => '',
+        }),
+        location: t.string({
+          // @ts-expect-error only allowed on the schema
+          directives: { schema: [{ name: 'a' }] },
+          resolve: () => '',
+        }),
+      }),
+    });
+
+    builder.toSchema({ schemaDirectives: { schema: [{ name: 'a' }, { name: 'b' }] } });
+  });
 });

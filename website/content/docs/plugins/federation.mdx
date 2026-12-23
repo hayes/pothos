@@ -442,7 +442,7 @@ const schema = builder.toSubGraphSchema({
 });
 ```
 
-To add a directive more than once, use a list: `schemaDirectives: [{ name: 'source', args: { ... } }, ...]`.
+To add a directive more than once, use an array: `source: [{ ... }, { ... }]`.
 
 In a subgraph that uses connectors, every query and mutation field needs `@connect`.
 

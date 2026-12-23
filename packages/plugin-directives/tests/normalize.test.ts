@@ -121,3 +121,35 @@ describe('ordered directives', () => {
     expect(print(field.astNode!)).toBe('hello: String');
   });
 });
+
+it.each([true, false])('repeats directives from options in the object format (%s)', (unordered) => {
+  const builder = new SchemaBuilder<{
+    Directives: {
+      tag: { locations: 'FIELD_DEFINITION'; args: { value: string } };
+    };
+  }>({
+    plugins: [DirectivesPlugin],
+    directives: { useGraphQLToolsUnorderedDirectives: unordered },
+  });
+
+  builder.queryType({
+    fields: (t) => ({
+      hello: t.string({
+        directives: { tag: [{ value: 'a' }, { value: 'b' }] },
+        resolve: () => '',
+      }),
+    }),
+  });
+
+  const field = (builder.toSchema().getQueryType() as GraphQLObjectType).getFields().hello;
+
+  expect(field.extensions.directives).toEqual(
+    unordered
+      ? { tag: [{ value: 'a' }, { value: 'b' }] }
+      : [
+          { name: 'tag', args: { value: 'a' } },
+          { name: 'tag', args: { value: 'b' } },
+        ],
+  );
+  expect(print(field.astNode!)).toBe('hello: String @tag(value: "a") @tag(value: "b")');
+});
