@@ -58,7 +58,9 @@ try {
     normalize(await schema.locator('pre').innerText()),
     'type Query {\nhello(name: String): String\n}',
   );
-  const target = page.locator('.twoslash-hover[data-query]');
+  const target = page.locator('span.twoslash-hover[data-query]');
+  assert.equal(await page.locator('button.twoslash-hover').count(), 0);
+  assert.equal(await page.locator('.twoslash-hover[tabindex]').count(), 1);
   assert.equal(await target.textContent(), 'name');
   await target.hover();
   const tooltip = page.getByRole('tooltip');
@@ -73,6 +75,36 @@ try {
   assert.equal(
     await page.locator('.twoslash-query code').innerText(),
     await tooltip.locator('code').innerText(),
+  );
+  await target.click();
+  await tooltip.click();
+  assert.equal(await tooltip.count(), 1, 'Clicking inside a pinned tooltip should keep it open');
+  await page.keyboard.press('Escape');
+  assert.equal(await tooltip.count(), 0);
+  await target.dblclick();
+  assert.equal(
+    await page.evaluate(() => window.getSelection()?.toString().trim() ?? ''),
+    'name',
+    'Double-clicking an identifier should select it',
+  );
+  const tokenBox = await page.locator('span.twoslash-hover').first().boundingBox();
+  assert.ok(tokenBox, 'First identifier should be visible');
+  await page.mouse.move(tokenBox.x + 2, tokenBox.y + tokenBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(tokenBox.x + tokenBox.width + 60, tokenBox.y + tokenBox.height / 2, {
+    steps: 5,
+  });
+  await page.mouse.up();
+  assert.ok(
+    (await page.evaluate(() => window.getSelection()?.toString().trim().length ?? 0)) > 0,
+    'Dragging from an identifier should select text',
+  );
+
+  await page.goto(new URL('/docs/guide/writing-plugins', base).href);
+  assert.equal(
+    await page.locator('details').filter({ hasText: 'Generated schema' }).count(),
+    4,
+    'Repeated example excerpts should render one Generated schema drawer per example',
   );
 
   for (const file of files) {

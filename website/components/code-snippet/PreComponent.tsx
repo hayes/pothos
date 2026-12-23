@@ -48,7 +48,7 @@ function packRuns(
     variants: Record<string, { color?: string; fontStyle?: number }>;
   }[],
 ): TokenRun[] {
-  const runs: (string | [string, number, 1?])[] = [];
+  const runs: (string | [string, number, (1 | 2 | 3)?])[] = [];
   for (const part of parts) {
     if (!part.content) {
       continue;
@@ -63,7 +63,10 @@ function packRuns(
       continue;
     }
     const color = internColorPair(part.variants.light?.color, part.variants.dark?.color);
-    const italic: 1 | undefined = (part.variants.light?.fontStyle ?? 0) & 1 ? 1 : undefined;
+    const italicMask =
+      ((part.variants.light?.fontStyle ?? 0) & 1) |
+      (((part.variants.dark?.fontStyle ?? 0) & 1) << 1);
+    const italic = (italicMask || undefined) as 1 | 2 | 3 | undefined;
     if (color === 0 && !italic) {
       if (typeof prev === 'string') {
         runs[runs.length - 1] = prev + part.content;
@@ -73,7 +76,7 @@ function packRuns(
     } else if (Array.isArray(prev) && prev[1] === color && prev[2] === italic) {
       prev[0] += part.content;
     } else {
-      runs.push(italic ? [part.content, color, 1] : [part.content, color]);
+      runs.push(italic ? [part.content, color, italic] : [part.content, color]);
     }
   }
   return runs;

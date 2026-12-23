@@ -15,7 +15,7 @@ import { createPortal } from 'react-dom';
 import { GraphQLIcon } from '../icons/GraphQLIcon';
 
 export type ColorPalette = readonly (readonly [light?: string, dark?: string])[];
-export type TokenRun = string | readonly [text: string, color: number, italic?: 1];
+export type TokenRun = string | readonly [text: string, color: number, italic?: 1 | 2 | 3];
 export type HintEntry = readonly [tokens: readonly TokenRun[], kind?: string, docs?: string];
 
 function TokenRuns({ tokens, palette }: { tokens: readonly TokenRun[]; palette: ColorPalette }) {
@@ -36,8 +36,12 @@ function TokenRuns({ tokens, palette }: { tokens: readonly TokenRun[]; palette: 
           '--shiki-dark': dark,
         };
         if (italic) {
-          style['--shiki-light-font-style'] = 'italic';
-          style['--shiki-dark-font-style'] = 'italic';
+          if (italic & 1) {
+            style['--shiki-light-font-style'] = 'italic';
+          }
+          if (italic & 2) {
+            style['--shiki-dark-font-style'] = 'italic';
+          }
         }
         return (
           <span key={key} style={style as CSSProperties}>
@@ -83,7 +87,7 @@ export function TypeSignature({
 }
 
 interface ActiveHint {
-  anchor: HTMLButtonElement;
+  anchor: HTMLSpanElement;
   hint: HintEntry;
   trigger: 'mouse' | 'focus' | 'click';
 }
@@ -108,12 +112,12 @@ export function TypeHintBoundary({
     if (!(target instanceof Element)) {
       return null;
     }
-    const button = target.closest<HTMLButtonElement>('button.twoslash-hover[data-h]');
-    if (!button || !containerRef.current?.contains(button)) {
+    const token = target.closest<HTMLSpanElement>('span.twoslash-hover[data-h]');
+    if (!token || !containerRef.current?.contains(token)) {
       return null;
     }
-    const hint = hints[Number(button.dataset.h)];
-    return hint ? { anchor: button, hint } : null;
+    const hint = hints[Number(token.dataset.h)];
+    return hint ? { anchor: token, hint } : null;
   };
 
   useLayoutEffect(() => {
@@ -130,10 +134,14 @@ export function TypeHintBoundary({
       const scrollBox = (
         anchor.closest('.fd-scroll-container') ?? containerRef.current
       )?.getBoundingClientRect();
+      const topBound = Math.max(
+        0,
+        document.querySelector('header.bm-site-header')?.getBoundingClientRect().bottom ?? 0,
+      );
       const visibleLeft = Math.max(0, scrollBox?.left ?? 0);
       const visibleRight = Math.min(window.innerWidth, scrollBox?.right ?? window.innerWidth);
       if (
-        rect.bottom < 0 ||
+        rect.bottom < topBound ||
         rect.top > window.innerHeight ||
         rect.right < visibleLeft ||
         rect.left > visibleRight
@@ -141,13 +149,15 @@ export function TypeHintBoundary({
         setActive(null);
         return;
       }
-      const availAbove = Math.max(80, rect.top - VIEWPORT_PADDING);
-      const availBelow = Math.max(80, window.innerHeight - rect.bottom - VIEWPORT_PADDING);
+      const spaceAbove = rect.top - topBound - VIEWPORT_PADDING;
+      const spaceBelow = window.innerHeight - rect.bottom - VIEWPORT_PADDING;
       const tipHeight = tip.scrollHeight;
-      const placeAbove = tipHeight <= availAbove || availAbove >= availBelow;
-      const maxHeight = placeAbove ? availAbove : availBelow;
+      const placeAbove = spaceAbove >= 80 && (tipHeight <= spaceAbove || spaceAbove >= spaceBelow);
+      const maxHeight = Math.max(80, placeAbove ? spaceAbove : spaceBelow);
       const renderedHeight = Math.min(tipHeight, maxHeight);
-      const top = placeAbove ? Math.max(VIEWPORT_PADDING, rect.top - renderedHeight) : rect.bottom;
+      const top = placeAbove
+        ? Math.max(topBound + VIEWPORT_PADDING, rect.top - renderedHeight)
+        : rect.bottom;
       const left = Math.max(
         VIEWPORT_PADDING,
         Math.min(rect.left, window.innerWidth - tip.offsetWidth - VIEWPORT_PADDING),
@@ -193,13 +203,20 @@ export function TypeHintBoundary({
     };
   }, [active, tooltipId]);
 
+  const togglePinned = (match: { anchor: HTMLSpanElement; hint: HintEntry }) => {
+    setActive((prev) =>
+      prev?.anchor === match.anchor && prev.trigger === 'click'
+        ? null
+        : { ...match, trigger: 'click' },
+    );
+  };
+
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: delegates interactions from native buttons inside the code block
-    // biome-ignore lint/a11y/noStaticElementInteractions: delegates interactions from native buttons inside the code block
+    // biome-ignore lint/a11y/noStaticElementInteractions: delegates hover, click, and keyboard interactions from token spans inside the code block
     <div
       ref={containerRef}
       onPointerOver={(event) => {
-        if (event.pointerType !== 'mouse') {
+        if (event.pointerType !== 'mouse' || active?.trigger === 'click') {
           return;
         }
         const match = lookup(event.target);
@@ -208,7 +225,7 @@ export function TypeHintBoundary({
         }
       }}
       onPointerOut={(event) => {
-        if (event.pointerType !== 'mouse' || !active || active.trigger === 'click') {
+        if (event.pointerType !== 'mouse' || active?.trigger !== 'mouse') {
           return;
         }
         const related = event.relatedTarget as Node | null;
@@ -224,22 +241,35 @@ export function TypeHintBoundary({
         }
       }}
       onBlur={(event) => {
+        if (active?.trigger === 'click') {
+          return;
+        }
         const related = event.relatedTarget as Node | null;
         if (tooltipRef.current?.contains(related)) {
           return;
         }
         setActive(null);
       }}
-      onClick={(event) => {
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') {
+          return;
+        }
         const match = lookup(event.target);
         if (!match) {
           return;
         }
-        setActive((prev) =>
-          prev?.anchor === match.anchor && prev.trigger === 'click'
-            ? null
-            : { ...match, trigger: 'click' },
-        );
+        event.preventDefault();
+        togglePinned(match);
+      }}
+      onClick={(event) => {
+        if (window.getSelection()?.toString().length) {
+          return;
+        }
+        const match = lookup(event.target);
+        if (!match) {
+          return;
+        }
+        togglePinned(match);
       }}
     >
       {children}
@@ -249,7 +279,18 @@ export function TypeHintBoundary({
             ref={tooltipRef}
             id={tooltipId}
             role="tooltip"
-            className="fixed z-50 min-w-[240px] max-w-[min(38rem,90vw)] overflow-y-auto rounded-xl border border-bm-accent/30 bg-fd-popover p-0 text-sm text-fd-popover-foreground shadow-lg"
+            tabIndex={-1}
+            className="fixed z-50 min-w-[240px] max-w-[min(38rem,90vw)] overflow-y-auto rounded-xl border border-bm-accent/30 bg-fd-popover p-0 text-sm text-fd-popover-foreground shadow-lg outline-none"
+            onPointerLeave={(event) => {
+              if (event.pointerType !== 'mouse' || active.trigger !== 'mouse') {
+                return;
+              }
+              const related = event.relatedTarget as Node | null;
+              if (active.anchor.contains(related)) {
+                return;
+              }
+              setActive(null);
+            }}
           >
             <TypeSignature kind={active.hint[1]} tokens={active.hint[0]} palette={palette} />
             {active.hint[2] && (
