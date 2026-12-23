@@ -426,7 +426,7 @@ The router sets the argument and hides it from clients. Composition has a few re
 - The type with the argument must be an entity with a resolvable key.
 - The field can't implement an interface field.
 - The context must be set in the same subgraph, and its name can't contain underscores.
-- Current versions reject selections from a context that is set on a union.
+- Composition 2.15 rejects selections from a context that is set on a union.
 
 ### Cache tags
 
@@ -488,7 +488,7 @@ builder.queryType({
 
 const schema = builder.toSubGraphSchema({
   connectors: {
-    // defaults to v0.4, which needs router v2.16 or later
+    // defaults to v0.4, which needs router v2.16 and composition v2.14.1 or later
     linkUrl: 'https://specs.apollo.dev/connect/v0.3',
     sources: [{ name: 'api', http: { baseURL: 'https://api.example.com' } }],
   },

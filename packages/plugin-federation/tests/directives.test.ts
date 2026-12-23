@@ -1,8 +1,9 @@
 import { IntrospectAndCompose, LocalGraphQLDataSource } from '@apollo/gateway';
 import SchemaBuilder from '@pothos/core';
+import type {} from '@pothos/plugin-add-graphql';
 import DirectivesPlugin from '@pothos/plugin-directives';
 import SubGraphPlugin from '@pothos/plugin-sub-graph';
-import { type GraphQLSchema, graphql } from 'graphql';
+import { buildSchema, type GraphQLSchema, graphql } from 'graphql';
 import FederationPlugin from '../src';
 import {
   createAccountsSchema,
@@ -34,6 +35,78 @@ describe.each(subgraphVersions)('directives with %s', (subgraph) => {
   ])('prints the %s subgraph', async (_name, create) => {
     const modules = await loadWithSubgraph(subgraph);
     expect(await getSDL(create(modules.SchemaBuilder))).toMatchSnapshot();
+  });
+
+  it('builds a sub-graph when its AST nodes use directives from another one', async () => {
+    const { SchemaBuilder: Builder } = await loadWithSubgraph(subgraph);
+    await import('@pothos/plugin-sub-graph');
+    const builder = new Builder<{ SubGraphs: 'a' | 'b' }>({
+      // The AST nodes are added before the schema is split into sub-graphs
+      plugins: ['subGraph', 'directives', 'federation'],
+      directives: { useGraphQLToolsUnorderedDirectives: true },
+      subGraphs: { defaultForTypes: ['a', 'b'] },
+    });
+    builder.queryType({
+      fields: (t) => ({
+        x: t.string({ subGraphs: ['a'], tag: 'x', resolve: () => '' }),
+        y: t.string({ subGraphs: ['b'], shareable: true, resolve: () => '' }),
+      }),
+    });
+
+    const sdl = await getSDL(builder.toSubGraphSchema({ subGraph: 'a' }));
+    expect(sdl).toContain('federation/v2.6');
+    expect(sdl).toContain('x: String @tag(name: "x")');
+  });
+
+  it.each(['schemaDirectives', 'extensions'])('imports @tag for %s', async (option) => {
+    const { SchemaBuilder: Builder } = await loadWithSubgraph(subgraph);
+    await import('@pothos/plugin-sub-graph');
+    const builder = new Builder<{ SubGraphs: 'a' | 'b' }>({
+      plugins: ['directives', 'subGraph', 'federation'],
+      directives: { useGraphQLToolsUnorderedDirectives: true },
+      subGraphs: { defaultForTypes: ['a', 'b'] },
+    });
+    builder.queryType({
+      fields: (t) => ({
+        x: t.string({ subGraphs: ['a'], resolve: () => '' }),
+        y: t.string({ subGraphs: ['b'], tag: 'y', resolve: () => '' }),
+      }),
+    });
+
+    const directives = { tag: { name: 's' } };
+    const sdl = await getSDL(
+      builder.toSubGraphSchema({
+        subGraph: 'a',
+        ...(option === 'extensions'
+          ? { extensions: { directives } }
+          : { schemaDirectives: directives }),
+      }),
+    );
+    expect(sdl).toMatch(/import: \[\s*"@tag"\s*\]/);
+    expect(sdl).toContain('@tag(name: "s")');
+  });
+
+  it('imports @key for types that only have it in their AST nodes', async () => {
+    const { SchemaBuilder: Builder } = await loadWithSubgraph(subgraph);
+    await import('@pothos/plugin-add-graphql');
+    const builder = new Builder({
+      plugins: ['addGraphQL', 'directives', 'federation'],
+      directives: { useGraphQLToolsUnorderedDirectives: true },
+      add: {
+        schema: buildSchema(`
+          directive @key(fields: String!) on OBJECT
+          type Query { thing: Thing }
+          type Thing @key(fields: "id") { id: ID }
+        `),
+      },
+    });
+    builder
+      .externalRef('Value')
+      .implement({ fields: (t) => ({ a: t.string({ resolve: () => '' }) }) });
+
+    const sdl = await getSDL(builder.toSubGraphSchema({}));
+    expect(sdl).toMatch(/import: \[[^\]]*"@key"/);
+    expect(sdl).toMatch(/type Thing\s+@key\(fields: "id"\)/);
   });
 });
 
@@ -239,7 +312,7 @@ describe('links', () => {
     ).toEqual([['federation/v2.13'], ['connect/v0.4', '@connect']]);
   });
 
-  it('ignores directives outside of the current sub-graph', async () => {
+  it('ignores newer directives outside of the current sub-graph', async () => {
     const builder = new SchemaBuilder<{ SubGraphs: 'a' | 'b' | 'c' }>({
       plugins: [DirectivesPlugin, SubGraphPlugin, FederationPlugin],
       directives: { useGraphQLToolsUnorderedDirectives: true },
@@ -254,19 +327,19 @@ describe('links', () => {
           connect: { selection: '$("b")' },
           resolve,
         }),
-        c: t.string({ subGraphs: ['c'], cost: 1, cacheTag: 'c', resolve }),
+        c: t.string({ subGraphs: ['c'], tag: 'c', cost: 1, cacheTag: 'c', resolve }),
       }),
     });
 
     expect(await readLinks(builder.toSubGraphSchema({ subGraph: 'a' }))).toEqual([
-      ['federation/v2.6', '@override'],
+      ['federation/v2.6', '@override', '@tag'],
     ]);
     expect(await readLinks(builder.toSubGraphSchema({ subGraph: 'b' }))).toEqual([
-      ['federation/v2.13', '@override'],
+      ['federation/v2.13', '@override', '@tag'],
       ['connect/v0.4', '@connect'],
     ]);
     expect(await readLinks(builder.toSubGraphSchema({ subGraph: 'c' }))).toEqual([
-      ['federation/v2.12', '@cacheTag', '@cost'],
+      ['federation/v2.12', '@cacheTag', '@cost', '@override', '@tag'],
     ]);
   });
 

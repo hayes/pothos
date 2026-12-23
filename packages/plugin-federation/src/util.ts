@@ -112,7 +112,7 @@ export function getAppliedDirectives(schema: GraphQLSchema) {
 }
 
 // The federation 2.x versions that added directives after v2.6
-const directiveVersions: Record<string, number> = {
+export const directiveVersions: Record<string, number> = {
   '@context': 8,
   '@fromContext': 8,
   '@cost': 9,

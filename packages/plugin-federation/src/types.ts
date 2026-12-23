@@ -3,6 +3,7 @@ import type {
   FieldMap,
   FieldRef,
   GenericFieldRef,
+  InputListRef,
   InterfaceParam,
   SchemaTypes,
 } from '@pothos/core';
@@ -44,6 +45,8 @@ export type ExternalEntityOptions<
   | PothosSchemaTypes.ObjectTypeWithInterfaceOptions<Types, Shape, Interfaces>,
   'extends' | 'fields'
 > & {
+  /** External refs always add `@extends` */
+  extends?: undefined;
   externalFields?: ExternalFieldsShape<Types, {}>;
   fields?: ExtendedEntityFieldsShape<Types, Shape>;
 };
@@ -89,7 +92,7 @@ export interface KeyDirective<Shape extends object, Resolvable extends boolean =
 }
 
 export type FromContextOption<Type, Shape> = null extends Shape
-  ? Type extends [unknown]
+  ? Type extends InputListRef<SchemaTypes, unknown> | [unknown]
     ? null extends NonNullable<Shape>[number & keyof NonNullable<Shape>]
       ? `$${string}`
       : 'fromContext list items must be nullable'

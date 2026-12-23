@@ -26,6 +26,15 @@ builder.queryField('contextArgs', (t) =>
         // @ts-expect-error list items must be nullable
         fromContext: '$user { ids }',
       }),
+      listRef: t.arg({
+        type: t.arg.listRef('String', { required: false }),
+        fromContext: '$user { ids }',
+      }),
+      defaultListRef: t.arg({
+        type: t.arg.listRef('String'),
+        // @ts-expect-error list items are required by default
+        fromContext: '$user { ids }',
+      }),
       // @ts-expect-error the context name needs a $ prefix
       prefix: t.arg.string({ fromContext: 'user { id }' }),
       // @ts-expect-error context arguments must be nullable
@@ -107,6 +116,13 @@ builder.externalRef('External', builder.selection<{ id: string }>('id')).impleme
   // @ts-expect-error external refs always add @extends
   extends: true,
 });
+
+const externalOptions = { extends: true };
+
+builder
+  .externalRef('OutsideExternal', builder.selection<{ id: string }>('id'))
+  // @ts-expect-error external refs always add @extends
+  .implement(externalOptions);
 
 export const connectors: ConnectDirective[] = [
   { selection: '$(1)' },

@@ -25,6 +25,7 @@ import {
 import {
   type DirectiveOption,
   defaultLinkUrl,
+  directiveVersions,
   entityMapping,
   getAppliedDirectives,
   getUsedDirectives,
@@ -111,8 +112,11 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
 
   // The links depend on the directives in the schema, so it is built once without them
   const applied = getAppliedDirectives(this.toSchema(options));
-  const used = getUsedDirectives(this).filter((directive) =>
-    applied.some(({ name }) => directive === `@${name}`),
+  // Other sub-graphs should not affect the links, but AST nodes may still use any other import
+  const used = getUsedDirectives(this).filter(
+    (directive) =>
+      !(directive === '@connect' || (!linkUrl && directive in directiveVersions)) ||
+      applied.some(({ name }) => directive === `@${name}`),
   );
   const tags = [tag].flat();
   const sources = connectors?.sources ?? [];
