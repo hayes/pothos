@@ -16,9 +16,6 @@ import type {
 import type { GraphQLResolveInfo, GraphQLSchema } from 'graphql';
 import type { ExternalEntityRef } from './external-ref.js';
 import type {
-  ConnectDirective,
-  ConnectSource,
-  ConnectTypeDirective,
   FieldSet,
   FromContextOption,
   KeyDirective,
@@ -129,12 +126,6 @@ declare global {
           federationDirectives?: string[];
           /** Adds `@tag` to the schema (federation v2.3) */
           tag?: string[] | string;
-          connectors?: {
-            /** The connect version to link. Defaults to v0.4 */
-            linkUrl?: string;
-            /** Adds a `@source` for each entry */
-            sources?: ConnectSource[];
-          };
         },
       ) => GraphQLSchema;
 
@@ -175,14 +166,10 @@ declare global {
       requiresScopes?: Types['FederationScopes'][][];
       policy?: Types['FederationPolicies'][][];
       cost?: number;
-      /** Marks every field of this type as `@external` */
-      external?: boolean;
       /** Adds `@context` with the names of the contexts this type provides (federation v2.8) */
       federationContext?: string[] | string;
       /** Cache tag formats for this entity (federation v2.12) */
       cacheTag?: string[] | string;
-      /** Resolves this type with a connector (connect v0.2) */
-      connect?: ConnectTypeDirective | ConnectTypeDirective[];
     }
 
     export interface RootTypeOptions<Types extends SchemaTypes, Type extends RootName> {
@@ -230,8 +217,8 @@ declare global {
     export interface EnumValueConfig<Types extends SchemaTypes> {
       inaccessible?: boolean;
       tag?: string[] | string;
-      /** `@cost` is not allowed on enum values, set it on the enum instead */
-      cost?: undefined;
+      /** @deprecated `@cost` is not allowed on enum values, set it on the enum instead */
+      cost?: number;
     }
 
     export interface FieldOptions<
@@ -264,8 +251,6 @@ declare global {
       provides?: Selection<object>;
       /** Cache tag formats for this root query field (federation v2.12) */
       cacheTag?: string[] | string;
-      /** Resolves this field with a connector (connect v0.1) */
-      connect?: ConnectDirective | ConnectDirective[];
     }
 
     export interface ArgFieldOptions<

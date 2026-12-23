@@ -120,16 +120,9 @@ export const directiveVersions: Record<string, number> = {
   '@cacheTag': 12,
 };
 
-export function defaultLinkUrl(
-  imports: string[],
-  usesOverrideLabel: boolean,
-  connectLinkUrl: string | null,
-) {
-  // connect v0.1 needs federation v2.10, v0.2 needs v2.11, v0.3 needs v2.12, and v0.4 needs v2.13
-  const connectVersion = Number(connectLinkUrl?.match(/\/v0\.(\d+)$/)?.[1] ?? 0);
+export function defaultLinkUrl(imports: string[], usesOverrideLabel: boolean) {
   const version = Math.max(
     usesOverrideLabel ? 7 : 6,
-    connectVersion && connectVersion + 9,
     ...imports.map((name) => directiveVersions[name] ?? 0),
   );
 

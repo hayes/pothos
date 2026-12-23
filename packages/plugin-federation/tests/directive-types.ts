@@ -1,7 +1,7 @@
 // Type-level assertions for the directive options (checked by `pnpm type`).
 import SchemaBuilder from '@pothos/core';
 import DirectivesPlugin from '@pothos/plugin-directives';
-import FederationPlugin, { type ConnectDirective, type ConnectSource } from '../src';
+import FederationPlugin from '../src';
 
 const builder = new SchemaBuilder({
   plugins: [DirectivesPlugin, FederationPlugin],
@@ -85,9 +85,7 @@ builder.inputType('Input', {
 builder.enumType('Enum', {
   values: {
     A: { tag: 'a', inaccessible: true },
-    // @ts-expect-error @cost is not allowed on enum values
     B: { cost: 1 },
-    // @ts-expect-error @cost is not allowed on enum values
     C: { value: 1, cost: 1 },
   },
 });
@@ -98,35 +96,32 @@ builder.interfaceRef<{ id: string }>('Interface').implement({
   cost: 1,
 });
 
-builder.objectRef<{ id: string }>('Object').implement({
-  external: true,
-  // @ts-expect-error entity is only allowed on fields
-  connect: { selection: 'id', entity: true },
+const typedBuilder = new SchemaBuilder<{
+  Directives: {
+    connect: {
+      locations: 'FIELD_DEFINITION' | 'OBJECT';
+      args: { selection: string; entity?: boolean };
+    };
+    source: { locations: 'SCHEMA'; args: { name: string } };
+  };
+}>({
+  plugins: [DirectivesPlugin, FederationPlugin],
+  directives: { useGraphQLToolsUnorderedDirectives: true },
 });
 
-const entityConnect = { selection: 'id', entity: true };
-
-builder.objectRef<{ id: string }>('OutsideOptions').implement({
-  // @ts-expect-error entity is only allowed on fields
-  connect: entityConnect,
+typedBuilder.queryType({
+  fields: (t) => ({
+    valid: t.string({ directives: { connect: { selection: 'id' } }, resolve: () => '' }),
+    // @ts-expect-error selection must be a string
+    args: t.string({ directives: { connect: { selection: 1 } }, resolve: () => '' }),
+    // @ts-expect-error @source is only allowed on the schema
+    location: t.string({ directives: { source: { name: 'a' } }, resolve: () => '' }),
+  }),
 });
 
-export const connectors: ConnectDirective[] = [
-  { selection: '$(1)' },
-  { http: { GET: '/a', headers: [{ name: 'a', from: 'b' }] }, selection: 'id' },
-  { http: { POST: '/a', body: '$args' }, selection: 'id', batch: { maxSize: 5 } },
-  // @ts-expect-error selection is required
-  { http: { GET: '/a' } },
-  // @ts-expect-error a method is required
-  { http: { body: '$args' }, selection: 'id' },
-  // @ts-expect-error only one method is allowed
-  { http: { GET: '/a', POST: '/a' }, selection: 'id' },
-  // @ts-expect-error headers use either from or value
-  { http: { GET: '/a', headers: [{ name: 'a', from: 'b', value: 'c' }] }, selection: 'id' },
-];
-
-export const sources: ConnectSource[] = [
-  { name: 'a', http: { baseURL: 'https://a.dev', path: '$', queryParams: '$' } },
-  // @ts-expect-error baseURL is required
-  { name: 'a', http: {} },
-];
+typedBuilder.toSubGraphSchema({
+  schemaDirectives: [
+    { name: 'source', args: { name: 'a' } },
+    { name: 'source', args: { name: 'b' } },
+  ],
+});

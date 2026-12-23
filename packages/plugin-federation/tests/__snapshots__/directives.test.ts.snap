@@ -11,7 +11,7 @@ type Query {
   me: User
 }
 
-type Region {
+type Region @shareable {
   code: String
 }
 
@@ -67,6 +67,7 @@ exports[`directives with @apollo/subgraph > prints the orders subgraph 1`] = `
   "@policy"
   "@provides"
   "@requiresScopes"
+  "@shareable"
   "@tag"
 ]) @tag(name: "public") @tag(name: "orders") {
   query: Query
@@ -108,7 +109,7 @@ type Query @tag(name: "public") @context(name: "root") {
   search: [SearchResult!] @provides(fields: "... on Shop { name }")
 }
 
-type Region @external {
+type Region @shareable {
   code: String
 }
 
@@ -143,7 +144,9 @@ type Query {
   me: User
 }
 
-type Region {
+type Region
+  @shareable
+{
   code: String
 }
 
@@ -229,7 +232,7 @@ input connect__ConnectHTTP {
 
 exports[`directives with apollo-subgraph-2.13 > prints the orders subgraph 1`] = `
 "extend schema
-  @link(url: "https://specs.apollo.dev/federation/v2.12", import: ["@authenticated", "@cacheTag", "@context", "@cost", "@extends", "@external", "@fromContext", "@inaccessible", "@key", "@listSize", "@override", "@policy", "@provides", "@requiresScopes", "@tag"])
+  @link(url: "https://specs.apollo.dev/federation/v2.12", import: ["@authenticated", "@cacheTag", "@context", "@cost", "@extends", "@external", "@fromContext", "@inaccessible", "@key", "@listSize", "@override", "@policy", "@provides", "@requiresScopes", "@shareable", "@tag"])
   @tag(name: "public")
   @tag(name: "orders")
 
@@ -291,7 +294,7 @@ type Query
 }
 
 type Region
-  @external
+  @shareable
 {
   code: String
 }

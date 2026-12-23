@@ -148,22 +148,13 @@ function getCommonDirectives<
         sizedFields?: string[];
         requireOneSlicingArgument?: boolean;
       };
-      external?: boolean;
       federationContext?: string[] | string;
       fromContext?: string;
       cacheTag?: string[] | string;
-      connect?: object | object[];
     };
   },
 >(config: T) {
-  const {
-    tag = [],
-    external,
-    federationContext = [],
-    fromContext,
-    cacheTag = [],
-    connect = [],
-  } = config.pothosOptions;
+  const { tag = [], federationContext = [], fromContext, cacheTag = [] } = config.pothosOptions;
   const requiresScopes = config.pothosOptions.requiresScopes
     ? {
         name: 'requiresScopes',
@@ -195,11 +186,9 @@ function getCommonDirectives<
     cost,
     listSize,
     ...[tag].flat().map((name) => ({ name: 'tag', args: { name } })),
-    external ? { name: 'external' } : null,
     ...[federationContext].flat().map((name) => ({ name: 'context', args: { name } })),
     fromContext ? { name: 'fromContext', args: { field: fromContext } } : null,
     ...[cacheTag].flat().map((format) => ({ name: 'cacheTag', args: { format } })),
-    ...[connect].flat().map((args) => ({ name: 'connect', args })),
   ].filter(Boolean) as DirectiveList;
 }
 

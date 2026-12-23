@@ -137,7 +137,7 @@ it('composes', async () => {
   }
 });
 
-it('adds directives to root types and objects', async () => {
+it('adds directives to root types', async () => {
   const builder = createBuilder();
   builder.queryType({
     shareable: true,
@@ -146,18 +146,11 @@ it('adds directives to root types and objects', async () => {
     policy: [['b']],
     cost: 1,
     fields: (t) => ({
-      a: t.field({
-        type: builder.objectRef<{}>('A').implement({
-          external: true,
-          fields: (f) => ({ b: f.string({ resolve: () => '' }) }),
-        }),
-        resolve: () => ({}),
-      }),
+      a: t.string({ resolve: () => '' }),
     }),
   });
   const sdl = await getSDL(builder.toSubGraphSchema({}));
 
-  expect(sdl).toContain('type A @external {');
   const query = sdl.match(/type Query ([^{]*){/)![1];
   for (const directive of [
     '@shareable',
@@ -324,7 +317,6 @@ describe('links', () => {
         b: t.string({
           subGraphs: ['b'],
           override: { from: 'other', label: 'percent(5)' },
-          connect: { selection: '$("b")' },
           resolve,
         }),
         c: t.string({ subGraphs: ['c'], tag: 'c', cost: 1, cacheTag: 'c', resolve }),
@@ -335,8 +327,7 @@ describe('links', () => {
       ['federation/v2.6', '@override', '@tag'],
     ]);
     expect(await readLinks(builder.toSubGraphSchema({ subGraph: 'b' }))).toEqual([
-      ['federation/v2.13', '@override', '@tag'],
-      ['connect/v0.4', '@connect'],
+      ['federation/v2.7', '@override', '@tag'],
     ]);
     expect(await readLinks(builder.toSubGraphSchema({ subGraph: 'c' }))).toEqual([
       ['federation/v2.12', '@cacheTag', '@cost', '@override', '@tag'],
@@ -351,27 +342,26 @@ describe('links', () => {
     ]);
   });
 
-  it('links connect next to custom links', async () => {
-    const fields: QueryFields = (t) => ({
-      a: t.string({ connect: { http: { GET: 'https://a.dev' }, selection: '$' }, resolve }),
-    });
-
-    expect(await getLinks(fields)).toEqual([['federation/v2.13'], ['connect/v0.4', '@connect']]);
-    expect(
-      await getLinks(fields, {
-        connectors: {
-          linkUrl: 'https://specs.apollo.dev/connect/v0.2',
-          sources: [{ name: 'a', http: { baseURL: 'https://a.dev' } }],
-        },
-        composeDirectives: ['@custom'],
-        schemaDirectives: {
-          link: { url: 'https://example.com/custom/v1.0', import: ['@custom'] },
-        },
+  it('accepts lists of schema directives', async () => {
+    const builder = createBuilder();
+    builder.queryType({ fields: (t) => ({ a: t.string({ resolve }) }) });
+    const sdl = await getSDL(
+      builder.toSubGraphSchema({
+        linkUrl: 'https://specs.apollo.dev/federation/v2.13',
+        schemaDirectives: [
+          {
+            name: 'link',
+            args: { url: 'https://specs.apollo.dev/connect/v0.4', import: ['@source'] },
+          },
+          { name: 'source', args: { name: 'a', http: { baseURL: 'https://a.dev' } } },
+          { name: 'source', args: { name: 'b', http: { baseURL: 'https://b.dev' } } },
+        ],
       }),
-    ).toEqual([
-      ['federation/v2.11', '@composeDirective'],
-      ['connect/v0.2', '@connect', '@source'],
-      ['example.com/custom/v1.0', '@custom'],
-    ]);
+    );
+
+    expect(sdl).toContain('federation/v2.13');
+    expect(sdl).toContain('connect/v0.4');
+    expect(sdl).toContain('@source(name: "a"');
+    expect(sdl).toContain('@source(name: "b"');
   });
 });

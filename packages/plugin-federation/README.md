@@ -285,13 +285,13 @@ argument like `first: Int! = 5` is printed as the required `first: Int!`. graphq
 ### Directive options
 
 These options add federation directives to your types, fields, arguments, and schema. `tag`,
-`federationContext`, `cacheTag`, and `connect` accept a single value or an array.
+`federationContext`, and `cacheTag` accept a single value or an array.
 
 | Directive             | Federation | Option                                                                                   |
 | --------------------- | ---------- | ---------------------------------------------------------------------------------------- |
 | `@key`                | v2.0       | `builder.asEntity`, `builder.externalRef`, and `builder.keyDirective` for `resolvable`   |
 | `@extends`            | v2.0       | Added by `builder.externalRef`                                                           |
-| `@external`           | v2.0       | `externalFields` on external refs, or `external` on objects                              |
+| `@external`           | v2.0       | `externalFields` on external refs                                                        |
 | `@requires`           | v2.0       | `requires` on fields of external refs                                                    |
 | `@provides`           | v2.0       | `ref.provides`, or `provides` on fields that return interfaces and unions                |
 | `@shareable`          | v2.0       | `shareable` on objects and fields                                                        |
@@ -307,8 +307,8 @@ These options add federation directives to your types, fields, arguments, and sc
 | `@fromContext`        | v2.8       | `fromContext` on arguments                                                               |
 | `@cost`               | v2.9       | `cost` on objects, fields, arguments, input fields, scalars, and enums                   |
 | `@listSize`           | v2.9       | `listSize` on fields                                                                     |
-| `@connect`            | v2.10      | `connect` on fields and objects (objects need connect v0.2)                              |
-| `@source`             | v2.10      | `connectors.sources` in `toSubGraphSchema`                                               |
+| `@connect`            | v2.10      | `directives`, see [Connectors](#connectors)                                              |
+| `@source`             | v2.10      | `schemaDirectives`, see [Connectors](#connectors)                                        |
 | `@cacheTag`           | v2.12      | `cacheTag` on entities and query fields                                                  |
 
 Access control, demand control, and response caching need a router that is
@@ -316,6 +316,9 @@ Access control, demand control, and response caching need a router that is
 
 `toSubGraphSchema` links federation v2.6, or the lowest later version that supports the directives you
 use. Set `linkUrl` to link a specific version. Your router and composition need to support that version.
+
+Directives you add with the `directives` option instead, like `directives: { external: {} }` on an object, are not
+imported automatically. List every federation directive your schema uses in `federationDirectives`.
 
 ```ts
 t.field({
@@ -454,19 +457,24 @@ can only use `$key` fields that are part of every key.
 ### Connectors
 
 [Apollo Connectors](https://www.apollographql.com/docs/graphos/connectors) let the router load data from
-REST APIs. They need `@apollo/subgraph` 2.15 or later.
+REST APIs. There are no options for them, but you can add `@connect` and `@source` with the
+[directives plugin](https://pothos-graphql.dev/docs/plugins/directives). They need `@apollo/subgraph` 2.15 or later.
+
+Define the directives in the `Directives` type of your builder to have them type checked:
 
 ```ts
-// The router resolves these fields, so their resolvers are never called
-const resolve = () => {
-  throw new Error('Resolved by a connector');
-};
-
-const Product = builder.objectRef<{ id: string; name: string }>('Product').implement({
-  fields: (t) => ({
-    id: t.exposeID('id', { nullable: false }),
-    name: t.exposeString('name'),
-  }),
+const builder = new SchemaBuilder<{
+  Directives: {
+    connect: {
+      locations: 'FIELD_DEFINITION' | 'OBJECT';
+      args: { source?: string; http?: { GET: string }; selection: string; entity?: boolean };
+    };
+    link: { locations: 'SCHEMA'; args: { url: string; import?: string[] } };
+    source: { locations: 'SCHEMA'; args: { name: string; http: { baseURL: string } } };
+  };
+}>({
+  plugins: [DirectivesPlugin, FederationPlugin],
+  directives: { useGraphQLToolsUnorderedDirectives: true },
 });
 
 builder.queryType({
@@ -475,28 +483,33 @@ builder.queryType({
       type: Product,
       nullable: true,
       args: { id: t.arg.id({ required: true }) },
-      connect: {
-        source: 'api',
-        http: { GET: '/products/{$args.id}' },
-        selection: 'id name',
-        entity: true,
+      directives: {
+        connect: {
+          source: 'api',
+          http: { GET: '/products/{$args.id}' },
+          selection: 'id name',
+          entity: true,
+        },
       },
-      resolve,
+      // The router resolves this field, so this is never called
+      resolve: () => null,
     }),
   }),
 });
 
 const schema = builder.toSubGraphSchema({
-  connectors: {
-    // defaults to v0.4, which needs router v2.16 and composition v2.14.1 or later
-    linkUrl: 'https://specs.apollo.dev/connect/v0.3',
-    sources: [{ name: 'api', http: { baseURL: 'https://api.example.com' } }],
+  // connect v0.4 needs federation v2.13
+  linkUrl: 'https://specs.apollo.dev/federation/v2.13',
+  schemaDirectives: {
+    link: { url: 'https://specs.apollo.dev/connect/v0.4', import: ['@connect', '@source'] },
+    source: { name: 'api', http: { baseURL: 'https://api.example.com' } },
   },
 });
 ```
 
-The link for the connect spec is added when you use `connect` or `sources`, so remove any link you added
-yourself. In a subgraph that uses connectors, every query and mutation field needs `connect`.
+To add a directive more than once, use a list: `schemaDirectives: [{ name: 'source', args: { ... } }, ...]`.
+
+In a subgraph that uses connectors, every query and mutation field needs `@connect`.
 
 ### interface entities and @interfaceObject
 

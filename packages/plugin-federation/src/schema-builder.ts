@@ -102,7 +102,7 @@ schemaBuilderProto.externalRef = function externalRef<
 
 schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
   this: PothosSchemaTypes.SchemaBuilder<SchemaTypes>,
-  { linkUrl, federationDirectives, tag = [], connectors, ...options },
+  { linkUrl, federationDirectives, tag = [], ...options },
 ) {
   if (readsDirectiveExtensions && !usesDirectivesByName(this)) {
     throw new PothosSchemaError(
@@ -110,27 +110,19 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
     );
   }
 
-  // The links depend on the directives in the schema, so it is built once without them
+  // The link depends on the directives in the schema, so it is built once without them
   const applied = getAppliedDirectives(this.toSchema(options));
-  // Other sub-graphs should not affect the links, but AST nodes may still use any other import
+  // Other sub-graphs should not affect the link, but AST nodes may still use any other import
   const used = getUsedDirectives(this).filter(
     (directive) =>
-      !(directive === '@connect' || (!linkUrl && directive in directiveVersions)) ||
+      linkUrl ||
+      !(directive in directiveVersions) ||
       applied.some(({ name }) => directive === `@${name}`),
   );
   const tags = [tag].flat();
-  const sources = connectors?.sources ?? [];
-  const connectDirectives = [
-    ...(used.includes('@connect') ? ['@connect'] : []),
-    ...(sources.length > 0 ? ['@source'] : []),
-  ];
-  const connectLinkUrl =
-    connectDirectives.length > 0
-      ? (connectors?.linkUrl ?? 'https://specs.apollo.dev/connect/v0.4')
-      : null;
   const imports = [
     ...new Set([
-      ...(federationDirectives ?? used.filter((name) => name !== '@connect')),
+      ...(federationDirectives ?? used),
       ...(tags.length > 0 ? ['@tag'] : []),
       ...(options.composeDirectives ? ['@composeDirective'] : []),
     ]),
@@ -147,14 +139,10 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
         {
           name: 'link',
           args: {
-            url: linkUrl ?? defaultLinkUrl(imports, usesOverrideLabel, connectLinkUrl),
+            url: linkUrl ?? defaultLinkUrl(imports, usesOverrideLabel),
             import: imports,
           },
         },
-        ...(connectLinkUrl
-          ? [{ name: 'link', args: { url: connectLinkUrl, import: connectDirectives } }]
-          : []),
-        ...sources.map((source) => ({ name: 'source', args: source })),
         ...tags.map((name) => ({ name: 'tag', args: { name } })),
         ...(options.composeDirectives?.map((name) => ({
           name: 'composeDirective',

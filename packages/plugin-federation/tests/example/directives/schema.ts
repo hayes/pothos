@@ -5,7 +5,7 @@ type Builder = typeof SchemaBuilderClass;
 
 const directives = { useGraphQLToolsUnorderedDirectives: true };
 
-/** Uses every option for directives that are not specific to connectors */
+/** Uses every directive option */
 export function createOrdersSchema(SchemaBuilder: Builder) {
   const builder = new SchemaBuilder<{
     Scalars: {
@@ -42,9 +42,8 @@ export function createOrdersSchema(SchemaBuilder: Builder) {
     }),
   });
 
-  // The fields come from the accounts subgraph
   const Region = builder.objectRef<{ code: string }>('Region').implement({
-    external: true,
+    shareable: true,
     fields: (t) => ({ code: t.exposeString('code') }),
   });
 
@@ -168,6 +167,7 @@ export function createAccountsSchema(SchemaBuilder: Builder) {
   builder.scalarType('Currency', { serialize: String });
 
   const Region = builder.objectRef<{ code: string }>('Region').implement({
+    shareable: true,
     fields: (t) => ({ code: t.exposeString('code') }),
   });
 
@@ -204,7 +204,8 @@ export function createAccountsSchema(SchemaBuilder: Builder) {
   return builder.toSubGraphSchema({});
 }
 
-export function createConnectorsSchema(SchemaBuilder: Builder, linkUrl?: string) {
+/** Connectors have no options, so they are added with the directives plugin */
+export function createConnectorsSchema(SchemaBuilder: Builder) {
   const builder = new SchemaBuilder({ plugins: ['directives', 'federation'], directives });
   const resolve = (): never => {
     throw new Error('Resolved by the router');
@@ -213,22 +214,26 @@ export function createConnectorsSchema(SchemaBuilder: Builder, linkUrl?: string)
   const Product = builder.externalRef('Product', builder.selection<{ id: string }>('id'));
 
   Product.implement({
-    connect: {
-      source: 'api',
-      http: { GET: '/products/{$this.id}', headers: undefined },
-      selection: 'id name',
+    directives: {
+      connect: {
+        source: 'api',
+        http: { GET: '/products/{$this.id}' },
+        selection: 'id name',
+      },
     },
     fields: (t) => ({
       id: t.exposeID('id', { nullable: false }),
       name: t.string({ resolve }),
       reviews: t.stringList({
-        connect: [
-          {
-            source: 'api',
-            http: { POST: '/reviews', body: 'product: $this.id' },
-            selection: '$.reviews.text',
-          },
-        ],
+        directives: {
+          connect: [
+            {
+              source: 'api',
+              http: { POST: '/reviews', body: 'product: $this.id' },
+              selection: '$.reviews.text',
+            },
+          ],
+        },
         resolve,
       }),
     }),
@@ -240,21 +245,23 @@ export function createConnectorsSchema(SchemaBuilder: Builder, linkUrl?: string)
         type: Product,
         nullable: true,
         args: { id: t.arg.id({ required: true }) },
-        connect: {
-          id: 'product',
-          source: 'api',
-          http: {
-            GET: '/products/{$args.id}',
-            headers: [
-              { name: 'x-from', from: 'x-client' },
-              { name: 'x-value', value: '10' },
-            ],
-            queryParams: 'locale: $config.locale',
+        directives: {
+          connect: {
+            id: 'product',
+            source: 'api',
+            http: {
+              GET: '/products/{$args.id}',
+              headers: [
+                { name: 'x-from', from: 'x-client' },
+                { name: 'x-value', value: '10' },
+              ],
+              queryParams: 'locale: $config.locale',
+            },
+            selection: 'id\nname',
+            entity: true,
+            errors: { message: '$.error.message', extensions: 'code: $status' },
+            isSuccess: '$status->eq(200)',
           },
-          selection: 'id\nname',
-          entity: true,
-          errors: { message: '$.error.message', extensions: 'code: $status' },
-          isSuccess: '$status->eq(200)',
         },
         resolve,
       }),
@@ -262,19 +269,18 @@ export function createConnectorsSchema(SchemaBuilder: Builder, linkUrl?: string)
   });
 
   return builder.toSubGraphSchema({
-    connectors: {
-      linkUrl,
-      sources: [
-        {
-          name: 'api',
-          http: {
-            baseURL: 'http://localhost:4810/v1',
-            headers: [{ name: 'x-api-key', from: 'x-api-key' }],
-          },
-          errors: { message: '$.error.message' },
-          isSuccess: '$status->eq(200)',
+    linkUrl: 'https://specs.apollo.dev/federation/v2.13',
+    schemaDirectives: {
+      link: { url: 'https://specs.apollo.dev/connect/v0.4', import: ['@connect', '@source'] },
+      source: {
+        name: 'api',
+        http: {
+          baseURL: 'http://localhost:4810/v1',
+          headers: [{ name: 'x-api-key', from: 'x-api-key' }],
         },
-      ],
+        errors: { message: '$.error.message' },
+        isSuccess: '$status->eq(200)',
+      },
     },
   });
 }
