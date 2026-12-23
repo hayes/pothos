@@ -7,7 +7,6 @@ import {
   resolveContractModel,
   rootModelKey,
   variantOf,
-  variantTableFields,
 } from './contract.js';
 
 export interface PrismaRelation {
@@ -16,15 +15,8 @@ export interface PrismaRelation {
   readonly target: PrismaModel;
   /** The variant that declares the relation. It can only be included after `.variant(value)`. */
   readonly declaredByVariant?: string;
-  /**
-   * The ORM loads a variant model's rows through its own accessor, which lacks the base's
-   * relations and, sharing the base's table, isn't filtered by the discriminator.
-   */
-  readonly targetVariantModel?: {
-    readonly field: string;
-    readonly value: string;
-    readonly sharesTable: boolean;
-  };
+  /** The variant the relation targets, which the ORM narrows its rows to. */
+  readonly targetVariant?: string;
 }
 
 export interface PrismaModel {
@@ -36,38 +28,11 @@ export interface PrismaModel {
   readonly columns: ReadonlySet<string>;
   /** The first identity, which variants share. Empty for a model without one. */
   readonly identity: readonly string[];
-  /** The columns each multi-table variant's own accessor reads, by discriminator value. */
-  readonly variantTableColumns: ReadonlyMap<string, ReadonlySet<string>>;
 }
 
 export function sharedVariantRelationError(owner: string, name: string, model: PrismaModel) {
   return new PothosSchemaError(
     `${owner}: relation '${name}' is ambiguous across variants of '${model.key}'. Give each variant's relation a distinct name.`,
-  );
-}
-
-export function ownTableVariantRowsError(
-  location: string,
-  name: string,
-  { targetModel }: PrismaRelation,
-) {
-  return new PothosSchemaError(
-    `${location}: relation '${name}' loads the separate table of variant '${targetModel}', without base columns. Return its rows through a matching prismaObject or prismaInterface.`,
-  );
-}
-
-/**
- * Own-table variant rows lack base columns. Model-backed object and interface types reload
- * missing prerequisites before fields, auth checks and type resolution; other abstract types do not.
- */
-export function returnsRelationRowsAs(
-  relation: PrismaRelation,
-  kind: string,
-  model: PrismaModel | undefined,
-) {
-  return (
-    relation.targetVariantModel?.sharesTable !== false ||
-    ((kind === 'Object' || kind === 'Interface') && model === relation.target)
   );
 }
 
@@ -175,12 +140,6 @@ export function getModel(contract: AnyContract, key: string): PrismaModel {
         identity ??= getModelIdentities(contract, root)?.[0] ?? [];
         return identity;
       },
-      variantTableColumns: new Map(
-        (modelDiscriminator(contract, root)?.variants ?? []).flatMap(({ key, value }) => {
-          const fields = variantTableFields(contract, key);
-          return fields ? [[value, new Set(fields)] as const] : [];
-        }),
-      ),
     };
     // Registered before its relations resolve, so a cycle finds it.
     models.set(root, model);
@@ -196,22 +155,14 @@ export function getModel(contract: AnyContract, key: string): PrismaModel {
           continue;
         }
         const targetModel = relatedModelKey(contract, relation.to)!;
-        const targetVariant = variantOf(contract, targetModel);
+        const targetVariant = variantOf(contract, targetModel)?.value;
         relations[relationName] = {
           // orm-client resolves N:M junctions itself, so they include like any to-many relation.
           isToMany: relation.cardinality === '1:N' || relation.cardinality === 'N:M',
           targetModel,
           target: getModel(contract, targetModel),
           ...(variant === undefined ? {} : { declaredByVariant: variant }),
-          ...(targetVariant
-            ? {
-                targetVariantModel: {
-                  field: targetVariant.field,
-                  value: targetVariant.value,
-                  sharesTable: targetVariant.sharesTable,
-                },
-              }
-            : {}),
+          ...(targetVariant === undefined ? {} : { targetVariant }),
         };
       }
     };

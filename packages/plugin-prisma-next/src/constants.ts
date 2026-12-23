@@ -6,8 +6,6 @@ export const PRISMA_TYPE_SELECT = 'pothosPrismaTypeSelect';
 /** The split `select`s of a type and its interfaces: the deepest interface first, the type last. */
 export const PRISMA_TYPE_SELECTS = 'pothosPrismaTypeSelects';
 export const PRISMA_FIELD_SELECTION = 'pothosPrismaFieldSelection';
-/** The relation a `t.relation` or `t.relatedConnection` field returns rows of, and their type. */
-export const PRISMA_RELATION_ROWS = 'pothosPrismaRelationRows';
 /** Marks a hierarchy interface that routes rows with the plugin's discriminator `resolveType`. */
 export const PRISMA_DISCRIMINATED = 'pothosPrismaDiscriminated';
 export const PRISMA_IMPLEMENTATIONS = 'pothosPrismaImplementations';

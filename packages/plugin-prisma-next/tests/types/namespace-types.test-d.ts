@@ -263,6 +263,15 @@ sameValue.queryType({
       type: ['inhb.Chore'],
       collection: () => sameValueOrm.inha.Task.variant('chore'),
     }),
+    filteredChores: t.prismaField({
+      type: ['inhb.Chore'],
+      query: { where: { title: 'x', note: 'y' }, orderBy: (chore) => chore.title.asc() },
+    }),
+    baseChores: t.prismaField({
+      type: ['inhb.Chore'],
+      // @ts-expect-error `label` is a column of the other namespace's `Task`
+      query: { where: { label: 'x' } },
+    }),
   }),
 });
 

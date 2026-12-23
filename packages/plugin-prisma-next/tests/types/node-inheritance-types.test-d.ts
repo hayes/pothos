@@ -291,13 +291,11 @@ inheritance.queryFields((t) => ({
   }),
   relationQueryBugs: t.prismaField({
     type: ['Bug'],
-    // @ts-expect-error a relation's `where` names the variant's own columns, which a root field's can't
     query: bugRelationQuery,
     collection: () => orm.Task.variant('bug'),
   }),
   connectionQueryBugPage: t.prismaConnection({
     type: 'Bug',
-    // @ts-expect-error a related connection's `where` likewise
     query: bugConnectionQuery,
     collection: () => orm.Task.variant('bug'),
   }),

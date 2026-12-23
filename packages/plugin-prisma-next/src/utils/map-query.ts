@@ -52,7 +52,7 @@ export function initialSelection(
   seed: PrismaSelection,
 ): PrismaSelection {
   const variant = modelKey === undefined ? undefined : variantOf(contract, modelKey)?.value;
-  return { ...seed, args: variant === undefined ? {} : { variant: { value: variant } } };
+  return { ...seed, args: variant === undefined ? {} : { variant } };
 }
 
 /** `typeName`'s model, or that of the type its one path leads to. */

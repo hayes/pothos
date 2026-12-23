@@ -7,7 +7,7 @@ import {
 } from '@pothos/core';
 import type { GraphQLResolveInfo } from 'graphql';
 import type { PrismaInterfaceRef } from './interface-ref.js';
-import type { PlannedRowBrand, PrismaObjectRef } from './object-ref.js';
+import type { PrismaObjectRef } from './object-ref.js';
 import type { TotalCountFlag } from './types/aggregates.js';
 import type { ResolverCollection, UnorderedCollection } from './types/collections.js';
 import type {
@@ -23,7 +23,6 @@ import type {
   PlannedRow,
   RelationKeys,
   Row,
-  WholeRelationRow,
 } from './types/models.js';
 import type { DefaultRelationNullable, IsToMany, RelatedModel } from './types/relations.js';
 import type { ConnectionPageEntry, NodeSelection } from './types/selections.js';
@@ -113,11 +112,9 @@ type WholeRelation<
   K extends RelationKeys<Types, M>,
 > =
   IsToMany<Types, M, K> extends true
-    ? readonly (WholeRelationRow<Types, RelatedModel<Types, M, K>> &
-        PlannedRowBrand<RelatedModel<Types, M, K>>)[]
+    ? readonly LoadedRow<Types, RelatedModel<Types, M, K>>[]
     :
-        | (WholeRelationRow<Types, RelatedModel<Types, M, K>> &
-            PlannedRowBrand<RelatedModel<Types, M, K>>)
+        | LoadedRow<Types, RelatedModel<Types, M, K>>
         | (DefaultRelationNullable<Types, M, K> extends true ? null : never);
 
 /**
@@ -325,7 +322,7 @@ export function prismaConnectionHelpers<
       relations,
     };
     if (nodeRelation) {
-      // Seeded with the relation's narrowing, so it leaves out what a variant model can't load.
+      // Seeded with the relation's narrowing, so the relations a variant declares can load.
       const nodeSeed: PrismaSelection = { args: relationArgs(model.relations[nodeRelation]!) };
       return completeValue(nodes(nodeSeed), (planned) => ({
         selection: { ...own, relations: { ...relations, [nodeRelation]: planned } },

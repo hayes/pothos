@@ -18,7 +18,7 @@ import {
 } from '@pothos/core';
 import type { NestedSelection } from '@pothos/selection-mapper';
 import type { GraphQLResolveInfo } from 'graphql';
-import { PRISMA_FIELD_SELECTION, PRISMA_RELATION_ROWS } from './constants.js';
+import { PRISMA_FIELD_SELECTION } from './constants.js';
 import type { PrismaObjectRef } from './object-ref.js';
 import type {
   CountedRelationName,
@@ -26,11 +26,11 @@ import type {
   RelationCountQuery,
 } from './types/aggregates.js';
 import type {
+  ConnectionQueryLiteral,
   ConnectionResultShape,
   DefaultEdgesNullability,
   DefaultNodeNullability,
   PrismaRelatedConnectionOptions,
-  RelatedConnectionQueryLiteral,
   ShapeFromConnection,
 } from './types/connections.js';
 import type {
@@ -370,7 +370,6 @@ export class PrismaObjectFieldBuilder<
       extensions: {
         ...extensions,
         [PRISMA_FIELD_SELECTION]: select,
-        [PRISMA_RELATION_ROWS]: { name: relationName, type: targetRef },
       },
       resolve: (parent: object, args: object, context: object, info: GraphQLResolveInfo) => {
         const rows = readLoad(parent, ownRef(info)!) as Record<string, unknown> | null | undefined;
@@ -435,13 +434,10 @@ export class PrismaObjectFieldBuilder<
         EdgeInterfaces extends InterfaceParam<Types>[] = [],
         // The model of `type`. A variant of the target narrows the rows.
         TypeModel extends RelationTypeModel<Types, M, RelName> = RelatedModel<Types, M, RelName>,
-        // The relation's target, as a parameter, which is cheaper to check than computing it.
-        Target extends ModelKey<Types> = RelatedModel<Types, M, RelName>,
-        QueryLiteral extends RelatedConnectionQueryLiteral<
+        QueryLiteral extends ConnectionQueryLiteral<Types, TypeModel> = ConnectionQueryLiteral<
           Types,
-          Target,
           TypeModel
-        > = RelatedConnectionQueryLiteral<Types, Target, TypeModel>,
+        >,
         EdgeNullability extends FieldNullability<[unknown]> = DefaultEdgesNullability<Types>,
         NodeNullability extends boolean = DefaultNodeNullability<Types>,
       >(
@@ -541,7 +537,6 @@ export class PrismaObjectFieldBuilder<
         ...extensions,
         pothosIndirectInclude: include,
         [PRISMA_FIELD_SELECTION]: select,
-        [PRISMA_RELATION_ROWS]: { name, type: targetRef },
       },
       resolve: paging.ownPage,
     };

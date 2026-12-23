@@ -1,9 +1,5 @@
 import type { SchemaTypes } from '@pothos/core';
-import type {
-  ModelAccessor,
-  ModelCallbackTools,
-  OrderableFieldNames,
-} from '@prisma/orm-family-sql/orm-client';
+import type { OrderableFieldNames } from '@prisma/orm-family-sql/orm-client';
 import type { OrderByItem } from '@prisma/orm-family-sql/relational-core/ast';
 import type {
   AnyContract,
@@ -13,6 +9,7 @@ import type {
   NamespaceOf,
   Row,
 } from './models.js';
+import type { RelationWhere } from './relations.js';
 
 /** The fields whose column codec can be ordered (bytes can't, for example). */
 type OrderableFields<C extends AnyContract, M extends string> = M extends string
@@ -48,16 +45,7 @@ export type RelationOrderBy<Types extends SchemaTypes, M extends ModelKey<Types>
  * `(post) => post.createdAt.desc()`.
  */
 export type RelationOrderSelector<Types extends SchemaTypes, M extends ModelKey<Types>> = (
-  accessor: ModelAccessor<
-    Types['PrismaContract'],
-    BareModelName<M>,
-    NamespaceOf<Types['PrismaContract'], M>
-  >,
-  tools: ModelCallbackTools<
-    Types['PrismaContract'],
-    BareModelName<M>,
-    NamespaceOf<Types['PrismaContract'], M>
-  >,
+  ...args: Parameters<Extract<RelationWhere<Types, M>, (...args: never[]) => unknown>>
 ) => OrderByItem;
 
 /**

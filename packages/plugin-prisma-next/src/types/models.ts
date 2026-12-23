@@ -283,29 +283,6 @@ export type IdentityFields<
   M extends ModelKey<Types>,
 > = ModelIdentityFields<Types['PrismaContract'], BaseOrSelf<Types['PrismaContract'], M>>;
 
-/** A model's table, as its namespace and name. */
-type StorageTable<C extends AnyContract, M extends string> =
-  ModelDefOf<C, M> extends {
-    readonly storage: { readonly namespaceId: infer Ns; readonly table: infer Table };
-  }
-    ? [Ns, Table]
-    : never;
-
-/**
- * A row of a relation loaded whole. A variant with a table of its own loads only that table's
- * columns and the key it shares with its base. Other models load their whole `Row`.
- */
-export type WholeRelationRow<Types extends SchemaTypes, M extends ModelKey<Types>> = [
-  BaseModelKey<Types['PrismaContract'], M>,
-] extends [never]
-  ? Row<Types, M>
-  : StorageTable<Types['PrismaContract'], M> extends StorageTable<
-        Types['PrismaContract'],
-        BaseModelKey<Types['PrismaContract'], M>
-      >
-    ? Row<Types, M>
-    : OwnRow<Types, M> & Pick<Row<Types, M>, IdentityFields<Types, M>>;
-
 /**
  * A row the plugin loaded for a query, such as a row the connection helpers load with `info`. It
  * has its key and what the query selects, including the `select` of the type it resolves as. A
