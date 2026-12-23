@@ -48,6 +48,10 @@ class StatementSync {
     }
   }
 
+  // The driver asks for integers as `bigint`s and turns those in the safe range back into numbers.
+  // sql.js reads numbers, which is the same for the examples' values.
+  setReadBigInts(_enabled: boolean) {}
+
   columns() {
     return this.withStatement((statement) => statement.getColumnNames().map((name) => ({ name })));
   }
@@ -104,6 +108,10 @@ export class DatabaseSync {
     return new StatementSync(this.db, sql);
   }
 
+  isOpen = true;
+
   // The path keeps the database alive, like a file, for the next connection to it.
-  close() {}
+  close() {
+    this.isOpen = false;
+  }
 }

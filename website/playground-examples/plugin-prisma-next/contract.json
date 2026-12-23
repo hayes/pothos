@@ -1,21 +1,21 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "sqlite",
-  "profileHash": "260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53",
+  "profileHash": "18f481f0f256e22f00c7ad49d5fc2e43859a46cbdcd532805eb8eb742ba9962d",
   "roots": {
     "posts": {
       "model": "Post",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "users": {
       "model": "User",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     }
   },
   "domain": {
     "namespaces": {
-      "__unbound__": {
+      "unbound": {
         "models": {
           "Post": {
             "fields": {
@@ -62,7 +62,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -81,7 +81,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "posts"
             }
           },
@@ -129,7 +129,7 @@
                 },
                 "to": {
                   "model": "Post",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -148,7 +148,7 @@
                   "column": "lastName"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "users"
             }
           }
@@ -158,7 +158,7 @@
   },
   "storage": {
     "namespaces": {
-      "__unbound__": {
+      "unbound": {
         "entries": {
           "table": {
             "posts": {
@@ -193,14 +193,14 @@
                     "columns": [
                       "authorId"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "posts"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
                   }
                 }
@@ -262,23 +262,23 @@
             }
           }
         },
-        "id": "__unbound__"
+        "id": "unbound"
       }
     },
-    "storageHash": "68a6dc2eb55c146a1ac154558cca9e477eba2f3414fb0edc50d8833c6431a83b"
+    "storageHash": "3979c35551bae50055b3b668492babfea2f196cd2f393d447694550884e71422"
   },
-  "capabilities": {
-    "sql": {
-      "foreignKeys": true,
-      "insertOnConflictSkip": true,
-      "insertOnConflictTarget": true,
-      "insertOnConflictWithoutTarget": true,
-      "jsonAgg": true,
-      "limit": true,
-      "orderBy": true,
-      "returning": true
-    }
-  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.fullJoin",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.rightJoin"
+  ],
   "extensions": {},
   "meta": {},
   "_generated": {

@@ -14,7 +14,7 @@ import type { Contract } from './namespaces/contract';
 const contract = loadPostgresContract<Contract>(
   new URL('./namespaces/contract.json', import.meta.url),
 );
-const client = postgres({ contract, url, verifyMarker: false });
+const client = postgres({ contract, url, verifyContractSignature: false });
 const { nsb } = client.orm;
 const inheritanceContract = loadPostgresContract<InheritanceContract>(
   new URL('./inheritance-namespaces/contract.json', import.meta.url),

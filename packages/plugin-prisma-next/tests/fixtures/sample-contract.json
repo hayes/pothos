@@ -1,29 +1,29 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "sqlite",
-  "profileHash": "260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53",
+  "profileHash": "18f481f0f256e22f00c7ad49d5fc2e43859a46cbdcd532805eb8eb742ba9962d",
   "roots": {
     "comment": {
       "model": "Comment",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "post": {
       "model": "Post",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "post_view": {
       "model": "PostView",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "user": {
       "model": "User",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     }
   },
   "domain": {
     "namespaces": {
-      "__unbound__": {
+      "unbound": {
         "models": {
           "Comment": {
             "fields": {
@@ -77,7 +77,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "post": {
@@ -93,7 +93,7 @@
                 },
                 "to": {
                   "model": "Post",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -115,7 +115,7 @@
                   "column": "postId"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "comment"
             }
           },
@@ -185,7 +185,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "comments": {
@@ -200,7 +200,7 @@
                 },
                 "to": {
                   "model": "Comment",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "views": {
@@ -215,7 +215,7 @@
                 },
                 "to": {
                   "model": "PostView",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -243,7 +243,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "post"
             }
           },
@@ -285,7 +285,7 @@
                 },
                 "to": {
                   "model": "Post",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -301,7 +301,7 @@
                   "column": "viewer"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "post_view"
             }
           },
@@ -349,7 +349,7 @@
                 },
                 "to": {
                   "model": "Comment",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "posts": {
@@ -364,7 +364,7 @@
                 },
                 "to": {
                   "model": "Post",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -383,7 +383,7 @@
                   "column": "lastName"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "user"
             }
           }
@@ -393,7 +393,7 @@
   },
   "storage": {
     "namespaces": {
-      "__unbound__": {
+      "unbound": {
         "entries": {
           "table": {
             "comment": {
@@ -433,14 +433,14 @@
                     "columns": [
                       "authorId"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "comment"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "user"
                   }
                 },
@@ -452,14 +452,14 @@
                     "columns": [
                       "postId"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "comment"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "post"
                   }
                 }
@@ -540,14 +540,14 @@
                     "columns": [
                       "authorId"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "post"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "user"
                   }
                 }
@@ -596,14 +596,14 @@
                     "columns": [
                       "postId"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "post_view"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "post"
                   }
                 }
@@ -660,23 +660,23 @@
             }
           }
         },
-        "id": "__unbound__"
+        "id": "unbound"
       }
     },
-    "storageHash": "fe9002e03cb66e74483ee92c8d29c747944921ea957b3592797f0490ed69c355"
+    "storageHash": "84075332028bb3c6027357366e183005b50f67c1f4444b2f4cc04c30e4e5f7c0"
   },
-  "capabilities": {
-    "sql": {
-      "foreignKeys": true,
-      "insertOnConflictSkip": true,
-      "insertOnConflictTarget": true,
-      "insertOnConflictWithoutTarget": true,
-      "jsonAgg": true,
-      "limit": true,
-      "orderBy": true,
-      "returning": true
-    }
-  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.fullJoin",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.rightJoin"
+  ],
   "extensions": {},
   "meta": {},
   "_generated": {

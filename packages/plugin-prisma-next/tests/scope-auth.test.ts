@@ -2231,7 +2231,7 @@ describe.each(orders)('a row two mutations return (%s)', (_, plugins) => {
           type: User,
           args: { email: t.arg.string({ required: true }) },
           resolve: async (_root, { email }) => {
-            await ctx.orm.User.where({ id: 'u-alice' }).update({ email });
+            await ctx.orm.User.where({ id: 'u-alice' }).updateFirst({ email });
             return shared as never;
           },
         }),
@@ -2249,7 +2249,7 @@ describe.each(orders)('a row two mutations return (%s)', (_, plugins) => {
       });
       expect(seen).toEqual(['first@example.com', 'second@example.com']);
     } finally {
-      await ctx.orm.User.where({ id: 'u-alice' }).update({ email: 'alice@example.com' });
+      await ctx.orm.User.where({ id: 'u-alice' }).updateFirst({ email: 'alice@example.com' });
     }
   });
 });

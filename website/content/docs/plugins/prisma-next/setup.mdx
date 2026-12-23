@@ -10,12 +10,13 @@ Set up Prisma ORM 8 and your contract with the
 peers:
 
 ```package-install
-npm install --save @pothos/core @pothos/plugin-prisma-next graphql @prisma/orm-family-sql@8.0.0-rc.23 @prisma/orm-framework@8.0.0-rc.23
+npm install --save @pothos/core @pothos/plugin-prisma-next graphql @prisma/orm-family-sql @prisma/orm-framework
 ```
 
-The plugin targets Prisma ORM `8.0.0-rc.23` exactly. Install every `@prisma/orm-*` package,
-including the one for your database (such as `@prisma/orm-postgres`), at that version. Two copies
-of the same package won't work together. The database packages need `temporal-polyfill`. npm and
+The plugin targets Prisma ORM 8.0, from `8.0.1`. Install every `@prisma/orm-*` package, including
+the one for your database (such as `@prisma/orm-postgres`), from one Prisma release, with the
+version ranges [Prisma's release notes](https://github.com/prisma/orm/releases/tag/v8.0.1) give for
+your database. Two copies of the same package won't work together. The database packages need `temporal-polyfill`. npm and
 pnpm install it automatically, but with Yarn you have to add it yourself.
 
 Requires Node.js 22.20+ or 24.7+. This plugin and
@@ -136,7 +137,8 @@ This only adds types. You still need Temporal at runtime, natively or from a pol
 
 ## Limitations
 
-- On MySQL, Prisma reads rows but can't write them, count them or run aggregates yet. MongoDB isn't
+- Prisma's MySQL and SQLite packages are in Early Access, so a later Prisma release may change them.
+  On MySQL, Prisma can't create or upsert a variant stored in its own table. MongoDB isn't
   supported.
 - Clients see `Invalid ID.` or `Invalid cursor.` for a malformed ID or cursor, and the Relay
   plugin's `Invalid global ID: …` for an ID that isn't a global ID. If the plugin finds a problem

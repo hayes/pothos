@@ -7,7 +7,6 @@ import type {
   HasOrderBy,
   HasRow,
   HasTypeState,
-  IncludeScalar,
 } from '@prisma/orm-family-sql/orm-client';
 import type { PlannedRowBrand } from '../object-ref.js';
 import type {
@@ -26,27 +25,37 @@ import type {
   VariantValue,
 } from './models.js';
 
-// orm-client doesn't export its include refinement types, but `combine()` takes its to-many
-// refinement collection, so the terminals it omits are read from there.
-// `IncludeRefinementResult` can't be, because it brands results with a module-private symbol.
-type CombineRefinement<TContract extends AnyContract, ModelKey extends string> = Exclude<
-  Parameters<Collection<TContract, ModelKey>['combine']>[0][string],
-  IncludeScalar<unknown>
->;
+// orm-client doesn't export `IncludeRefinementCollection`, the collection an include's refine
+// callback gets. It is the model's collection without these terminals and `whereUnique`.
+type IncludeRefinementTerminals =
+  | 'all'
+  | 'first'
+  | 'firstOrThrow'
+  | 'aggregate'
+  | 'groupBy'
+  | 'create'
+  | 'createAll'
+  | 'createAndCount'
+  | 'updateFirst'
+  | 'updateAll'
+  | 'updateAndCount'
+  | 'deleteFirst'
+  | 'deleteAll'
+  | 'deleteAndCount'
+  | 'upsert'
+  | 'whereUnique';
 
 /**
- * The collection of a to-many relation to `M` that an aggregate entry reduces, as `combine()`
- * passes it: the include refinement collection, with the aggregate methods.
+ * The collection of a to-many relation to `M` that an aggregate entry reduces, as an include's
+ * refine callback passes it: the model's collection without its terminals, with the aggregate
+ * methods.
  */
 export type AggregateCollection<Types extends SchemaTypes, M extends ModelKey<Types>> = Omit<
   CollectionFor<Types, M, Row<Types, M>>,
-  Exclude<
-    keyof CollectionFor<Types, M>,
-    keyof CombineRefinement<Types['PrismaContract'], BareModelName<M>>
-  >
+  IncludeRefinementTerminals
 >;
 
-/** The collection `orm.Task.variant('bug')` returns. The variant's own `orm.Bug` isn't filtered. */
+/** The collection `orm.Task.variant('bug')` returns, as does the variant's own `orm.Bug`. */
 type VariantCollection<Types extends SchemaTypes, M extends ModelKey<Types>> = HasTypeState<{
   readonly variantValue: VariantValue<Types['PrismaContract'], M>;
   readonly nsId: NamespaceOf<Types['PrismaContract'], BaseModelKey<Types['PrismaContract'], M>>;

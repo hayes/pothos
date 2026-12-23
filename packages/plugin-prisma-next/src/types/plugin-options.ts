@@ -1,12 +1,18 @@
 import type { SchemaTypes } from '@pothos/core';
-import type { AnyContract, BareModelName, ModelKeys } from './models.js';
+import type {
+  AnyContract,
+  BareModelName,
+  BaseOrSelf,
+  ModelKeys,
+  NamespacedModelKey,
+} from './models.js';
 
 // A contract typed only as `AnyContract` has no model keys to check collections against.
 type PrismaCollections<TContract extends AnyContract> =
   string extends keyof TContract['domain']['namespaces'] ? object : TypedCollections<TContract>;
 
 // Collections are matched by model name and by the contract on their `ctx`, not structurally.
-// `CollectionBase.ctx` is marked internal in rc.23, but Prisma's public types read it too.
+// `CollectionBase.ctx` is marked internal, but Prisma's public types read it too.
 // Comparing each `Collection` against one built from `TContract` costs more than the rest of the
 // builder setup, while comparing the contract to itself is an identity check.
 interface CollectionOfModel<TContract extends AnyContract, M extends string> {
@@ -14,13 +20,19 @@ interface CollectionOfModel<TContract extends AnyContract, M extends string> {
   readonly ctx: { readonly context: { readonly contract: TContract } };
 }
 
+// A variant's collection, `orm.Bug`, is its base's narrowed to the variant, so its `modelName` is
+// the base's.
+type CollectionModelName<TContract extends AnyContract, M extends string> = BareModelName<
+  BaseOrSelf<TContract, M>
+>;
+
 type TypedCollections<TContract extends AnyContract> = {
-  [M in ModelKeys<TContract>]?: CollectionOfModel<TContract, BareModelName<M>>;
+  [M in ModelKeys<TContract>]?: CollectionOfModel<TContract, CollectionModelName<TContract, M>>;
 } & {
   [Ns in keyof TContract['domain']['namespaces'] & string]?: {
     [M in keyof TContract['domain']['namespaces'][Ns]['models'] & string]?: CollectionOfModel<
       TContract,
-      M
+      CollectionModelName<TContract, NamespacedModelKey<TContract, Ns, M>>
     >;
   };
 };

@@ -12,7 +12,7 @@ let statements = 0;
 const client = postgres({
   contract: postgresJunctionContract,
   url,
-  verifyMarker: false,
+  verifyContractSignature: false,
   middleware: [
     {
       name: 'pothos-test-statement-count',

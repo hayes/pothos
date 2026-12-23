@@ -60,7 +60,7 @@ builder.mutationField('renameUser', (t) =>
           context: ctx,
           info,
         });
-        return users.update({ firstName: args.firstName });
+        return users.updateFirst({ firstName: args.firstName });
       }),
   }),
 );

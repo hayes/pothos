@@ -1,7 +1,7 @@
 import SchemaBuilder from '@pothos/core';
 import RelayPlugin from '@pothos/plugin-relay';
 import { SqlQueryError } from '@prisma/orm-family-sql/errors';
-import { Collection } from '@prisma/orm-family-sql/orm-client';
+import { all, Collection } from '@prisma/orm-family-sql/orm-client';
 import sqlite from '@prisma/orm-sqlite/runtime';
 import { execute, type GraphQLObjectType, parse } from 'graphql';
 import { afterAll, describe, expect, expectTypeOf, it } from 'vitest';
@@ -498,7 +498,8 @@ describe('ID values', () => {
       {
         get: () => (value: unknown) => {
           compared.push(...(Array.isArray(value) ? value : [value]));
-          return {};
+          // `and()` and `or()` take only conditions.
+          return all();
         },
       },
     );

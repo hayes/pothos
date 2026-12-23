@@ -1062,7 +1062,9 @@ describe('aliases of one computed value', () => {
     }),
   });
   const schema = builder.toSchema();
-  const counts = (sql: string) => sql.match(/COUNT\(\*\)/g)?.length ?? 0;
+  // Each count is one subquery over `post`. SQLite's count repeats `COUNT(*)` in that subquery to
+  // encode its result, so the subqueries are counted instead.
+  const counts = (sql: string) => sql.match(/FROM "post"/g)?.length ?? 0;
 
   it('computes a value once for every alias that selects it the same way', async () => {
     // As many as a level loads (see MAX_RELATION_LOADS).

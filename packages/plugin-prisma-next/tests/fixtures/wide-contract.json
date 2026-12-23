@@ -1,173 +1,173 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "sqlite",
-  "profileHash": "260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53",
+  "profileHash": "18f481f0f256e22f00c7ad49d5fc2e43859a46cbdcd532805eb8eb742ba9962d",
   "roots": {
     "model0": {
       "model": "Model0",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model1": {
       "model": "Model1",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model10": {
       "model": "Model10",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model11": {
       "model": "Model11",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model12": {
       "model": "Model12",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model13": {
       "model": "Model13",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model14": {
       "model": "Model14",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model15": {
       "model": "Model15",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model16": {
       "model": "Model16",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model17": {
       "model": "Model17",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model18": {
       "model": "Model18",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model19": {
       "model": "Model19",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model2": {
       "model": "Model2",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model20": {
       "model": "Model20",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model21": {
       "model": "Model21",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model22": {
       "model": "Model22",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model23": {
       "model": "Model23",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model24": {
       "model": "Model24",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model25": {
       "model": "Model25",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model26": {
       "model": "Model26",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model27": {
       "model": "Model27",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model28": {
       "model": "Model28",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model29": {
       "model": "Model29",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model3": {
       "model": "Model3",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model30": {
       "model": "Model30",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model31": {
       "model": "Model31",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model32": {
       "model": "Model32",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model33": {
       "model": "Model33",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model34": {
       "model": "Model34",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model35": {
       "model": "Model35",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model36": {
       "model": "Model36",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model37": {
       "model": "Model37",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model38": {
       "model": "Model38",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model39": {
       "model": "Model39",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model4": {
       "model": "Model4",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model5": {
       "model": "Model5",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model6": {
       "model": "Model6",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model7": {
       "model": "Model7",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model8": {
       "model": "Model8",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "model9": {
       "model": "Model9",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     }
   },
   "domain": {
     "namespaces": {
-      "__unbound__": {
+      "unbound": {
         "models": {
           "Model0": {
             "fields": {
@@ -206,7 +206,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model0"
             }
           },
@@ -247,7 +247,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model1"
             }
           },
@@ -288,7 +288,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model10"
             }
           },
@@ -329,7 +329,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model11"
             }
           },
@@ -370,7 +370,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model12"
             }
           },
@@ -411,7 +411,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model13"
             }
           },
@@ -452,7 +452,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model14"
             }
           },
@@ -493,7 +493,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model15"
             }
           },
@@ -534,7 +534,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model16"
             }
           },
@@ -575,7 +575,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model17"
             }
           },
@@ -616,7 +616,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model18"
             }
           },
@@ -657,7 +657,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model19"
             }
           },
@@ -698,7 +698,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model2"
             }
           },
@@ -739,7 +739,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model20"
             }
           },
@@ -780,7 +780,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model21"
             }
           },
@@ -821,7 +821,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model22"
             }
           },
@@ -862,7 +862,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model23"
             }
           },
@@ -903,7 +903,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model24"
             }
           },
@@ -944,7 +944,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model25"
             }
           },
@@ -985,7 +985,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model26"
             }
           },
@@ -1026,7 +1026,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model27"
             }
           },
@@ -1067,7 +1067,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model28"
             }
           },
@@ -1108,7 +1108,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model29"
             }
           },
@@ -1149,7 +1149,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model3"
             }
           },
@@ -1190,7 +1190,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model30"
             }
           },
@@ -1231,7 +1231,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model31"
             }
           },
@@ -1272,7 +1272,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model32"
             }
           },
@@ -1313,7 +1313,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model33"
             }
           },
@@ -1354,7 +1354,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model34"
             }
           },
@@ -1395,7 +1395,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model35"
             }
           },
@@ -1436,7 +1436,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model36"
             }
           },
@@ -1477,7 +1477,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model37"
             }
           },
@@ -1518,7 +1518,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model38"
             }
           },
@@ -1559,7 +1559,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model39"
             }
           },
@@ -1600,7 +1600,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model4"
             }
           },
@@ -1641,7 +1641,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model5"
             }
           },
@@ -1682,7 +1682,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model6"
             }
           },
@@ -1723,7 +1723,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model7"
             }
           },
@@ -1764,7 +1764,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model8"
             }
           },
@@ -1805,7 +1805,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "model9"
             }
           }
@@ -1815,7 +1815,7 @@
   },
   "storage": {
     "namespaces": {
-      "__unbound__": {
+      "unbound": {
         "entries": {
           "table": {
             "model0": {
@@ -2900,23 +2900,23 @@
             }
           }
         },
-        "id": "__unbound__"
+        "id": "unbound"
       }
     },
-    "storageHash": "764972d1a85220f170291847e691b86876ed1abe7fa91a5cae4a709bdca917d1"
+    "storageHash": "5269e04e9295e75a18a207b5409800fea3f98224685b356db96223177edac751"
   },
-  "capabilities": {
-    "sql": {
-      "foreignKeys": true,
-      "insertOnConflictSkip": true,
-      "insertOnConflictTarget": true,
-      "insertOnConflictWithoutTarget": true,
-      "jsonAgg": true,
-      "limit": true,
-      "orderBy": true,
-      "returning": true
-    }
-  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.fullJoin",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.rightJoin"
+  ],
   "extensions": {},
   "meta": {},
   "_generated": {
