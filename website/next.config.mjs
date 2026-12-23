@@ -10,6 +10,7 @@ const browserNodeModules = {
   'node:crypto': './lib/playground/prisma-next/node-crypto.ts',
   'node:fs/promises': './lib/playground/prisma-next/node-fs-promises.ts',
   'node:sqlite': './lib/playground/prisma-next/node-sqlite.ts',
+  'node:util': './lib/playground/prisma-next/node-util.ts',
 };
 
 // Allow browsers and well-behaved crawlers to cache the plain-text docs instead
@@ -60,7 +61,7 @@ const config = {
     if (!isServer) {
       webpackConfig.plugins.push(
         new webpack.NormalModuleReplacementPlugin(
-          /^node:(crypto|fs\/promises|sqlite)$/,
+          /^node:(crypto|fs\/promises|sqlite|util)$/,
           (resource) => {
             resource.request = fileURLToPath(
               new URL(browserNodeModules[resource.request], import.meta.url),

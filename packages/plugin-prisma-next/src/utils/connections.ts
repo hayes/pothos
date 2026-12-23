@@ -70,7 +70,7 @@ export function connectionPaging(
   { defaultSize, maxSize, totalCount, query }: ConnectionSettingsOptions,
 ) {
   const model = getModel(config.contract, modelKey);
-  const orderFor = connectionOrder(config.context, modelKey);
+  const orderFor = connectionOrder(config.context, modelKey, config.codecs(modelKey));
   const resolveQuery = (value: ConnectionQuery | undefined) => ({
     where: value?.where,
     order: orderFor(value?.orderBy),
@@ -202,9 +202,7 @@ export function connectionPaging(
       const paged = applyCursorPagination(filtered, planned, args);
       const loadRows = async () => {
         const seed = { columns: cursorColumns(planned.order) };
-        const { selection, beneath } = await rows(
-          initialSelection(config.contract, modelKey, seed),
-        );
+        const { selection, beneath } = await rows(initialSelection(collection, seed));
         const query = config.adapter.emit(paged, selection, model) as unknown as {
           all(): Promise<Rows>;
         };
@@ -270,7 +268,6 @@ function withTotalCount(connectionOptions: object): object {
   };
 }
 
-/** The types reject counts on a target without aggregates, such as MySQL. */
 export function countOf(collection: object): unknown {
   return (collection as { count(): unknown }).count();
 }

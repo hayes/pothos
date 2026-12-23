@@ -1,6 +1,6 @@
 import { completeValue, isThenable, type MaybePromise } from '@pothos/core';
 import type { NestedSelection, PathSegment, SelectedFieldNode } from '@pothos/selection-mapper';
-import { getNamedType, isInterfaceType, isObjectType } from 'graphql';
+import { getNamedType } from 'graphql';
 import { MAX_RELATION_LOADS, PRISMA_MODEL, PRISMA_TYPE_SELECTS } from '../constants.js';
 import type { AnyContract } from '../types/models.js';
 import type { PrismaExecutionContext } from '../types/plugin-options.js';
@@ -25,18 +25,10 @@ import {
   record,
   refOf,
 } from './loads.js';
-import {
-  getModel,
-  ownTableVariantRowsError,
-  type PrismaModel,
-  type PrismaRelation,
-  returnsRelationRowsAs,
-  sharedVariantRelationError,
-} from './model.js';
+import { type PrismaModel, type PrismaRelation, sharedVariantRelationError } from './model.js';
 import {
   COMPUTE,
   type Compute,
-  type Narrowing,
   type PrismaSelectFn,
   type PrismaSelection,
   REFINE,
@@ -175,14 +167,9 @@ export function relationArgs(
     variant,
   }: { refine?: ((rel: MapperCollection) => MapperCollection) | undefined; variant?: string } = {},
 ): RelationArgs {
-  const target = relation.targetVariantModel;
-  const narrowing: Narrowing | undefined = target
-    ? { value: target.value, throughVariantModel: true }
-    : variant === undefined
-      ? undefined
-      : { value: variant };
+  const narrowed = relation.targetVariant ?? variant;
   return {
-    ...(narrowing ? { variant: narrowing } : {}),
+    ...(narrowed === undefined ? {} : { variant: narrowed }),
     ...(refine ? { refined: true, [REFINE]: refine } : {}),
   };
 }
@@ -247,8 +234,6 @@ interface CompilationLocation {
   location: string;
   /** The relations from the select's root, each followed by a dot, for callback load identities. */
   at: string;
-  /** Whether this reader accepts rows missing a separate-table variant's base columns. */
-  readsRows?: (relation: PrismaRelation) => boolean;
 }
 
 type SelectCompilation = CompilationLocation &
@@ -281,7 +266,7 @@ function compileSelect(
   model: PrismaModel,
   compilation: SelectCompilation,
 ): MaybePromise<Compiled> {
-  const { contract, location, at, readsRows } = compilation;
+  const { contract, location, at } = compilation;
   const identity =
     compilation.mode === 'field' && compilation.source !== undefined
       ? { fn: compilation.source, args: compilation.args }
@@ -293,14 +278,6 @@ function compileSelect(
   const parts = relations.map((splitEntry): MaybePromise<CompiledLoad> => {
     const { name, entry, select: split } = splitEntry;
     const relation = model.relations[name]!;
-    if (
-      readsRows &&
-      !entry[CONNECTION_PAGE] &&
-      relation.targetVariantModel?.sharesTable === false &&
-      !readsRows(relation)
-    ) {
-      throw ownTableVariantRowsError(location, name, relation);
-    }
     const page = entry[CONNECTION_PAGE];
     if (page && compilation.mode === 'field') {
       return page(model, relation, name, compilation.field);
@@ -361,8 +338,6 @@ function compileSelect(
             ...compilation,
             location: `${location}.${name}`,
             at: `${at}${name}.`,
-            // The rows of a nested `select` are read only through its parent's.
-            readsRows: readsRows && (() => false),
           }),
           ({ selection, refs }) => ({
             selection: { ...selection, columns: plans ? selection.columns : null, args: rowArgs },
@@ -441,13 +416,12 @@ export function compileTypeSelect(contract: AnyContract, split: SplitSelect, mod
   ).selection;
 }
 
-/** Checks a static `select` at build: variant rows' readers, entry types and orderable columns. */
+/** Checks a static `select` at build: entry types and orderable columns. */
 export function checkStaticSelect(
   config: PrismaConfig,
   split: SplitSelect,
   model: PrismaModel,
   location: string,
-  readsRows: (relation: PrismaRelation) => boolean,
 ): readonly LoadRef[] {
   const { contract, context } = config;
   return (
@@ -457,7 +431,6 @@ export function checkStaticSelect(
       context,
       at: '',
       location,
-      readsRows,
     }) as Compiled
   ).refs;
 }
@@ -500,21 +473,6 @@ export function compileFieldSelect(
           returnModelKey,
           typeOf,
           at: '',
-          // An interface or union reads the rows before any field reloads them.
-          readsRows: split
-            ? undefined
-            : (relation) =>
-                returnsRelationRowsAs(
-                  relation,
-                  isObjectType(returnType)
-                    ? 'Object'
-                    : isInterfaceType(returnType)
-                      ? 'Interface'
-                      : 'Other',
-                  returnModelKey === undefined
-                    ? undefined
-                    : getModel(config.contract, returnModelKey),
-                ),
         }),
         ({ selection, refs }) => {
           record(position, fieldLoads(model, refs));

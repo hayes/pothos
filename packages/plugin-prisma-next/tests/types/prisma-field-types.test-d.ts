@@ -141,7 +141,7 @@ builder.mutationType({
     renameUser: t.prismaField({
       type: 'User',
       nullable: true,
-      resolve: (users) => users.where({ id: 'u' }).update({ firstName: 'C' }),
+      resolve: (users) => users.where({ id: 'u' }).updateFirst({ firstName: 'C' }),
     }),
     upsertUser: t.prismaField({
       type: 'User',
@@ -154,7 +154,7 @@ builder.mutationType({
     deleteUser: t.prismaField({
       type: 'User',
       nullable: true,
-      resolve: (users) => users.where({ id: 'u' }).delete(),
+      resolve: (users) => users.where({ id: 'u' }).deleteFirst(),
     }),
     // A row the ORM writes without the planned collection lacks the planned-row brand.
     unplanned: t.prismaField({
@@ -194,7 +194,7 @@ builder.mutationType({
       input: { firstName: t.input.string({ required: true }) },
       resolve: (users, _root, args, ctx) => {
         expectTypeOf(args.input.firstName).toEqualTypeOf<string>();
-        return users.where({ id: ctx.userId }).update({ firstName: args.input.firstName });
+        return users.where({ id: ctx.userId }).updateFirst({ firstName: args.input.firstName });
       },
     }),
     // @ts-expect-error `collection` and `resolve` can't both be set
@@ -219,16 +219,59 @@ inheritance.prismaObject('Feature', {
   interfaces: [task],
   fields: (t) => ({ id: t.exposeID('id') }),
 });
-// A relation loads a variant through its own collection, so its shorthand takes the variant's columns.
+// A relation to a variant is filtered and ordered by the variant's columns and its base's.
 inheritance.prismaObject('User', {
   fields: (t) => ({
+    ownAndBase: t.relation('championed', {
+      query: { where: { title: 'x', priority: 5 }, orderBy: { title: 'asc', priority: 'desc' } },
+    }),
+    ownAndBaseCallbacks: t.relation('championed', {
+      query: {
+        where: (feature, { fns }) => fns.and(feature.title.eq('x'), feature.priority.gt(1)),
+        orderBy: [(feature) => feature.title.asc(), (feature) => feature.priority.desc()],
+      },
+    }),
+    ownAndBasePage: t.relatedConnection('championed', {
+      query: { where: (feature) => feature.owner.some(), orderBy: { title: 'asc' } },
+    }),
+    ownAndBaseCount: t.relationCount('championed', {
+      query: { where: (feature) => feature.title.eq('x') },
+    }),
+    ownAndBaseAggregate: t.string({
+      nullable: true,
+      select: {
+        championed: (features) => ({
+          top: features.where((feature) => feature.title.eq('x')).max('priority'),
+          lastTitle: features.max('title'),
+        }),
+      },
+      resolve: (user) => {
+        expectTypeOf(user.top).toEqualTypeOf<number | null>();
+        return user.lastTitle;
+      },
+    }),
+    otherWhere: t.relation('championed', {
+      // @ts-expect-error `severity` is a column of another variant
+      query: { where: { severity: 'high' } },
+    }),
+    otherPredicate: t.relation('championed', {
+      // @ts-expect-error `severity` is a column of another variant
+      query: { where: (feature) => feature.severity.eq('high') },
+    }),
+    otherOrder: t.relation('championed', {
+      // @ts-expect-error `severity` is a column of another variant
+      query: { orderBy: { severity: 'asc' } },
+    }),
+    otherCount: t.relationCount('championed', {
+      // @ts-expect-error `severity` is a column of another variant
+      query: { where: { severity: 'high' } },
+    }),
     highReviews: t.relation('reviews', { query: { where: { severity: 'high' } } }),
     highReviewCount: t.relationCount('reviews', { query: { where: { severity: 'high' } } }),
     highReviewPage: t.relatedConnection('reviews', { query: { where: { severity: 'high' } } }),
   }),
 });
-// A relation narrowed to a variant by `type` loads through the base's collection, as a root field of
-// the variant does: its predicate and `orderBy` take the variant's columns, its shorthand the base's.
+// So is a relation narrowed to a variant by `type`.
 inheritance.prismaObjectFields('User', (t) => ({
   highBugs: t.relation('tasks', {
     type: 'Bug',
@@ -245,8 +288,9 @@ inheritance.prismaObjectFields('User', (t) => ({
     // @ts-expect-error a query callback returns a query, not a refinement of the collection
     query: () => (bugs) => bugs.where((bug) => bug.severity.eq('high')),
   }),
-  // @ts-expect-error `severity` is a column of the variant, not of the base
   shorthandBugs: t.relation('tasks', { type: 'Bug', query: { where: { severity: 'high' } } }),
+  // @ts-expect-error `priority` is a column of another variant
+  featureWhere: t.relation('tasks', { type: 'Bug', query: { where: { priority: 1 } } }),
   // @ts-expect-error `priority` is a column of another variant
   featureOrder: t.relation('tasks', { type: 'Bug', query: { orderBy: { priority: 'asc' } } }),
   bugPage: t.relatedConnection('tasks', {
@@ -255,7 +299,10 @@ inheritance.prismaObjectFields('User', (t) => ({
   }),
   shorthandBugPage: t.relatedConnection('tasks', {
     type: 'Bug',
-    // @ts-expect-error `severity` is a column of the variant, not of the base
+    query: { where: { severity: 'high' } },
+  }),
+  taskWhere: t.relation('tasks', {
+    // @ts-expect-error `severity` is a column of a variant
     query: { where: { severity: 'high' } },
   }),
   taskOrder: t.relation('tasks', {
@@ -279,18 +326,18 @@ inheritance.queryType({
     }),
     tasks: t.prismaField({ type: ['Task'], resolve: (tasks) => tasks.all() }),
     allBugs: t.prismaField({ type: ['Bug'] }),
-    // A variant's rows load through its base, whose shorthand filter has only the base's columns.
+    // A variant's rows are filtered by its own columns and its base's.
     highBugs: t.prismaField({
       type: ['Bug'],
       query: { where: (bug) => bug.severity.eq('high') },
     }),
     titledBugs: t.prismaField({ type: ['Bug'], query: { where: { title: 'x' } } }),
-    // @ts-expect-error `severity` is a column of the variant, not of the base
     shorthandBugs: t.prismaField({ type: ['Bug'], query: { where: { severity: 'high' } } }),
+    // @ts-expect-error `priority` is a column of another variant
+    featureBugs: t.prismaField({ type: ['Bug'], query: { where: { priority: 1 } } }),
     bugPage: t.prismaConnection({
       type: 'Bug',
-      // @ts-expect-error `severity` is a column of the variant, not of the base
-      query: { where: { severity: 'high' } },
+      query: { where: { severity: 'high', title: 'x' } },
     }),
     highBugPage: t.prismaConnection({
       type: 'Bug',
@@ -298,6 +345,35 @@ inheritance.queryType({
     }),
     // @ts-expect-error rows of another variant
     features: t.prismaField({ type: ['Feature'], resolve: (_bugs) => bugRows }),
+  }),
+});
+// Narrowing to a variant isn't a filter: Prisma refuses to write every row of one.
+inheritance.mutationType({
+  fields: (t) => ({
+    // @ts-expect-error `updateAll` needs a `where`
+    updateAll: t.prismaField({ type: ['Bug'], resolve: (bugs) => bugs.updateAll({ title: 'x' }) }),
+    updateFirst: t.prismaField({
+      type: 'Bug',
+      nullable: true,
+      // @ts-expect-error `updateFirst` needs a `where`
+      resolve: (bugs) => bugs.updateFirst({ title: 'x' }),
+    }),
+    // @ts-expect-error `deleteFirst` needs a `where`
+    deleteFirst: t.prismaField({ type: 'Bug', nullable: true, resolve: (b) => b.deleteFirst() }),
+    updateFiltered: t.prismaField({
+      type: ['Bug'],
+      resolve: (bugs) => bugs.where({ id: 't1' }).updateAll({ title: 'x' }),
+    }),
+    updateFirstFiltered: t.prismaField({
+      type: 'Bug',
+      nullable: true,
+      resolve: (bugs) => bugs.where({ id: 't1' }).updateFirst({ severity: 'low' }),
+    }),
+    deleteFirstFiltered: t.prismaField({
+      type: 'Bug',
+      nullable: true,
+      resolve: (bugs) => bugs.where((bug) => bug.severity.eq('low')).deleteFirst(),
+    }),
   }),
 });
 declare const bugRows: Promise<{ id: string; type: 'bug' }[] & PlannedRowBrand<'Bug'>[]>;

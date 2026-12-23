@@ -135,8 +135,7 @@ const inheritanceDb = createSqliteRuntime(
 );
 afterAll(() => inheritanceDb.cleanup());
 
-// `User.reviews` targets the variant model Bug, whose rows load through `orm.Bug`. It can't include
-// Task's relations, such as `owner`, so scope-auth's checks reload the rows with them.
+// `User.reviews` targets the variant model Bug, whose rows load with Task's relations.
 function createVariantSchema(seen: unknown[], ownerSelectedOn: 'Bug' | 'Task') {
   const builder = new SchemaBuilder<{
     PrismaContract: InheritanceContract;
@@ -194,8 +193,7 @@ describe('rows of a relation to a variant model with ScopeAuthPlugin listed firs
       ['t2', 'b@example.com'],
       ['t1', 'a@example.com'],
     ]);
-    // The users with their reviews, and one batch loading every review's owner.
-    expect(statements).toHaveLength(2);
+    expect(statements).toHaveLength(1);
   });
 
   it('still resolves the relation as a field of the rows', async () => {
@@ -218,9 +216,8 @@ describe('rows of a relation to a variant model with ScopeAuthPlugin listed firs
   });
 });
 
-// `Note.feature` is a to-one relation targeting the variant model Feature, whose rows load through
-// `orm.Feature`, which reads only the feature table, so it can't read Task's columns or include its
-// relations.
+// `Note.feature` is a to-one relation targeting the variant model Feature, whose rows load with Task's
+// columns and relations.
 function createToOneVariantSchema(seen: unknown[]) {
   const builder = new SchemaBuilder<{
     PrismaContract: InheritanceContract;
@@ -279,7 +276,6 @@ describe('a to-one relation to a variant model with a table of its own', () => {
       ],
     });
     expect(seen).toEqual([['t3', 'feat1', 'a@example.com']]);
-    // The notes with their features, and one batch loading Task's columns and relations.
-    expect(statements).toHaveLength(2);
+    expect(statements).toHaveLength(1);
   });
 });

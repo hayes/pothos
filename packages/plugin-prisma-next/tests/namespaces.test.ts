@@ -12,7 +12,7 @@ import type { Contract } from './namespaces/contract';
 const contract = loadPostgresContract<Contract>(
   new URL('./namespaces/contract.json', import.meta.url),
 );
-const client = postgres({ contract, url, verifyMarker: false });
+const client = postgres({ contract, url, verifyContractSignature: false });
 const raw = new Client({ connectionString: url });
 const rawInheritance = new Client({ connectionString: url });
 const { nsa, nsb } = client.orm;
@@ -145,7 +145,11 @@ describe('models sharing a name across namespaces', () => {
 const inheritanceContract = loadPostgresContract<InheritanceContract>(
   new URL('./inheritance-namespaces/contract.json', import.meta.url),
 );
-const inheritanceClient = postgres({ contract: inheritanceContract, url, verifyMarker: false });
+const inheritanceClient = postgres({
+  contract: inheritanceContract,
+  url,
+  verifyContractSignature: false,
+});
 const { inha, inhb } = inheritanceClient.orm;
 
 function createInheritanceSchema(bugName?: string) {

@@ -17,11 +17,11 @@ import type { PrismaObjectRef } from './object-ref.js';
 import type { PrismaObjectFieldBuilder as InternalPrismaObjectFieldBuilder } from './prisma-field-builder.js';
 import type { ResolverCollection } from './types/collections.js';
 import type {
+  ConnectionQueryLiteral,
   ConnectionResultShape,
   DefaultEdgesNullability,
   DefaultNodeNullability,
   PrismaConnectionFieldOptions,
-  RootConnectionQueryLiteral,
   ShapeFromConnection,
 } from './types/connections.js';
 import type {
@@ -347,7 +347,7 @@ declare global {
             const ConnectionInterfaces extends InterfaceParam<Types>[] = [],
             const EdgeInterfaces extends InterfaceParam<Types>[] = [],
             M extends ModelKey<Types> = ParamToModelKey<Types, Param>,
-            QueryLiteral extends RootConnectionQueryLiteral<Types, M> = RootConnectionQueryLiteral<
+            QueryLiteral extends ConnectionQueryLiteral<Types, M> = ConnectionQueryLiteral<
               Types,
               M
             >,

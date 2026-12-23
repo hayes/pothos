@@ -262,7 +262,7 @@ builder.mutationType({
           info,
           path: ['post'],
         });
-        return { post: await posts.update({ title: 'Renamed' }) };
+        return { post: await posts.updateFirst({ title: 'Renamed' }) };
       },
     }),
     retitlePayload: t.field({
@@ -274,14 +274,14 @@ builder.mutationType({
           info,
           path: ['post'],
         });
-        return { post: await posts.update({ title: 'Renamed' }) };
+        return { post: await posts.updateFirst({ title: 'Renamed' }) };
       },
     }),
     unplannedPayload: t.field({
       type: RenamePostPayload,
       // @ts-expect-error a row the ORM returns without collectionFromInfo lacks the select's `author`
       resolve: async () => ({
-        post: await client.orm.Post.where({ id: 'p' }).update({ title: 'x' }),
+        post: await client.orm.Post.where({ id: 'p' }).updateFirst({ title: 'x' }),
       }),
     }),
     renamePost: t.field({
@@ -293,7 +293,7 @@ builder.mutationType({
           context,
           info,
         });
-        return posts.update({ title: 'Renamed' });
+        return posts.updateFirst({ title: 'Renamed' });
       },
     }),
     firstPost: t.field({

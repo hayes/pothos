@@ -11,9 +11,7 @@ import PrismaNextPlugin, {
   prismaConnectionHelpers,
   type RelationOrderBy,
 } from '../../src';
-import type { TotalCountFlag } from '../../src/types/aggregates';
 import type { Contract } from '../fixtures/sample-contract';
-import type { Contract as MysqlContract } from '../mysql/contract';
 import type { Contract as PostgresContract } from '../postgres/contract';
 
 type Types = PothosSchemaTypes.ExtendDefaultTypes<{ PrismaContract: Contract }>;
@@ -319,10 +317,6 @@ expectTypeOf<
 expectTypeOf<
   Extract<NonNullable<RelationOrderBy<Types, 'Post'>['score']>, object>['nulls']
 >().toEqualTypeOf<'first' | 'last' | undefined>();
-// `totalCount: true` needs a target with aggregates, which MySQL lacks.
-type MysqlTypes = PothosSchemaTypes.ExtendDefaultTypes<{ PrismaContract: MysqlContract }>;
-expectTypeOf<true>().not.toExtend<TotalCountFlag<MysqlTypes>>();
-expectTypeOf<false>().toExtend<TotalCountFlag<MysqlTypes>>();
 // Bytes columns aren't orderable, so they aren't keys of the declaration.
 type EntryTypes = PothosSchemaTypes.ExtendDefaultTypes<{ PrismaContract: PostgresContract }>;
 expectTypeOf<

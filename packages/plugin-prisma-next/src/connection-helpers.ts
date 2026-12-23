@@ -7,8 +7,7 @@ import {
 } from '@pothos/core';
 import type { GraphQLResolveInfo } from 'graphql';
 import type { PrismaInterfaceRef } from './interface-ref.js';
-import type { PlannedRowBrand, PrismaObjectRef } from './object-ref.js';
-import type { TotalCountFlag } from './types/aggregates.js';
+import type { PrismaObjectRef } from './object-ref.js';
 import type { ResolverCollection, UnorderedCollection } from './types/collections.js';
 import type {
   ConnectionPagingOptions,
@@ -23,7 +22,6 @@ import type {
   PlannedRow,
   RelationKeys,
   Row,
-  WholeRelationRow,
 } from './types/models.js';
 import type { DefaultRelationNullable, IsToMany, RelatedModel } from './types/relations.js';
 import type { ConnectionPageEntry, NodeSelection } from './types/selections.js';
@@ -113,11 +111,9 @@ type WholeRelation<
   K extends RelationKeys<Types, M>,
 > =
   IsToMany<Types, M, K> extends true
-    ? readonly (WholeRelationRow<Types, RelatedModel<Types, M, K>> &
-        PlannedRowBrand<RelatedModel<Types, M, K>>)[]
+    ? readonly LoadedRow<Types, RelatedModel<Types, M, K>>[]
     :
-        | (WholeRelationRow<Types, RelatedModel<Types, M, K>> &
-            PlannedRowBrand<RelatedModel<Types, M, K>>)
+        | LoadedRow<Types, RelatedModel<Types, M, K>>
         | (DefaultRelationNullable<Types, M, K> extends true ? null : never);
 
 /**
@@ -231,7 +227,7 @@ export interface PrismaConnectionHelperOptions<
 > extends Pick<ConnectionPagingOptions<Types, unknown, Args>, 'defaultSize' | 'maxSize'> {
   args?: Args | ((t: PothosSchemaTypes.InputFieldBuilder<Types, 'Arg'>) => Args);
   /** Counts the rows that match `query` when the connection's `totalCount` is selected. */
-  totalCount?: TotalCountFlag<Types>;
+  totalCount?: boolean;
   /** Filters and orders the relation, like `t.relatedConnection`'s `query`. */
   query?: ConnectionQueryOption<Types, M, Args, QueryLiteral>;
   /**
@@ -321,11 +317,11 @@ export function prismaConnectionHelpers<
     const beneath = refs.length ? fieldLoads(model, refs) : undefined;
     const own: PrismaSelection = {
       ...seed,
-      columns: [...(seed.columns ?? []), ...selected.columns, ...model.identity],
+      columns: [...new Set([...(seed.columns ?? []), ...selected.columns, ...model.identity])],
       relations,
     };
     if (nodeRelation) {
-      // Seeded with the relation's narrowing, so it leaves out what a variant model can't load.
+      // Seeded with the relation's narrowing, so the relations a variant declares can load.
       const nodeSeed: PrismaSelection = { args: relationArgs(model.relations[nodeRelation]!) };
       return completeValue(nodes(nodeSeed), (planned) => ({
         selection: { ...own, relations: { ...relations, [nodeRelation]: planned } },

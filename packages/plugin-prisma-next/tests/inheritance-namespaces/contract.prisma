@@ -1,4 +1,9 @@
 // use prisma-8
+capabilities {
+  +postgres15
+  +postgresDriver
+}
+
 
 // Two hierarchies sharing model names across namespaces, and a variant in another namespace.
 namespace inha {

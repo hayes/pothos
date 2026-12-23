@@ -36,9 +36,10 @@ describe('type cost', () => {
   it('checks a connection collection against its own model', { timeout: 120_000 }, () => {
     const builder = typeCount('tsconfig.relay-builder.json');
 
-    // About 5,000 types each for eight connections and eight `load` calls, and 23,000 to 29,000
-    // when each collection is checked against every model's collections.
+    // About 5,000 types for eight connections, and 23,000 to 29,000 when each collection is checked
+    // against every model's collections. Eight `load` calls take about 15,000: the first resolves
+    // the ORM's collection type for about 14,000, and each further call adds about 100.
     expect(typeCount('tsconfig.connections.json') - builder).toBeLessThan(12_000);
-    expect(typeCount('tsconfig.loads.json') - builder).toBeLessThan(12_000);
+    expect(typeCount('tsconfig.loads.json') - builder).toBeLessThan(18_000);
   });
 });

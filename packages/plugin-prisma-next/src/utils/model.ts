@@ -1,13 +1,13 @@
 import { PothosSchemaError } from '@pothos/core';
 import { resolveStorageTable } from '@prisma/orm-family-sql/contract/resolve-storage-table';
 import type { AnyContract } from '../types/models.js';
+import type { FieldCodecs } from './codecs.js';
 import {
   modelDiscriminator,
   relatedModelKey,
   resolveContractModel,
   rootModelKey,
   variantOf,
-  variantTableFields,
 } from './contract.js';
 
 export interface PrismaRelation {
@@ -16,15 +16,8 @@ export interface PrismaRelation {
   readonly target: PrismaModel;
   /** The variant that declares the relation. It can only be included after `.variant(value)`. */
   readonly declaredByVariant?: string;
-  /**
-   * The ORM loads a variant model's rows through its own accessor, which lacks the base's
-   * relations and, sharing the base's table, isn't filtered by the discriminator.
-   */
-  readonly targetVariantModel?: {
-    readonly field: string;
-    readonly value: string;
-    readonly sharesTable: boolean;
-  };
+  /** The variant the relation targets, which the ORM narrows its rows to. */
+  readonly targetVariant?: string;
 }
 
 export interface PrismaModel {
@@ -33,11 +26,12 @@ export interface PrismaModel {
   readonly relations: Record<string, PrismaRelation>;
   /** Relation names several variants declare, which a query level can't hold, so none load. */
   readonly sharedVariantRelations: ReadonlySet<string>;
+  /** The columns of the base and of every variant. */
   readonly columns: ReadonlySet<string>;
+  /** The columns of the base and of one variant, by the variant's discriminator value. */
+  readonly variantColumns: ReadonlyMap<string, ReadonlySet<string>>;
   /** The first identity, which variants share. Empty for a model without one. */
   readonly identity: readonly string[];
-  /** The columns each multi-table variant's own accessor reads, by discriminator value. */
-  readonly variantTableColumns: ReadonlyMap<string, ReadonlySet<string>>;
 }
 
 export function sharedVariantRelationError(owner: string, name: string, model: PrismaModel) {
@@ -46,41 +40,10 @@ export function sharedVariantRelationError(owner: string, name: string, model: P
   );
 }
 
-export function ownTableVariantRowsError(
-  location: string,
-  name: string,
-  { targetModel }: PrismaRelation,
-) {
-  return new PothosSchemaError(
-    `${location}: relation '${name}' loads the separate table of variant '${targetModel}', without base columns. Return its rows through a matching prismaObject or prismaInterface.`,
+function columnsOf(contract: AnyContract, modelKeys: readonly string[]): ReadonlySet<string> {
+  return new Set(
+    modelKeys.flatMap((key) => Object.keys(resolveContractModel(contract, key)?.fields ?? {})),
   );
-}
-
-/**
- * Own-table variant rows lack base columns. Model-backed object and interface types reload
- * missing prerequisites before fields, auth checks and type resolution; other abstract types do not.
- */
-export function returnsRelationRowsAs(
-  relation: PrismaRelation,
-  kind: string,
-  model: PrismaModel | undefined,
-) {
-  return (
-    relation.targetVariantModel?.sharesTable !== false ||
-    ((kind === 'Object' || kind === 'Interface') && model === relation.target)
-  );
-}
-
-function buildColumnSet(contract: AnyContract, modelKey: string): ReadonlySet<string> {
-  const fields = resolveContractModel(contract, modelKey)?.fields ?? {};
-  // A base collection also selects its variants' columns.
-  const variants = modelDiscriminator(contract, modelKey)?.variants ?? [];
-  return new Set([
-    ...Object.keys(fields),
-    ...variants.flatMap(({ key }) =>
-      Object.keys(resolveContractModel(contract, key)?.fields ?? {}),
-    ),
-  ]);
 }
 
 /** Non-null primary and unique keys, primary first. Undefined without SQL storage. */
@@ -118,28 +81,14 @@ export function getModelIdentities(
   return identities;
 }
 
-/**
- * Timestamp codecs that read as a `Date`, with their default precision. Codecs don't expose the
- * type they read as, so these are listed by id.
- */
-const DATE_CODEC_DEFAULT_PRECISION = new Map([
-  ['pg/timestamptz-date@1', 6],
-  ['pg/timestamp-date@1', 6],
-  ['mysql/datetime@1', 0],
-]);
-
 /** A timestamp finer than milliseconds comes back from a `Date` changed, so can't be a cursor. */
 export function truncatedDateProblem(
-  contract: AnyContract,
+  codecs: FieldCodecs,
   modelKey: string,
   field: string,
 ): string | undefined {
-  const type = resolveContractModel(contract, modelKey)?.fields[field]?.type as
-    | { codecId?: string; typeParams?: { precision?: number } }
-    | undefined;
-  const defaultPrecision = DATE_CODEC_DEFAULT_PRECISION.get(type?.codecId ?? '');
-  return defaultPrecision !== undefined && (type?.typeParams?.precision ?? defaultPrecision) > 3
-    ? `'${modelKey}.${field}' is a timestamp with more than millisecond precision, but it is read as a JavaScript Date, which only keeps milliseconds. Declare it with a precision of 3 or less, or with a codec that reads a Temporal value, such as TimestamptzTemporal`
+  return codecs(field).truncatesTime
+    ? `'${modelKey}.${field}' is a timestamp that can hold more than milliseconds, but it is read as a JavaScript Date, which can't. Declare it with a precision of 3 or less, or with a type that reads a Temporal value, such as DateTime(as: temporal)`
     : undefined;
 }
 
@@ -163,23 +112,21 @@ export function getModel(contract: AnyContract, key: string): PrismaModel {
   if (!model) {
     const relations: Record<string, PrismaRelation> = {};
     const sharedVariantRelations = new Set<string>();
+    const variants = modelDiscriminator(contract, root)?.variants ?? [];
     let identity: readonly string[] | undefined;
 
     model = {
       key: root,
       relations,
       sharedVariantRelations,
-      columns: buildColumnSet(contract, root),
+      columns: columnsOf(contract, [root, ...variants.map(({ key }) => key)]),
+      variantColumns: new Map(
+        variants.map(({ key, value }) => [value, columnsOf(contract, [root, key])]),
+      ),
       get identity() {
         identity ??= getModelIdentities(contract, root)?.[0] ?? [];
         return identity;
       },
-      variantTableColumns: new Map(
-        (modelDiscriminator(contract, root)?.variants ?? []).flatMap(({ key, value }) => {
-          const fields = variantTableFields(contract, key);
-          return fields ? [[value, new Set(fields)] as const] : [];
-        }),
-      ),
     };
     // Registered before its relations resolve, so a cycle finds it.
     models.set(root, model);
@@ -195,28 +142,20 @@ export function getModel(contract: AnyContract, key: string): PrismaModel {
           continue;
         }
         const targetModel = relatedModelKey(contract, relation.to)!;
-        const targetVariant = variantOf(contract, targetModel);
+        const targetVariant = variantOf(contract, targetModel)?.value;
         relations[relationName] = {
           // orm-client resolves N:M junctions itself, so they include like any to-many relation.
           isToMany: relation.cardinality === '1:N' || relation.cardinality === 'N:M',
           targetModel,
           target: getModel(contract, targetModel),
           ...(variant === undefined ? {} : { declaredByVariant: variant }),
-          ...(targetVariant
-            ? {
-                targetVariantModel: {
-                  field: targetVariant.field,
-                  value: targetVariant.value,
-                  sharesTable: targetVariant.sharesTable,
-                },
-              }
-            : {}),
+          ...(targetVariant === undefined ? {} : { targetVariant }),
         };
       }
     };
 
     addRelations(root);
-    for (const { key: variant, value } of modelDiscriminator(contract, root)?.variants ?? []) {
+    for (const { key: variant, value } of variants) {
       addRelations(variant, value);
     }
     for (const relationName of sharedVariantRelations) {

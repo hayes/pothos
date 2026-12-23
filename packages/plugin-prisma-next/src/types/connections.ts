@@ -12,18 +12,11 @@ import type {
 import type { GraphQLResolveInfo } from 'graphql';
 import type { PrismaInterfaceRef } from '../interface-ref.js';
 import type { PrismaObjectRef } from '../object-ref.js';
-import type { TotalCountFlag } from './aggregates.js';
 import type { ResolverCollection, UnorderedCollection } from './collections.js';
 import type { RootResolveParent } from './fields.js';
 import type { ModelKey, ObjectBaseShape, RelationKeys, Row } from './models.js';
 import type { RelationOrderBy } from './order-by.js';
-import type {
-  QueryOption,
-  RelatedModel,
-  RelationTypeModel,
-  RelationWhere,
-  RootWhere,
-} from './relations.js';
+import type { QueryOption, RelatedModel, RelationTypeModel, RelationWhere } from './relations.js';
 
 /**
  * A connection's `query`: `where` filters the rows and `orderBy` orders them before paging. The
@@ -35,12 +28,6 @@ import type {
 // `RelationPredicate`, which costs about 100 ms in each file with a connection.
 export type ConnectionQueryLiteral<Types extends SchemaTypes, M extends ModelKey<Types>> = {
   where?: RelationWhere<Types, M>;
-  orderBy?: RelationOrderBy<Types, M>;
-};
-
-/** A `prismaConnection`'s `query`, whose `where` is a {@link RootWhere}. */
-export type RootConnectionQueryLiteral<Types extends SchemaTypes, M extends ModelKey<Types>> = {
-  where?: RootWhere<Types, M>;
   orderBy?: RelationOrderBy<Types, M>;
 };
 
@@ -75,7 +62,7 @@ export type ConnectionPagingOptions<
   maxSize?: SizeOption<Types, Args>;
   args?: Args;
   totalCount?:
-    | TotalCountFlag<Types>
+    | boolean
     | ((
         parent: ParentShape,
         args: InputShapeFromFields<Args> & PothosSchemaTypes.DefaultConnectionArguments,
@@ -150,21 +137,6 @@ export type PrismaConnectionFieldOptions<
     >;
   };
 
-/**
- * A related connection's `query`. Rows narrowed to a variant, `TypeModel`, take its columns as a
- * `prismaConnection` of the variant does.
- */
-export type RelatedConnectionQueryLiteral<
-  Types extends SchemaTypes,
-  RelatedModel extends ModelKey<Types>,
-  TypeModel extends ModelKey<Types>,
-> = {
-  where?: [TypeModel] extends [RelatedModel]
-    ? RelationWhere<Types, TypeModel>
-    : RootWhere<Types, TypeModel>;
-  orderBy?: RelationOrderBy<Types, TypeModel>;
-};
-
 export type PrismaRelatedConnectionOptions<
   Types extends SchemaTypes,
   ParentModel extends ModelKey<Types>,
@@ -178,11 +150,7 @@ export type PrismaRelatedConnectionOptions<
     ParentModel,
     RelName
   >,
-  QueryLiteral = RelatedConnectionQueryLiteral<
-    Types,
-    RelatedModel<Types, ParentModel, RelName>,
-    TypeModel
-  >,
+  QueryLiteral = ConnectionQueryLiteral<Types, TypeModel>,
   EdgeNullability extends FieldNullability<[unknown]> = DefaultEdgesNullability<Types>,
   NodeNullability extends boolean = DefaultNodeNullability<Types>,
 > = Omit<

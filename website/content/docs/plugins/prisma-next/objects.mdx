@@ -154,7 +154,7 @@ builder.mutationType({
         firstName: t.arg.string({ required: true }),
       },
       resolve: (users, _root, args) =>
-        users.where({ id: String(args.id) }).update({ firstName: args.firstName }),
+        users.where({ id: String(args.id) }).updateFirst({ firstName: args.firstName }),
     }),
   }),
 });
@@ -187,7 +187,7 @@ builder.mutationField('renameUser', (t) =>
         info,
         path: ['user'],
       });
-      return { user: await users.update({ firstName: args.firstName }) };
+      return { user: await users.updateFirst({ firstName: args.firstName }) };
     },
   }),
 );
@@ -217,7 +217,7 @@ builder.mutationField('updateFirstName', (t) =>
       firstName: t.input.string({ required: true }),
     },
     resolve: (users, _root, args) =>
-      users.where({ id: String(args.input.id) }).update({ firstName: args.input.firstName }),
+      users.where({ id: String(args.input.id) }).updateFirst({ firstName: args.input.firstName }),
   }),
 );
 ```

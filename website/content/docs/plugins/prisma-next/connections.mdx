@@ -83,8 +83,8 @@ Cursors contain the values of the ordered columns and clients can read them, so 
 columns clients shouldn't see.
 
 A timestamp read as a JavaScript `Date` only keeps milliseconds, so you can't order by one with a
-precision above 3. A plain `DateTime` is fine. On PostgreSQL, use `TimestamptzTemporal` for more
-precise timestamps.
+precision above 3. A plain `DateTime` is fine. Use `DateTime(as: temporal)` for more precise
+timestamps.
 
 An invalid `orderBy` in a `query` object throws when the schema is built. If a `query` function
 returns one, that request fails.
@@ -167,15 +167,15 @@ the model the field is on.
 `select` and `query` also receive the field's arguments and context. Add the helper's `args` to the
 field with `args: commenters.getArgs()`.
 
-To count the rows yourself, for example on MySQL where Prisma can't count them yet, pass the count
-to `resolve`: `commenters.resolve(rows, args, ctx, { totalCount })`.
+To count the rows yourself, pass the count to `resolve`:
+`commenters.resolve(rows, args, ctx, { totalCount })`.
 
 ### Load a page in your resolver
 
 On a root field, use `load` to page a Collection of the helper's model. It loads the page, along
-with whatever the query selects on the nodes, in one statement, and the count when `totalCount` is
-selected. The Collection has the same restrictions as a `t.prismaConnection`'s `collection`. Pass
-the rows to `resolve`. With `resolveNode`, each edge also has its row, so edge fields can read it:
+with whatever the query selects on the nodes, and the count when `totalCount` is selected. The
+Collection has the same restrictions as a `t.prismaConnection`'s `collection`. Pass the rows to
+`resolve`. With `resolveNode`, each edge also has its row, so edge fields can read it:
 
 ```ts
 builder.queryField('postCommenters', (t) =>

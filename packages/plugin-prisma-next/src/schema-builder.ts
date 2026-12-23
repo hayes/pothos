@@ -236,7 +236,7 @@ schemaBuilderProto.prismaNode = function prismaNode<
     );
   }
   const truncated = idFields
-    .map((field) => truncatedDateProblem(contract, nodeModelKey, field))
+    .map((field) => truncatedDateProblem(config.codecs(nodeModelKey), nodeModelKey, field))
     .find(Boolean);
   if (truncated) {
     throw new PothosSchemaError(

@@ -6,20 +6,17 @@ description: Setting up the Prisma ORM 8 plugin
 ## Install
 
 Set up Prisma ORM 8 and your contract with the
-[Prisma ORM documentation](https://www.prisma.io/docs/orm), then install the plugin with its Prisma
-peers:
+[Prisma ORM documentation](https://www.prisma.io/docs/orm), then install the plugin:
 
 ```package-install
-npm install --save @pothos/core @pothos/plugin-prisma-next graphql @prisma/orm-family-sql@8.0.0-rc.23 @prisma/orm-framework@8.0.0-rc.23
+npm install --save @pothos/core @pothos/plugin-prisma-next graphql
 ```
 
-The plugin targets Prisma ORM `8.0.0-rc.23` exactly. Install every `@prisma/orm-*` package,
-including the one for your database (such as `@prisma/orm-postgres`), at that version. Two copies
-of the same package won't work together. The database packages need `temporal-polyfill`. npm and
-pnpm install it automatically, but with Yarn you have to add it yourself.
+The plugin targets Prisma ORM 8, from `8.0.1`. Keep every `@prisma/orm-*` package on the same
+release, since two copies of one don't work together.
 
-Requires Node.js 22.20+ or 24.7+. This plugin and
-`@pothos/plugin-prisma` can't be used in the same program.
+Requires Node.js 22.20+ or 24.11+. This plugin and `@pothos/plugin-prisma` can't be used in the same
+program.
 If you use [`@pothos/plugin-scope-auth`](/docs/plugins/scope-auth), it needs to be 4.3.0 or newer.
 
 ## Configure the builder
@@ -75,8 +72,8 @@ This example uses PostgreSQL:
 
 - The client groups models by schema (`db.orm.public.Post`). The plugin chooses that Collection
   automatically for the field above.
-- SQLite and MySQL work the same way with their own Prisma packages. Their clients don't group
-  models, and the rest of these docs use that shorter form, `db.orm.Post`.
+- SQLite, MySQL and MariaDB work the same way with their own Prisma packages. Their clients don't
+  group models, and the rest of these docs use that shorter form, `db.orm.Post`.
 
 Pass a context object, such as `contextValue: {}`, when you execute an operation. The plugin keeps
 per-request state on it.
@@ -136,8 +133,10 @@ This only adds types. You still need Temporal at runtime, natively or from a pol
 
 ## Limitations
 
-- On MySQL, Prisma reads rows but can't write them, count them or run aggregates yet. MongoDB isn't
-  supported.
+- Prisma's PostgreSQL packages are stable. Its MySQL, MariaDB and SQLite packages are in Early
+  Access, so a later Prisma release may change them.
+- On MySQL and MariaDB, Prisma can't create or upsert a variant stored in its own table. MongoDB
+  isn't supported.
 - Clients see `Invalid ID.` or `Invalid cursor.` for a malformed ID or cursor, and the Relay
   plugin's `Invalid global ID: …` for an ID that isn't a global ID. If the plugin finds a problem
   in your configuration while running a request, the field fails with `Unexpected error.`. The

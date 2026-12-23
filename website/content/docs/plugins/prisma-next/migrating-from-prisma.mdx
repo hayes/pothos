@@ -17,6 +17,8 @@ Pothos generator output used by `@pothos/plugin-prisma`. Use one plugin per prog
 
 - `take` and `skip` are now `limit` and `offset`.
 - `where` and `orderBy` use Prisma ORM 8's shapes, not Prisma Client's.
+- An `undefined` value in a `where` throws instead of being ignored.
+- `Decimal` columns read as a `BigNumber`, except on SQLite, so `t.exposeString` doesn't accept them.
 - The `dmmf`, `exposeDescriptions` and `onUnusedQuery` plugin options are gone.
 - A `client` function also needs the base client's `context`. See
   [Plugin options](/docs/plugins/prisma-next/setup#plugin-options).
@@ -58,8 +60,8 @@ builder.queryField('me', (t) =>
 
 If you already compose a native ORM query, return it from `collection`, for example
 `collection: () => db.orm.Post.where({ published: 1 })` for published posts.
-For writes, `resolve` receives the selected ORM query and lets you call `create`, `update`, or
-`delete` on it. See [Mutations](/docs/plugins/prisma-next/objects#mutations) for complete examples and
+For writes, `resolve` receives the selected ORM query and lets you call `create`, `updateFirst`, or
+`deleteFirst` on it. See [Mutations](/docs/plugins/prisma-next/objects#mutations) for complete examples and
 [Transactions](/docs/plugins/prisma-next/transactions) for multi-step operations.
 
 Custom `t.field` resolvers that return database rows should use

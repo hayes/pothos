@@ -152,7 +152,7 @@ builder.prismaObject('nsa.Post', {
 });
 
 // Every generated namespace reference relocated, so default-namespace assumptions can't pass.
-type Relocate<T> = T extends '__unbound__'
+type Relocate<T> = T extends 'unbound'
   ? T extends NamespaceId
     ? 'tenant' & NamespaceId
     : 'tenant'
@@ -163,7 +163,7 @@ type Relocate<T> = T extends '__unbound__'
       : T extends (...args: never[]) => unknown
         ? T
         : T extends object
-          ? { [K in keyof T as K extends '__unbound__' ? 'tenant' : K]: Relocate<T[K]> }
+          ? { [K in keyof T as K extends 'unbound' ? 'tenant' : K]: Relocate<T[K]> }
           : T;
 type TenantContract = Relocate<SampleContract>;
 type TenantTypes = PothosSchemaTypes.ExtendDefaultTypes<{ PrismaContract: TenantContract }>;
@@ -262,6 +262,15 @@ sameValue.queryType({
     chores: t.prismaField({
       type: ['inhb.Chore'],
       collection: () => sameValueOrm.inha.Task.variant('chore'),
+    }),
+    filteredChores: t.prismaField({
+      type: ['inhb.Chore'],
+      query: { where: { title: 'x', note: 'y' }, orderBy: (chore) => chore.title.asc() },
+    }),
+    baseChores: t.prismaField({
+      type: ['inhb.Chore'],
+      // @ts-expect-error `label` is a column of the other namespace's `Task`
+      query: { where: { label: 'x' } },
     }),
   }),
 });

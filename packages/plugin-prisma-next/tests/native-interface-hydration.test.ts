@@ -182,7 +182,7 @@ it('hydrates a to-many variant relation returned as the base interface', async (
 it.each([
   'directFeatures',
   'pagedFeatures',
-])('hydrates %s before its custom resolveType', async (field) => {
+])('loads %s with what its custom resolveType reads', async (field) => {
   const { schema, observed } = createSchema(true);
   const nodes = '__typename title ... on FeatureView { priority }';
   const selection =
@@ -204,7 +204,7 @@ it.each([
       { stage, id: 't3', title: 'feat2', email: 'a@example.com' },
     ]);
   }
-  expect(result.statements).toHaveLength(3);
+  expect(result.statements).toHaveLength(1);
 });
 
 it('uses the caller transaction for interface hydration and preserves rollback', async () => {
@@ -212,7 +212,7 @@ it('uses the caller transaction for interface hydration and preserves rollback',
   const rollback = new Error('rollback native interface fixture');
   await expect(
     db.client.transaction(async (tx) => {
-      await tx.orm.Task.where({ id: 't2' }).update({ title: 'uncommitted' });
+      await tx.orm.Task.where({ id: 't2' }).updateFirst({ title: 'uncommitted' });
       const result = await run(
         schema,
         '{ notes { id selected { __typename title ... on Feature { priority ownerEmail } } } }',
@@ -238,7 +238,10 @@ it('uses the caller transaction for interface hydration and preserves rollback',
   expect((await db.orm.Task.where({ id: 't2' }).first())?.title).toBe('feat1');
 });
 
-it.each(['union', 'non-model interface'])('retains the separate-table guard for a %s', (kind) => {
+it.each([
+  'union',
+  'non-model interface',
+])('returns the rows of a separate-table variant as a %s', async (kind) => {
   const builder = new SchemaBuilder<{ PrismaContract: Contract; AuthScopes: { ok: boolean } }>({
     plugins: [ScopeAuthPlugin, PrismaNextPlugin],
     scopeAuth: { authScopes: () => ({ ok: true }) },
@@ -250,9 +253,12 @@ it.each(['union', 'non-model interface'])('retains the separate-table guard for 
   });
   const Feature = builder.prismaObject('Feature', {
     interfaces: [Loose],
-    fields: (t) => ({ priority: t.exposeInt('priority') }),
+    fields: (t) => ({ priority: t.exposeInt('priority'), title: t.exposeString('title') }),
   });
-  const Union = builder.unionType('LooseUnion', { types: [Feature] });
+  const Union = builder.unionType('LooseUnion', {
+    types: [Feature],
+    resolveType: () => 'Feature',
+  });
   builder.prismaObject('Note', {
     fields: (t) => ({
       selected: t.field({
@@ -264,7 +270,19 @@ it.each(['union', 'non-model interface'])('retains the separate-table guard for 
     }),
   });
   builder.queryType({ fields: (t) => ({ notes: t.prismaField({ type: ['Note'] }) }) });
-  expect(() => builder.toSchema()).toThrow(/loads the separate table of variant 'Feature'/);
+  const result = await run(
+    builder.toSchema(),
+    '{ notes { selected { ... on Feature { __typename title priority } } } }',
+  );
+  expect(result.errors).toBeUndefined();
+  expect(result.data).toEqual({
+    notes: [
+      { selected: null },
+      { selected: { __typename: 'Feature', title: 'feat1', priority: 5 } },
+      { selected: { __typename: 'Feature', title: 'feat2', priority: 7 } },
+    ],
+  });
+  expect(result.statements).toHaveLength(1);
 });
 
 it('hydrates variant-owned type selections before auth in batches', async () => {
@@ -323,10 +341,7 @@ it('hydrates variant-owned type selections before auth in batches', async () => 
   expect(result.statements).toHaveLength(3);
 });
 
-it.each([
-  'relation',
-  'connection',
-])('rejects a model ref associated with a non-model interface in a %s', (kind) => {
+it('loads a relation through a model ref associated with a non-model interface', async () => {
   const builder = new SchemaBuilder<{ PrismaContract: Contract }>({
     plugins: [RelayPlugin, PrismaNextPlugin],
     relay: {},
@@ -349,14 +364,20 @@ it.each([
   builder.configStore.associateParamWithRef(ref, Loose);
   builder.prismaObject('User', {
     fields: (t) => ({
-      features:
-        kind === 'relation'
-          ? t.relation('championed', { type: ref })
-          : t.relatedConnection('championed', { type: ref }),
+      features: t.relation('championed', { type: ref }),
     }),
   });
   builder.queryType({ fields: (t) => ({ users: t.prismaField({ type: ['User'] }) }) });
-  expect(() => builder.toSchema()).toThrow(
-    "Field 'User.features' returns interface 'Loose': relation 'championed' loads the separate table of variant 'Feature'",
-  );
+  const result = await run(builder.toSchema(), '{ users { features { __typename priority } } }');
+  expect(result.errors).toBeUndefined();
+  expect(result.data).toEqual({
+    users: [
+      {
+        features: [
+          { __typename: 'FeatureView', priority: 5 },
+          { __typename: 'FeatureView', priority: 7 },
+        ],
+      },
+    ],
+  });
 });

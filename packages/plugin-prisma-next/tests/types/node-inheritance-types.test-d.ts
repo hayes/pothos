@@ -7,7 +7,6 @@ import PrismaNextPlugin, {
   type FieldQueryLiteral,
   type ModelKey,
   type RelationQueryLiteral,
-  type RootConnectionQueryLiteral,
 } from '../../src';
 import type { Contract } from '../fixtures/sample-contract';
 import type { Contract as InheritanceContract } from '../inheritance/contract';
@@ -242,7 +241,7 @@ inheritance.queryType({
     all: t.prismaField({ type: ['Bug'], collection: () => orm.Task }),
     // @ts-expect-error another variant's rows
     wrong: t.prismaField({ type: ['Bug'], collection: () => orm.Task.variant('feature') }),
-    // @ts-expect-error a variant's own collection isn't narrowed to its rows
+    // A variant's own collection is its base's narrowed to the variant.
     ownCollection: t.prismaField({ type: ['Bug'], collection: () => orm.Bug }),
     tasks: t.prismaField({ type: ['Task'], collection: () => orm.Task }),
     // A base type takes a collection narrowed to one of its variants.
@@ -254,7 +253,6 @@ inheritance.queryType({
     }),
     bugPageFromOwn: t.prismaConnection({
       type: 'Bug',
-      // @ts-expect-error a variant's own collection isn't narrowed to its rows
       collection: () => orm.Bug,
     }),
     bugPageFromBase: t.prismaConnection({
@@ -276,9 +274,8 @@ inheritance.queryType({
 
 // A shared root `query` on a variant model is annotated with the root fields' literal types.
 const bugQuery: FieldQueryLiteral<Types, 'Bug'> = { where: { title: 'x' }, limit: 10 };
-const bugPageQuery: RootConnectionQueryLiteral<Types, 'Bug'> = { orderBy: { title: 'asc' } };
 const bugRelationQuery: RelationQueryLiteral<Types, 'Bug'> = { where: { severity: 'high' } };
-const bugConnectionQuery: ConnectionQueryLiteral<Types, 'Bug'> = { orderBy: { title: 'asc' } };
+const bugPageQuery: ConnectionQueryLiteral<Types, 'Bug'> = { orderBy: { title: 'asc' } };
 inheritance.queryFields((t) => ({
   sharedBugs: t.prismaField({
     type: ['Bug'],
@@ -292,14 +289,12 @@ inheritance.queryFields((t) => ({
   }),
   relationQueryBugs: t.prismaField({
     type: ['Bug'],
-    // @ts-expect-error a relation's `where` names the variant's own columns, which a root field's can't
     query: bugRelationQuery,
     collection: () => orm.Task.variant('bug'),
   }),
   connectionQueryBugPage: t.prismaConnection({
     type: 'Bug',
-    // @ts-expect-error a related connection's `where` likewise
-    query: bugConnectionQuery,
+    query: bugPageQuery,
     collection: () => orm.Task.variant('bug'),
   }),
   orderedBugPage: t.prismaConnection({
@@ -321,7 +316,6 @@ inheritance.prismaNode('Bug', {
 inheritance.prismaNode('Bug', {
   variant: 'OwnCollectionBugNode',
   id: { field: 'id' },
-  // @ts-expect-error a variant's own collection isn't narrowed to its rows
   collection: () => orm.Bug,
   fields: () => ({}),
 });

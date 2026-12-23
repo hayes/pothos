@@ -10,16 +10,12 @@ const config = defineConfig({
 });
 const emitted = (
   await createSqliteControlClient().emit({
-    contractConfig: { source: config.contract!.source, output: config.contract!.output! },
+    contractConfig: {
+      source: config.contract!.source,
+      output: config.contract!.output!,
+      typesModule: config.contract!.typesModule!,
+    },
   })
 ).assertOk();
 await writeFile(new URL('contract.json', example), emitted.contractJson);
-// The programmatic emitter still uses internal monorepo specifiers.
-await writeFile(
-  new URL('contract.d.ts', example),
-  emitted.contractDts
-    .replaceAll('@internal/target-sqlite', '@prisma/orm-sqlite/target')
-    .replaceAll('@internal/adapter-sqlite', '@prisma/orm-sqlite/adapter')
-    .replaceAll('@internal/sql-contract', '@prisma/orm-family-sql/contract')
-    .replaceAll('@internal/contract', '@prisma/orm-framework/contract'),
-);
+await writeFile(new URL('contract.d.ts', example), emitted.contractDts);

@@ -11,6 +11,8 @@ interface ColumnCodec {
   decode(stored: unknown): unknown;
   /** Equal for values the column's data type holds equal, such as the decimals 0.5 and 0.50. */
   key(value: unknown): string;
+  /** Whether the column reads as a `Date`, which keeps milliseconds, and may hold a finer time. */
+  readonly truncatesTime: boolean;
 }
 
 type CodecContext = Pick<PrismaExecutionContext<AnyContract>, 'contractCodecs'>;
@@ -21,7 +23,17 @@ const rawCodec: ColumnCodec = {
   encode: (value) => value,
   decode: (stored) => stored,
   key: (value) => canonicalStringify(value),
+  truncatesTime: false,
 };
+
+/** Codecs don't say what type they read as, but one that reads as a `Date` also writes one. */
+function readsDates(encode: ColumnCodec['encode'], decode: ColumnCodec['decode']) {
+  try {
+    return decode(encode(new Date())) instanceof Date;
+  } catch {
+    return false;
+  }
+}
 
 /** A registry may map no codec to a column, which then gets `rawCodec`. */
 export function getColumnCodec(
@@ -42,14 +54,21 @@ export function getColumnCodec(
     return rawCodec;
   }
   const table = resolveStorageTable(contract.storage, storage.table, namespaceId)?.table;
-  const typeParams = (table?.columns[column] as { typeParams?: unknown } | undefined)?.typeParams;
+  const typeParams = (
+    table?.columns[column] as { typeParams?: { readonly precision?: number } } | undefined
+  )?.typeParams;
   const encode = (value: unknown) => codec.dataType.toContract(codec.toDataTypeValue(value));
+  const decode = (stored: unknown) => readContractValue(codec, stored as never, typeParams);
   return {
     encode,
-    decode: (stored) => readContractValue(codec, stored as never, typeParams),
+    decode,
     key: (value) => {
       const stored = encode(value);
       return codec.dataType.equalityKey?.(stored) ?? canonicalStringify(stored);
+    },
+    get truncatesTime() {
+      const { precision = Number.POSITIVE_INFINITY } = typeParams ?? {};
+      return !!codec.dataType.paramKeys?.precision && precision > 3 && readsDates(encode, decode);
     },
   };
 }

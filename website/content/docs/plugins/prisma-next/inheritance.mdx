@@ -72,20 +72,21 @@ implement it too.
 
 ## Query a variant
 
-Use a variant's type on a field to return only that variant's rows. To filter on the variant's
-own fields, pass `where` as a function:
+Use a variant's type on a field to return only that variant's rows. Its `query` can filter and sort
+by the variant's own fields and by the fields it inherits:
 
 ```ts
 builder.queryField('highSeverityBugs', (t) =>
   t.prismaField({
     type: [Bug],
-    query: { where: (bug) => bug.severity.eq('high') },
+    query: { where: { severity: 'high' }, orderBy: { title: 'asc' } },
   }),
 );
 ```
 
-If you pass your own `collection`, start from the base model narrowed to the variant, such as
-`db.orm.Task.variant('bug')`. This is what the plugin uses when you omit `collection`.
+If you pass your own `collection`, use the variant's collection, such as `db.orm.Bug`, or the base
+model narrowed to the variant, such as `db.orm.Task.variant('bug')`. Both hold only the variant's
+rows. The plugin uses the second when you omit `collection`.
 
 ## Expose related variants
 
@@ -99,11 +100,8 @@ builder.prismaObjectFields('User', (t) => ({
 }));
 ```
 
-The plugin sometimes runs an extra batched query to load what each variant's type needs.
-
-When a variant is stored in its own table, a relation to it can filter and sort by the variant's
-own fields, but not by fields inherited from the base model. To use both, start from the base
-Collection narrowed with `variant()`, as in the previous section.
+When a field returns the interface, the plugin may run an extra batched query to load relations that
+only one variant has, such as `Bug.reviewer`.
 
 Custom resolvers that load rows can use [collectionFromInfo](/docs/plugins/prisma-next/relations#returning-rows-from-other-fields)
 to load what the query selects. Variant rows loaded this way can also be returned through a
@@ -112,14 +110,13 @@ compatible `prismaInterface`. The plugin loads anything else it needs to resolve
 ## Mutations
 
 When a `t.prismaField` returns `Bug`, its resolver receives a Collection for
-`orm.Task.variant('bug')`. `variant('bug')` only narrows to bugs, and `update()` and `delete()` act
-on the first match, so add a filter such as `where({ id })` to change one task.
+`orm.Task.variant('bug')`. Updates and deletes need a `where`, such as `where({ id })`, since
+`variant('bug')` doesn't count as a filter.
 
 ### Return an updated record
 
-Some Prisma write methods return only the base model's columns when the variant has its own
-table. For example, an updated `Feature` may be missing its `priority`. Use `updateAndCount()`
-to make the change, then `first()` on the same filtered Collection to read the response.
+Return the result of `updateFirst()` or `updateAll()`. It includes the variant's own columns, also
+for a variant stored in its own table, such as a `Feature` and its `priority`.
 
 When the field returns the `Task` interface, the plugin may run another query after the update
 to load a relation such as `Bug.reviewer`.
@@ -127,17 +124,18 @@ to load a relation such as `Bug.reviewer`.
 ### Return a deleted record
 
 A deleted row cannot be read again. To return a deleted bug with its reviewer, return the `Bug`
-object type, or prepare the query with `collectionFromInfo({ ..., typeName: 'Bug' })` before
-calling `delete()`. Either way the reviewer is loaded as part of the delete.
-`collectionFromInfo` requires `typeName` for a Collection that uses `variant('bug')`.
+object type, or call `deleteFirst()` on
+`collectionFromInfo({ collection: db.orm.Bug.where({ id }), typeName: 'Bug', ... })`. Either way the
+reviewer is loaded as part of the delete. Don't pass `db.orm.Task` here: the bug would be deleted
+without loading its reviewer.
 
-For a variant stored in its own table, Prisma's `delete()` result contains only the base model's
-columns too. Return an ID or a payload that does not need the missing fields. Avoid `@defer` on a
-deleted record, because deferred fields may need to read the row after it is gone.
+`collectionFromInfo` requires `typeName` for a variant's Collection, such as `orm.Bug` or
+`orm.Task.variant('bug')`.
+
+Avoid `@defer` on a deleted record, because deferred fields may need to read the row after it is
+gone.
 
 ### Upsert a variant
 
-For variants stored in the base model's table, `upsert()` can match a unique key belonging to a
-different variant. For example, `Task.variant('bug').upsert(...)` can update a feature with that
-key and return it as a bug. Check the existing task's kind before choosing whether to create or
-update when your mutation must preserve it.
+`Task.variant('bug').upsert(...)` only updates a bug. When its unique key matches a row of another
+variant, such as a feature, Prisma writes nothing and throws an error.

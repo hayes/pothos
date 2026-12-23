@@ -7,14 +7,13 @@ import type {
   HasOrderBy,
   HasRow,
   HasTypeState,
-  IncludeScalar,
+  VariantCollection as OrmVariantCollection,
 } from '@prisma/orm-family-sql/orm-client';
 import type { PlannedRowBrand } from '../object-ref.js';
 import type {
   AnyContract,
   BareModelName,
   BaseModelKey,
-  DiscriminatorField,
   ModelKey,
   ModelKeys,
   NamespacedModelKey,
@@ -26,27 +25,7 @@ import type {
   VariantValue,
 } from './models.js';
 
-// orm-client doesn't export its include refinement types, but `combine()` takes its to-many
-// refinement collection, so the terminals it omits are read from there.
-// `IncludeRefinementResult` can't be, because it brands results with a module-private symbol.
-type CombineRefinement<TContract extends AnyContract, ModelKey extends string> = Exclude<
-  Parameters<Collection<TContract, ModelKey>['combine']>[0][string],
-  IncludeScalar<unknown>
->;
-
-/**
- * The collection of a to-many relation to `M` that an aggregate entry reduces, as `combine()`
- * passes it: the include refinement collection, with the aggregate methods.
- */
-export type AggregateCollection<Types extends SchemaTypes, M extends ModelKey<Types>> = Omit<
-  CollectionFor<Types, M, Row<Types, M>>,
-  Exclude<
-    keyof CollectionFor<Types, M>,
-    keyof CombineRefinement<Types['PrismaContract'], BareModelName<M>>
-  >
->;
-
-/** The collection `orm.Task.variant('bug')` returns. The variant's own `orm.Bug` isn't filtered. */
+/** The collection `orm.Task.variant('bug')` returns, as does the variant's own `orm.Bug`. */
 type VariantCollection<Types extends SchemaTypes, M extends ModelKey<Types>> = HasTypeState<{
   readonly variantValue: VariantValue<Types['PrismaContract'], M>;
   readonly nsId: NamespaceOf<Types['PrismaContract'], BaseModelKey<Types['PrismaContract'], M>>;
@@ -78,26 +57,10 @@ export type TypeCollection<Types extends SchemaTypes, M extends ModelKey<Types>>
   BaseModelKey<Types['PrismaContract'], M>,
 ] extends [never]
   ? CollectionFor<Types, M>
-  : Collection<
+  : OrmVariantCollection<
       Types['PrismaContract'],
-      BareModelName<BaseModelKey<Types['PrismaContract'], M>>,
-      Row<Types, M> &
-        Record<
-          DiscriminatorField<
-            Types,
-            Extract<BaseModelKey<Types['PrismaContract'], M>, ModelKey<Types>>
-          >,
-          VariantValue<Types['PrismaContract'], M>
-        >,
-      {
-        readonly hasOrderBy: boolean;
-        readonly hasWhere: true;
-        readonly variantValue: VariantValue<Types['PrismaContract'], M>;
-        readonly nsId: NamespaceOf<
-          Types['PrismaContract'],
-          BaseModelKey<Types['PrismaContract'], M>
-        >;
-      }
+      BareModelName<M>,
+      NamespaceOf<Types['PrismaContract'], M>
     >;
 
 /**

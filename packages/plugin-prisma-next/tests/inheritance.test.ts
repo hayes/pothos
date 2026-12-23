@@ -60,6 +60,9 @@ function createSchema() {
         collection: () => db.orm.Task.orderBy((row) => row.id.asc()),
       }),
       bugs: t.prismaField({ type: ['Bug'], collection: () => db.orm.Task.variant('bug') }),
+      // A variant's own collection is its base's narrowed to the variant.
+      ownBugs: t.prismaField({ type: ['Bug'], collection: () => db.orm.Bug }),
+      ownFeatures: t.prismaField({ type: ['Feature'], collection: () => db.orm.Feature }),
       featurePage: t.prismaConnection({
         type: 'Feature',
         collection: () => db.orm.Task.variant('feature'),
@@ -240,6 +243,18 @@ describe('native model inheritance', () => {
     });
   });
 
+  it("loads a variant through its own collection, which holds only the variant's rows", async () => {
+    const result = await run(
+      createSchema(),
+      '{ ownBugs { id title severity owner { email } } ownFeatures { id title priority } }',
+    );
+    expect(result.errors).toBeUndefined();
+    expect(result.data).toEqual({
+      ownBugs: [{ id: 't1', title: 'bug1', severity: 'high', owner: { email } }],
+      ownFeatures: [{ id: 't2', title: 'feat1', priority: 5 }],
+    });
+  });
+
   it('reloads variants through the base collection', async () => {
     const result = await run(
       createSchema(),
@@ -408,13 +423,14 @@ describe('native model inheritance', () => {
     expect(result.data.users).toEqual([{ reviews: [{ title: 'bug1', severity: 'high' }] }]);
   });
 
-  it('loads relations a variant target inherits through the loader', async () => {
+  it('loads relations a variant target inherits', async () => {
     const source = '{ users { reviews { title owner { email } reviewer { email } } } }';
     const result = await run(createVariantSchema(), source);
     expect(result.errors).toBeUndefined();
     expect(result.data.users).toEqual([
       { reviews: [{ title: 'bug1', owner: { email }, reviewer: { email } }] },
     ]);
+    expect(result.statements).toHaveLength(1);
   });
 
   it('plans fragments on Node for the implementations that are nodes', async () => {
@@ -1115,9 +1131,10 @@ describe('native model inheritance', () => {
       prisma: { client: db.client },
     });
     const config = getPluginConfig(builder);
+    const codecs = config.codecs('Feature');
     const plan = {
-      order: connectionOrder(config.context, 'Feature')({ priority: 'asc' }),
-      codecs: config.codecs('Feature'),
+      order: connectionOrder(config.context, 'Feature', codecs)({ priority: 'asc' }),
+      codecs,
     };
     const wrap = (row: object) => buildConnectionPage([row as Record<string, unknown>], plan, {});
     // The integer codec refuses a value it doesn't hold; without it the value encodes as is.
@@ -1417,7 +1434,7 @@ describe("a variant's relations in a field's select", () => {
               info,
               typeName: 'Bug',
             });
-            return bugs.delete();
+            return bugs.deleteFirst();
           },
         }),
       }),
@@ -1472,7 +1489,7 @@ describe("a variant's relations in a field's select", () => {
     const json = JSON.parse(
       readFileSync(new URL('./inheritance/contract.json', import.meta.url), 'utf8'),
     );
-    const { models } = json.domain.namespaces.__unbound__;
+    const { models } = json.domain.namespaces.unbound;
     models.Bug.relations.notes = models.Task.relations.notes;
     delete models.Task.relations.notes;
     const moved = contractFromJson(json) as unknown as Contract;
@@ -1515,7 +1532,7 @@ describe("a variant's relations in a field's select", () => {
     expect(result.statements).toHaveLength(2);
   });
 
-  it('reloads a computed value of a base relation beneath a relation targeting a variant', async () => {
+  it('loads a computed value of a base relation beneath a relation targeting a variant', async () => {
     const builder = new SchemaBuilder<{ PrismaContract: Contract }>({
       plugins: [RelayPlugin, PrismaNextPlugin],
       relay: {},
@@ -1541,6 +1558,7 @@ describe("a variant's relations in a field's select", () => {
     const result = await run(builder.toSchema(), '{ users { reviews { noteTotal } } }');
     expect(result.errors).toBeUndefined();
     expect(result.data).toEqual({ users: [{ reviews: [{ noteTotal: 1 }] }] });
+    expect(result.statements).toHaveLength(1);
   });
 
   it("reloads a variant relation's computed value when a base relation's loaded", async () => {
@@ -1548,7 +1566,7 @@ describe("a variant's relations in a field's select", () => {
     const json = JSON.parse(
       readFileSync(new URL('./inheritance/contract.json', import.meta.url), 'utf8'),
     );
-    const { models } = json.domain.namespaces.__unbound__;
+    const { models } = json.domain.namespaces.unbound;
     models.Bug.relations.bugNotes = models.Task.relations.notes;
     const movedDb = useDatabase(contractFromJson(json) as unknown as Contract, sql);
     const builder = new SchemaBuilder<{ PrismaContract: Contract }>({
@@ -1598,13 +1616,13 @@ describe('a relation name two variants declare', () => {
     readFileSync(new URL('./inheritance/contract.json', import.meta.url), 'utf8'),
   );
   // Feature gets a `reviewer` like Bug's, through a column of its own table.
-  const { models } = json.domain.namespaces.__unbound__;
+  const { models } = json.domain.namespaces.unbound;
   const { Bug, Feature } = models;
   Feature.fields.reviewerId = Bug.fields.reviewerId;
   Feature.storage.fields.reviewerId = Bug.storage.fields.reviewerId;
   Feature.relations.reviewer = Bug.relations.reviewer;
-  json.storage.namespaces.__unbound__.entries.table.feature.columns.reviewerId =
-    json.storage.namespaces.__unbound__.entries.table.task.columns.reviewerId;
+  json.storage.namespaces.unbound.entries.table.feature.columns.reviewerId =
+    json.storage.namespaces.unbound.entries.table.task.columns.reviewerId;
   const sharedDb = useDatabase(
     contractFromJson(json) as unknown as Contract,
     sql
@@ -1677,8 +1695,6 @@ describe('a relation name two variants declare', () => {
 });
 
 describe('a relation targeting a variant model with a table of its own', () => {
-  // The ORM loads Feature's rows through `orm.Feature`, which reads only the feature table, so
-  // the fields reading Task's columns and relations reload them.
   function createFeatureSchema(database = db) {
     const builder = new SchemaBuilder<{ PrismaContract: Contract }>({
       plugins: [RelayPlugin, PrismaNextPlugin],
@@ -1736,8 +1752,7 @@ describe('a relation targeting a variant model with a table of its own', () => {
       { id: 'n1', feature: null },
       { id: 'n2', feature },
     ]);
-    // The notes with their features, and the fields' reload.
-    expect(result.statements).toHaveLength(2);
+    expect(result.statements).toHaveLength(1);
   });
 
   it('loads the base columns and relations of a to-many relation and connection', async () => {
@@ -1755,8 +1770,7 @@ describe('a relation targeting a variant model with a table of its own', () => {
         championPage: { edges: [{ node: { title: 'feat1', priority: 5 } }] },
       },
     ]);
-    // The users with their rows, and one batch reloading the fields of both.
-    expect(result.statements).toHaveLength(2);
+    expect(result.statements).toHaveLength(1);
   });
 
   it("includes the variant's own relations and nests beneath them", async () => {
@@ -1768,8 +1782,7 @@ describe('a relation targeting a variant model with a table of its own', () => {
     expect(result.data.notes[1]).toEqual({
       feature: { champion: { email }, featureNotes: [{ id: 'n2', feature: { title: 'feat1' } }] },
     });
-    // The notes with what nests beneath, and the nested title's reload.
-    expect(result.statements).toHaveLength(2);
+    expect(result.statements).toHaveLength(1);
   });
 
   describe("connection helpers whose nodes are a relation's rows", () => {
@@ -1822,9 +1835,7 @@ describe('a relation targeting a variant model with a table of its own', () => {
       );
       expect(result.errors).toBeUndefined();
       expect(result.data.features).toEqual([{ noteFeatures: { edges: [{ node: feature }] } }]);
-      // The nodes, which read only the feature table, then one batch reloading them for the fields
-      // reading Task.
-      expect(result.statements).toHaveLength(2);
+      expect(result.statements).toHaveLength(1);
     });
   });
 
@@ -1848,19 +1859,23 @@ describe('a relation targeting a variant model with a table of its own', () => {
     });
     return { builder, feature };
   }
-  const rowsError =
-    "relation 'feature' loads the separate table of variant 'Feature', without base columns. Return its rows through a matching prismaObject or prismaInterface.";
+  const featureTitles = [{ featureTitle: null }, { featureTitle: 'feat1' }];
 
-  it("rejects a type's select that loads its rows when the schema is built", () => {
+  it("loads its rows whole in a type's select", async () => {
     const { builder } = selectBuilder();
     builder.prismaObject('Note', {
       select: { feature: true },
-      fields: (t) => ({ id: t.exposeID('id') }),
+      fields: (t) => ({
+        featureTitle: t.string({ nullable: true, resolve: (note) => note.feature?.title }),
+      }),
     });
-    expect(() => builder.toSchema()).toThrow(`Type 'Note' select: ${rowsError}`);
+    const result = await run(builder.toSchema(), '{ notes { featureTitle } }');
+    expect(result.errors).toBeUndefined();
+    expect(result.data.notes).toEqual(featureTitles);
+    expect(result.statements).toHaveLength(1);
   });
 
-  it("rejects a field's static select that reads its rows when the schema is built", () => {
+  it("loads its rows whole in a field's static select", async () => {
     const { builder } = selectBuilder();
     builder.prismaObject('Note', {
       fields: (t) => ({
@@ -1871,10 +1886,13 @@ describe('a relation targeting a variant model with a table of its own', () => {
         }),
       }),
     });
-    expect(() => builder.toSchema()).toThrow(`Field 'Note.featureTitle' select: ${rowsError}`);
+    const result = await run(builder.toSchema(), '{ notes { featureTitle } }');
+    expect(result.errors).toBeUndefined();
+    expect(result.data.notes).toEqual(featureTitles);
+    expect(result.statements).toHaveLength(1);
   });
 
-  it("rejects the request of a field's select function that reads its rows", async () => {
+  it("loads its rows whole in a field's select function", async () => {
     const { builder } = selectBuilder();
     builder.prismaObject('Note', {
       fields: (t) => ({
@@ -1886,40 +1904,47 @@ describe('a relation targeting a variant model with a table of its own', () => {
       }),
     });
     const result = await run(builder.toSchema(), '{ notes { featureTitle } }');
-    expect(detailOf(result.errors?.[0])).toBe(`Field 'Note.featureTitle' select: ${rowsError}`);
+    expect(result.errors).toBeUndefined();
+    expect(result.data.notes).toEqual(featureTitles);
+    expect(result.statements).toHaveLength(1);
   });
 
-  it('rejects a nested select that loads its rows when the schema is built', () => {
+  it('loads its rows whole in a nested select', async () => {
     const { builder } = selectBuilder();
     builder.prismaObject('Note', { fields: (t) => ({ id: t.exposeID('id') }) });
     builder.prismaObject('User', {
       fields: (t) => ({
         featureTitles: t.stringList({
           select: { tasks: { select: { notes: { select: { feature: true } } } } },
-          resolve: () => [],
+          resolve: (user) =>
+            user.tasks.flatMap((task) => task.notes.map((note) => note.feature?.title ?? 'none')),
         }),
       }),
     });
-    expect(() => builder.toSchema()).toThrow(
-      `Field 'User.featureTitles' select.tasks.notes: ${rowsError}`,
+    builder.queryField('users', (t) =>
+      t.prismaField({ type: ['User'], collection: () => db.orm.User }),
     );
+    const result = await run(builder.toSchema(), '{ users { featureTitles } }');
+    expect(result.errors).toBeUndefined();
+    expect(result.data.users[0].featureTitles.sort()).toEqual(['feat1', 'none']);
+    expect(result.statements).toHaveLength(1);
   });
 
-  it("rejects the request of a select function's nested select that loads its rows", async () => {
+  it("loads its rows whole in a select function's nested select", async () => {
     const { builder } = selectBuilder();
     builder.prismaObject('Note', {
       fields: (t) => ({
         featureTitle: t.string({
           nullable: true,
           select: () => ({ task: { select: { notes: { select: { feature: true } } } } }),
-          resolve: () => null,
+          resolve: (note) => note.task.notes[0]?.feature?.title,
         }),
       }),
     });
     const result = await run(builder.toSchema(), '{ notes { featureTitle } }');
-    expect(detailOf(result.errors?.[0])).toBe(
-      `Field 'Note.featureTitle' select.task.notes: ${rowsError}`,
-    );
+    expect(result.errors).toBeUndefined();
+    expect(result.data.notes).toEqual(featureTitles);
+    expect(result.statements).toHaveLength(1);
   });
 
   it("plans the rows of a field's select for a field returning them", async () => {
@@ -1981,8 +2006,7 @@ describe('a relation targeting a variant model with a table of its own', () => {
     return { builder, task, feature };
   }
 
-  // Rows loaded through orm.Feature hydrate missing base columns before interface resolution.
-  it("hydrates a field's static select rows before returning an interface", async () => {
+  it("returns a field's static select rows as an interface", async () => {
     const { builder, task } = taskBuilder();
     builder.prismaObject('Note', {
       fields: (t) => ({
@@ -2003,7 +2027,7 @@ describe('a relation targeting a variant model with a table of its own', () => {
     ]);
   });
 
-  it('hydrates mixed variant rows returned as an interface list', async () => {
+  it('returns the rows of several variants as an interface list', async () => {
     const { builder, task } = taskBuilder();
     builder.prismaObject('Note', { fields: (t) => ({ id: t.exposeID('id') }) });
     builder.prismaObject('User', {
@@ -2027,7 +2051,7 @@ describe('a relation targeting a variant model with a table of its own', () => {
     ]);
   });
 
-  it('hydrates a typed variant select returned as an interface', async () => {
+  it('returns a typed variant select as an interface', async () => {
     const { builder, task, feature } = taskBuilder();
     builder.prismaObject('Note', { fields: (t) => ({ id: t.exposeID('id') }) });
     builder.prismaObject('User', {
@@ -2044,9 +2068,12 @@ describe('a relation targeting a variant model with a table of its own', () => {
     expect(result.data.users).toEqual([{ tasks: [{ __typename: 'Feature', title: 'feat1' }] }]);
   });
 
-  it("rejects a field's static select that hands their rows to a union", () => {
+  it("returns a field's static select rows as a union", async () => {
     const { builder } = taskBuilder();
-    const union = builder.unionType('AnyTask', { types: ['Bug', 'Feature'] as never });
+    const union = builder.unionType('AnyTask', {
+      types: ['Bug', 'Feature'] as never,
+      resolveType: (row) => ((row as { type: string }).type === 'bug' ? 'Bug' : 'Feature'),
+    });
     builder.prismaObject('Note', {
       fields: (t) => ({
         task: t.field({
@@ -2058,11 +2085,20 @@ describe('a relation targeting a variant model with a table of its own', () => {
       }),
     });
     builder.prismaObject('User', { fields: (t) => ({ email: t.exposeString('email') }) });
-    expect(() => builder.toSchema()).toThrow(/Field 'Note.task' select: relation 'feature'/);
+    const result = await run(
+      builder.toSchema(),
+      '{ notes { task { __typename ... on Feature { title } } } }',
+    );
+    expect(result.errors).toBeUndefined();
+    expect(result.data.notes).toEqual([
+      { task: null },
+      { task: { __typename: 'Feature', title: 'feat1' } },
+    ]);
+    expect(result.statements).toHaveLength(1);
   });
 
   // A select function's entries are only known when a request is planned.
-  it('hydrates a select function result returned as an interface', async () => {
+  it("returns a select function's rows as an interface", async () => {
     const { builder, task } = taskBuilder();
     builder.prismaObject('Note', {
       fields: (t) => ({
@@ -2115,7 +2151,7 @@ describe('a relation targeting a variant model with a table of its own', () => {
   it.each([
     't.relation',
     't.relatedConnection',
-  ] as const)('hydrates %s returning an interface of the variant model', async (helper) => {
+  ] as const)('resolves %s returning an interface of the variant model', async (helper) => {
     const builder = new SchemaBuilder<{ PrismaContract: Contract }>({
       plugins: [RelayPlugin, PrismaNextPlugin],
       relay: {},
@@ -2155,8 +2191,6 @@ describe('a relation targeting a variant model with a table of its own', () => {
     ]);
   });
 
-  // User.reviews targets Bug, whose accessor cannot include Task's relations. Interface
-  // hydration loads those prerequisites before resolveType and field resolution.
   function bugInterfaceBuilder(helper: 't.relation' | 't.relatedConnection', ownSelect: boolean) {
     const builder = new SchemaBuilder<{ PrismaContract: Contract }>({
       plugins: [RelayPlugin, PrismaNextPlugin],
@@ -2195,7 +2229,7 @@ describe('a relation targeting a variant model with a table of its own', () => {
   it.each([
     't.relation',
     't.relatedConnection',
-  ] as const)('hydrates %s returning a variant interface with a base relation select', async (helper) => {
+  ] as const)('resolves %s returning a variant interface with a base relation select', async (helper) => {
     const selection =
       helper === 't.relation'
         ? 'reviews { __typename title }'
@@ -2211,7 +2245,7 @@ describe('a relation targeting a variant model with a table of its own', () => {
     ]);
   });
 
-  it("hydrates an inherited interface's base relation select", async () => {
+  it("loads an inherited interface's base relation select", async () => {
     const result = await run(
       bugInterfaceBuilder('t.relation', false).toSchema(),
       '{ users { reviews { __typename title } } }',
@@ -2220,7 +2254,7 @@ describe('a relation targeting a variant model with a table of its own', () => {
     expect(result.data.users).toEqual([{ reviews: [{ __typename: 'PlainBug', title: 'bug1' }] }]);
   });
 
-  it("hydrates a variant interface's to-many base relation select", async () => {
+  it("loads a variant interface's to-many base relation select", async () => {
     const builder = new SchemaBuilder<{ PrismaContract: Contract }>({
       plugins: [PrismaNextPlugin],
       prisma: { client: db.client },
@@ -2250,7 +2284,6 @@ describe('a relation targeting a variant model with a table of its own', () => {
     expect(result.data.users).toEqual([{ reviews: [{ __typename: 'PlainBug', title: 'bug1' }] }]);
   });
 
-  // An object type's fields reload what its select can't load through the variant model.
   it("loads a single-table variant object type's select of a base relation through a relation", async () => {
     const builder = new SchemaBuilder<{ PrismaContract: Contract }>({
       plugins: [PrismaNextPlugin],
@@ -2276,7 +2309,7 @@ describe('a relation targeting a variant model with a table of its own', () => {
     expect(result.data.users).toEqual([{ reviews: [{ title: 'bug1', ownerEmail: email }] }]);
   });
 
-  it("rejects a field's select returning them through another plugin's type", () => {
+  it("returns a field's select through another plugin's type", async () => {
     // plugin-errors changes the field's type after this plugin's onOutputFieldConfig runs.
     const { builder, feature } = selectBuilder([ErrorsPlugin, PrismaNextPlugin]);
     builder.prismaObject('Note', {
@@ -2290,7 +2323,16 @@ describe('a relation targeting a variant model with a table of its own', () => {
         }),
       }),
     });
-    expect(() => builder.toSchema()).toThrow(`Field 'Note.selected' select: ${rowsError}`);
+    const result = await run(
+      builder.toSchema(),
+      '{ notes { selected { ... on NoteSelectedSuccess { data { title } } } } }',
+    );
+    expect(result.errors).toBeUndefined();
+    expect(result.data.notes).toEqual([
+      { selected: null },
+      { selected: { data: { title: 'feat1' } } },
+    ]);
+    expect(result.statements).toHaveLength(1);
   });
 
   it("builds a field's static select that computes values from them", async () => {
@@ -2395,4 +2437,207 @@ describe("a relation's query by the columns of the variant it is narrowed to", (
     expect(last.errors).toBeUndefined();
     expect(last.data.users[0].featurePage.edges).toEqual([{ node: { id: 't5' } }]);
   });
+});
+
+// The ORM loads such a relation through the base's collection narrowed to the variant.
+describe('the query of a relation targeting a variant model, by its own and inherited columns', () => {
+  const championDb = useDatabase(
+    contract,
+    `${sql}
+    INSERT INTO task VALUES
+      ('t3', 'feat3', 'feature', 'u1', NULL, NULL), ('t4', 'feat2', 'feature', 'u1', NULL, NULL),
+      ('t5', 'bug5', 'bug', 'u1', 'low', 'u1');
+    INSERT INTO feature VALUES ('t3', 5, 'f3', 'u1'), ('t4', 1, 'f4', 'u1');`,
+  );
+  const builder = new SchemaBuilder<{ PrismaContract: Contract }>({
+    plugins: [RelayPlugin, PrismaNextPlugin],
+    relay: {},
+    prisma: { client: championDb.client },
+  });
+  builder.prismaObject('Bug', { fields: (t) => ({ title: t.exposeString('title') }) });
+  builder.prismaObject('Feature', { fields: (t) => ({ title: t.exposeString('title') }) });
+  builder.prismaObject('User', {
+    fields: (t) => ({
+      shorthand: t.relation('championed', { query: { where: { title: 'feat1', priority: 5 } } }),
+      predicate: t.relation('championed', {
+        query: {
+          where: (feature, { fns }) => fns.and(feature.title.neq('feat1'), feature.priority.gt(0)),
+          orderBy: { title: 'desc' },
+        },
+      }),
+      selectors: t.relation('championed', {
+        query: {
+          orderBy: [(feature) => feature.priority.asc(), (feature) => feature.title.desc()],
+        },
+      }),
+      page: t.relatedConnection('championed', {
+        totalCount: true,
+        query: {
+          where: (feature) => feature.title.neq('none'),
+          orderBy: { priority: 'desc', title: 'asc' },
+        },
+      }),
+      byTitle: t.relatedConnection('championed', { query: { orderBy: { title: 'asc' } } }),
+      count: t.relationCount('championed', { query: { where: { title: 'feat3' } } }),
+      reviews: t.relation('reviews', {
+        query: { where: { title: 'bug1', severity: 'high' }, orderBy: { title: 'asc' } },
+      }),
+      reviewCount: t.relationCount('reviews'),
+      highReviewCount: t.relationCount('reviews', { query: { where: { severity: 'high' } } }),
+      aggregates: t.string({
+        select: {
+          championed: (features) => ({
+            top: features.where({ title: 'feat2' }).max('priority'),
+            lastTitle: features.max('title'),
+          }),
+        },
+        resolve: (user) => `${user.top} ${user.lastTitle}`,
+      }),
+      lowBugs: t.stringList({
+        select: { tasks: { type: 'Bug', where: { severity: 'low', title: 'bug5' } } },
+        resolve: (user) => user.tasks.map((task) => task.title),
+      }),
+    }),
+  });
+  builder.queryType({
+    fields: (t) => ({
+      users: t.prismaField({ type: ['User'] }),
+      features: t.prismaField({
+        type: ['Feature'],
+        query: { where: { title: 'feat1', priority: 5 } },
+      }),
+    }),
+  });
+  const schema = builder.toSchema();
+
+  it('filters, orders and aggregates', async () => {
+    const result = await run(
+      schema,
+      `{ users {
+        shorthand { title } predicate { title } selectors { title } reviews { title }
+        count reviewCount highReviewCount aggregates lowBugs
+      } }`,
+    );
+    expect(result.errors).toBeUndefined();
+    expect(result.data.users).toEqual([
+      {
+        shorthand: [{ title: 'feat1' }],
+        predicate: [{ title: 'feat3' }, { title: 'feat2' }],
+        selectors: [{ title: 'feat2' }, { title: 'feat3' }, { title: 'feat1' }],
+        reviews: [{ title: 'bug1' }],
+        count: 1,
+        reviewCount: 2,
+        highReviewCount: 1,
+        aggregates: '1 feat3',
+        lowBugs: ['bug5'],
+      },
+    ]);
+    expect(result.statements).toHaveLength(1);
+  });
+
+  it('filters a root field of the variant', async () => {
+    const result = await run(schema, '{ features { title } }');
+    expect(result.errors).toBeUndefined();
+    expect(result.data.features).toEqual([{ title: 'feat1' }]);
+  });
+
+  it.each([
+    ['page', ['feat1', 'feat3', 'feat2']],
+    ['byTitle', ['feat1', 'feat2', 'feat3']],
+  ])('pages a connection in both directions (%s)', async (field, titles) => {
+    const page = async (args: string) => {
+      const result = await run(
+        schema,
+        `{ users { ${field}(${args}) { edges { cursor node { title } } } } }`,
+      );
+      expect(result.errors).toBeUndefined();
+      expect(result.statements).toHaveLength(1);
+      return result.data.users[0][field].edges as { cursor: string; node: { title: string } }[];
+    };
+    const titlesOf = (edges: { node: { title: string } }[]) => edges.map(({ node }) => node.title);
+    const first = await page('first: 2');
+    expect(titlesOf(first)).toEqual(titles.slice(0, 2));
+    expect(titlesOf(await page(`first: 2, after: "${first[1]!.cursor}"`))).toEqual([titles[2]]);
+    const last = await page('last: 2');
+    expect(titlesOf(last)).toEqual(titles.slice(1));
+    expect(titlesOf(await page(`last: 2, before: "${last[0]!.cursor}"`))).toEqual([titles[0]]);
+  });
+
+  it('counts the connection', async () => {
+    const result = await run(schema, '{ users { page(first: 1) { totalCount } } }');
+    expect(result.data.users).toEqual([{ page: { totalCount: 3 } }]);
+  });
+});
+
+describe('a collection narrowed to a variant, returned as the interface', () => {
+  const variantDb = useDatabase(contract, sql);
+  const { orm } = variantDb.client;
+
+  it('loads only the fields of its variant', async () => {
+    const builder = new SchemaBuilder<{ PrismaContract: Contract }>({
+      plugins: [RelayPlugin, PrismaNextPlugin],
+      relay: {},
+      prisma: { client: variantDb.client },
+    });
+    const Task = builder.prismaInterface('Task', {
+      fields: (t) => ({ title: t.exposeString('title') }),
+    });
+    builder.prismaObject('Bug', {
+      interfaces: [Task],
+      select: ['severity'],
+      fields: (t) => ({ severity: t.exposeString('severity') }),
+    });
+    builder.prismaObject('Feature', {
+      interfaces: [Task],
+      fields: (t) => ({ priority: t.exposeInt('priority') }),
+    });
+    builder.queryType({
+      fields: (t) => ({
+        features: t.prismaField({ type: [Task], collection: () => orm.Task.variant('feature') }),
+        page: t.prismaConnection({ type: Task, collection: () => orm.Task.variant('feature') }),
+      }),
+    });
+    const schema = builder.toSchema();
+    const fragments = 'title ... on Bug { severity } ... on Feature { priority }';
+    const feature = { title: 'feat1', priority: 5 };
+
+    const list = await run(schema, `{ features { ${fragments} } }`);
+    expect(list.errors).toBeUndefined();
+    expect(list.data).toEqual({ features: [feature] });
+
+    const page = await run(schema, `{ page { edges { node { ${fragments} } } } }`);
+    expect(page.errors).toBeUndefined();
+    expect(page.data).toEqual({ page: { edges: [{ node: feature }] } });
+  });
+});
+
+it("loads a variant's rows from the base's own collection", async () => {
+  const { client } = useDatabase(contract, sql);
+  const builder = new SchemaBuilder<{ PrismaContract: Contract }>({
+    plugins: [PrismaNextPlugin],
+    prisma: { client },
+  });
+  builder.prismaObject('User', { fields: (t) => ({ email: t.exposeString('email') }) });
+  const Bug = builder.prismaObject('Bug', {
+    fields: (t) => ({ title: t.exposeString('title'), reviewer: t.relation('reviewer') }),
+  });
+  builder.queryType({
+    fields: (t) => ({
+      bugs: t.field({
+        type: [Bug],
+        resolve: async (_root, _args, context, info) => {
+          const tasks = await collectionFromInfo({
+            collection: client.orm.Task,
+            typeName: 'Bug',
+            context,
+            info,
+          });
+          return tasks.where({ type: 'bug' }).all() as never;
+        },
+      }),
+    }),
+  });
+  const result = await run(builder.toSchema(), '{ bugs { title reviewer { email } } }');
+  expect(result.errors).toBeUndefined();
+  expect(result.data.bugs).toEqual([{ title: 'bug1', reviewer: { email: expect.any(String) } }]);
 });

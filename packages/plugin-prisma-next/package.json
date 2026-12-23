@@ -49,8 +49,8 @@
   },
   "peerDependencies": {
     "@pothos/core": "*",
-    "@prisma/orm-family-sql": "8.0.0-rc.23",
-    "@prisma/orm-framework": "8.0.0-rc.23",
+    "@prisma/orm-family-sql": "^8.0.1",
+    "@prisma/orm-framework": "^8.0.1",
     "graphql": "^16.10.0 || ^17.0.0"
   },
   "devDependencies": {
@@ -62,17 +62,18 @@
     "@pothos/plugin-scope-auth": "workspace:*",
     "@pothos/plugin-with-input": "workspace:*",
     "@pothos/test-utils": "workspace:*",
-    "@prisma/orm-family-sql": "8.0.0-rc.23",
-    "@prisma/orm-framework": "8.0.0-rc.23",
-    "@prisma/orm-mysql": "8.0.0-rc.23",
-    "@prisma/orm-postgres": "8.0.0-rc.23",
-    "@prisma/orm-sqlite": "8.0.0-rc.23",
+    "@prisma/orm-family-sql": "~8.0.1",
+    "@prisma/orm-framework": "~8.0.1",
+    "@prisma/orm-mariadb": "~8.0.1-ea.0",
+    "@prisma/orm-mysql": "~8.0.1-ea.0",
+    "@prisma/orm-postgres": "~8.0.1",
+    "@prisma/orm-sqlite": "~8.0.1-ea.0",
     "@types/pg": "8.20.4",
     "mariadb": "^3.5.4",
     "pg": "8.22.0",
     "temporal-spec": "1.0.1"
   },
   "engines": {
-    "node": "^22.20.0 || >=24.7.0"
+    "node": "^22.20.0 || >=24.11.0"
   }
 }

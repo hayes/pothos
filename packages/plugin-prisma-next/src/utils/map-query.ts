@@ -1,18 +1,11 @@
 import { completeValue, type MaybePromise } from '@pothos/core';
-import { type IndirectInclude, type PathSegment, Plan } from '@pothos/selection-mapper';
+import { type PathSegment, Plan } from '@pothos/selection-mapper';
 import type { HasNoVariant } from '@prisma/orm-family-sql/orm-client';
-import {
-  type GraphQLNamedType,
-  type GraphQLResolveInfo,
-  type GraphQLSchema,
-  getNamedType,
-} from 'graphql';
-import { PRISMA_CONFIG, PRISMA_MODEL } from '../constants.js';
+import type { GraphQLResolveInfo, GraphQLSchema } from 'graphql';
+import { PRISMA_CONFIG } from '../constants.js';
 import type { PrismaPlannedCollection } from '../types/collections.js';
-import type { AnyContract } from '../types/models.js';
-import type { MapperCollection, PrismaPlan } from './adapter.js';
+import { type MapperCollection, narrowedVariant, type PrismaPlan } from './adapter.js';
 import type { PrismaConfig } from './config.js';
-import { variantOf } from './contract.js';
 import { assertGraphQLJsInfo, InternalError } from './errors.js';
 import { getModel, type PrismaModel } from './model.js';
 import { EMPTY, type PrismaSelection } from './selections.js';
@@ -45,38 +38,13 @@ function planSelection(
   );
 }
 
-/** A variant's rows are narrowed to it, so the relations it declares can load. */
+/** A collection narrowed to a variant loads only that variant's fields. */
 export function initialSelection(
-  contract: AnyContract,
-  modelKey: string | undefined,
+  collection: MapperCollection,
   seed: PrismaSelection,
 ): PrismaSelection {
-  const variant = modelKey === undefined ? undefined : variantOf(contract, modelKey)?.value;
-  return { ...seed, args: variant === undefined ? {} : { variant: { value: variant } } };
-}
-
-/** `typeName`'s model, or that of the type its one path leads to. */
-function plannedModelKey(info: GraphQLResolveInfo, { typeName, path, paths }: PlanTarget) {
-  const { schema } = info;
-  const returnType = getNamedType(info.returnType);
-  const modelAt = (steps: readonly PathSegment[]) => {
-    let type: GraphQLNamedType | undefined = typeName ? schema.getType(typeName) : returnType;
-    for (const step of typeName ? [] : [...(includeOf(returnType)?.path ?? []), ...steps]) {
-      const { type: on, name } = typeof step === 'string' ? { name: step } : step;
-      const parent = on ? schema.getType(on) : type;
-      const field = parent && 'getFields' in parent ? parent.getFields()[name] : undefined;
-      type = field && getNamedType(field.type);
-    }
-    for (let include = type && includeOf(type); include; include = type && includeOf(type)) {
-      type = schema.getType(include.getType());
-    }
-    return type?.extensions?.[PRISMA_MODEL] as string | undefined;
-  };
-  return !typeName && paths && paths.length > 1 ? undefined : modelAt(paths?.[0] ?? path ?? []);
-}
-
-function includeOf(type: GraphQLNamedType) {
-  return type.extensions?.pothosIndirectInclude as IndirectInclude | undefined;
+  const variant = narrowedVariant(collection);
+  return { ...seed, args: variant === undefined ? {} : { variant } };
 }
 
 /** Plans the selection at `paths` beneath the field from `seed`, or the seed alone. */
@@ -101,7 +69,7 @@ export function applySelectionToCollection(
   context: object,
 ): MaybePromise<MapperCollection> {
   const model = getModel(config.contract, modelKey);
-  const initial = initialSelection(config.contract, modelKey, EMPTY);
+  const initial = initialSelection(collection, EMPTY);
   return completeValue(planSelection(info, config, context, {}, initial), (planned) => {
     const selection = planned?.selection ?? initial;
     return config.adapter.emit(collection, selection, planned?.model ?? model);
@@ -145,14 +113,13 @@ export async function collectionFromInfo<C extends object>({
   if (target.typeName && !info.schema.getType(target.typeName)) {
     throw new InternalError(`collectionFromInfo's typeName '${target.typeName}' isn't a type.`);
   }
-  const modelKey = plannedModelKey(info, target);
   const mapper = collection as unknown as MapperCollection;
   const planned = await planSelection(
     info,
     config,
     context,
     target,
-    initialSelection(config.contract, modelKey, EMPTY),
+    initialSelection(mapper, EMPTY),
   );
   const query = planned && config.adapter.emit(mapper, planned.selection, planned.model);
   return (query ?? mapper) as unknown as PrismaPlannedCollection<C>;

@@ -3,7 +3,7 @@ import SchemaBuilder, { PothosValidationError } from '@pothos/core';
 import RelayPlugin, { encodeGlobalID } from '@pothos/plugin-relay';
 import WithInputPlugin from '@pothos/plugin-with-input';
 import { SqlQueryError } from '@prisma/orm-family-sql/errors';
-import postgres from '@prisma/orm-postgres/runtime';
+import postgres, { BigNumber } from '@prisma/orm-postgres/runtime';
 import postgresServerless from '@prisma/orm-postgres/serverless';
 import { graphql } from 'graphql';
 import { Client } from 'pg';
@@ -21,7 +21,7 @@ let statements = 0;
 const client = postgres({
   contract,
   url,
-  verifyMarker: false,
+  verifyContractSignature: false,
   middleware: [
     {
       name: 'pothos-test-statement-count',
@@ -213,7 +213,9 @@ function createMutationSchema() {
         input: { name: t.input.string({ required: true }) },
         collection: async (_root, args, context) => {
           events.push(`write:${args.input.name}`);
-          await context.orm.public.Account.where({ id: 'a' }).update({ name: args.input.name });
+          await context.orm.public.Account.where({ id: 'a' }).updateFirst({
+            name: args.input.name,
+          });
           return context.orm.public.Account.where({ id: 'a' });
         },
       }),
@@ -620,8 +622,9 @@ describe('PostgreSQL through the shared SQL-family plugin', () => {
           // The database reads these back as 0.50 and 1.50.
           written: t.field({
             type: [Token],
+            // A decimal reads as a BigNumber. The column stores 0.50 and 1.50.
             // @ts-expect-error a row built by hand isn't planned; it reloads
-            resolve: () => [{ id: '0.5' }, { id: '1.5' }],
+            resolve: () => [{ id: new BigNumber('0.5') }, { id: new BigNumber('1.5') }],
           }),
         }),
       });
@@ -916,7 +919,7 @@ describe('PostgreSQL through the shared SQL-family plugin', () => {
     const rollback = new Error('rollback fixture');
     await expect(
       client.transaction(async (tx) => {
-        await tx.orm.public.Account.where({ id: 'a' }).update({ name: 'In transaction' });
+        await tx.orm.public.Account.where({ id: 'a' }).updateFirst({ name: 'In transaction' });
         const result = await graphql({
           schema: createSchema(tx),
           source: '{ accounts { name count entries { account { name } } } }',
@@ -997,7 +1000,7 @@ describe('PostgreSQL through the shared SQL-family plugin', () => {
     const rollback = new Error('rollback reload fixture');
     await expect(
       client.transaction(async (tx) => {
-        await tx.orm.public.Account.where({ id: 'a' }).update({ name: 'In transaction' });
+        await tx.orm.public.Account.where({ id: 'a' }).updateFirst({ name: 'In transaction' });
         statements = 0;
         const result = await graphql({
           schema,

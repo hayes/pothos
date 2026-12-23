@@ -258,9 +258,9 @@ describe('contracts', () => {
       string,
       { models: Record<string, { relations: Record<string, object> }> }
     >
-  ).__unbound__.models;
+  ).unbound.models;
   const { on: _on, ...tagsWithoutOn } = junction.Post.relations.tags as { on: unknown };
-  const to = (target: string) => ({ namespace: '__unbound__', model: target });
+  const to = (target: string) => ({ namespace: 'unbound', model: target });
 
   it.each([
     [
@@ -291,7 +291,7 @@ describe('contracts', () => {
     ],
   ])('builds a schema over %s', (_name, models, relations) => {
     const contract = {
-      domain: { namespaces: { __unbound__: { models } } },
+      domain: { namespaces: { unbound: { models } } },
     } as unknown as AnyContract;
     const builder = new SchemaBuilder<{ PrismaContract: AnyContract }>({
       plugins: [PrismaNextPlugin],
@@ -339,7 +339,7 @@ describe('options validated when the schema is built', () => {
 
   it('does not page by a nullable unique column', () => {
     const contract = structuredClone(sampleContract);
-    Object.assign(contract.storage.namespaces.__unbound__.entries.table.post, {
+    Object.assign(contract.storage.namespaces.unbound.entries.table.post, {
       primaryKey: undefined,
       uniques: [{ columns: ['score'] }],
     });
@@ -351,45 +351,6 @@ describe('options validated when the schema is built', () => {
     expect(() =>
       prismaConnectionHelpers(builder, 'Post', { query: { orderBy: { score: 'asc' } } }),
     ).toThrow(/non-null primary or unique key/);
-  });
-
-  // Postgres `DateTime` is `timestamptz(3)`, which a JavaScript Date holds exactly. A bare MySQL
-  // `datetime` has whole seconds.
-  it.each([
-    ['pg/timestamptz-date@1', undefined, true],
-    ['pg/timestamptz-date@1', 6, true],
-    ['pg/timestamptz-date@1', 3, false],
-    ['mysql/datetime@1', undefined, false],
-    ['mysql/datetime@1', 3, false],
-    ['mysql/datetime@1', 6, true],
-  ])('pages and identifies by %s of precision %s only when a Date holds it: rejected %s', (codecId, precision, rejected) => {
-    const contract = structuredClone(sampleContract);
-    Object.assign(contract.domain.namespaces.__unbound__.models.Post.fields.createdAt, {
-      type: {
-        codecId,
-        kind: 'scalar',
-        ...(precision === undefined ? {} : { typeParams: { precision } }),
-      },
-    });
-    const builder = new SchemaBuilder<{ PrismaContract: typeof contract }>({
-      plugins: [RelayPlugin, PrismaNextPlugin],
-      relay: {},
-      prisma: { client: noClient, context: buildOnlyContext(contract) },
-    });
-    const page = () =>
-      prismaConnectionHelpers(builder, 'Post', { query: { orderBy: { createdAt: 'asc' } } });
-    const node = () =>
-      builder.prismaNode('Post', {
-        id: { field: ['createdAt', 'id'] },
-        fields: (t) => ({ title: t.exposeString('title') }),
-      });
-    if (rejected) {
-      expect(page).toThrow(/'Post\.createdAt' .*TimestamptzTemporal/);
-      expect(node).toThrow(/prismaNode 'Post' can't use this id\.field: .*TimestamptzTemporal/);
-    } else {
-      expect(page).not.toThrow();
-      expect(node).not.toThrow();
-    }
   });
 
   it('rejects a cursor column whose codec the ORM cannot order', () => {

@@ -27,6 +27,31 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+      prisma-next-mysql:
+        image: mysql:8.4
+        ports:
+          - '5478:3306'
+        env:
+          MYSQL_ROOT_PASSWORD: prisma
+          MYSQL_DATABASE: prisma_next
+        # Over TCP, since the server only listens on its socket while it initializes.
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -pprisma"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      prisma-next-mariadb:
+        image: mariadb:11.8
+        ports:
+          - '5479:3306'
+        env:
+          MARIADB_ROOT_PASSWORD: prisma
+          MARIADB_DATABASE: prisma_next
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
       # Label used to access the service container
       postgres:
         # Docker Hub image
@@ -74,6 +99,9 @@ jobs:
 
       - name: Run build
         run: pnpm run ci
+        env:
+          POTHOS_PRISMA_NEXT_MYSQL_URL: mysql://root:prisma@localhost:5478/prisma_next?allowPublicKeyRetrieval=true
+          POTHOS_PRISMA_NEXT_MARIADB_URL: mariadb://root:prisma@localhost:5479/prisma_next
 
       - name: Check generated prisma-next contracts are committed
         run: git diff --exit-code -- packages/plugin-prisma-next/tests
