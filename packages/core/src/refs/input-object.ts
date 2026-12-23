@@ -55,11 +55,17 @@ export class ImplementableInputObjectRef<
   T extends object,
   Resolved = T,
 > extends InputObjectRef<Types, Resolved> {
-  builder: PothosSchemaTypes.SchemaBuilder<Types>;
+  builder!: PothosSchemaTypes.SchemaBuilder<Types>;
 
   constructor(builder: PothosSchemaTypes.SchemaBuilder<Types>, name: string) {
     super(name);
-    this.builder = builder;
+    // Non-enumerable so deep merging schema extensions doesn't recurse through the builder
+    Object.defineProperty(this, 'builder', {
+      value: builder,
+      enumerable: false,
+      writable: true,
+      configurable: true,
+    });
   }
 
   implement(

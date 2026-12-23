@@ -1,4 +1,5 @@
 import SchemaBuilder from '@pothos/core';
+import RelayPlugin from '@pothos/plugin-relay';
 import { graphql } from 'graphql';
 import { vi } from 'vitest';
 import DataloaderPlugin from '../src';
@@ -409,6 +410,18 @@ describe('loadableUnion extensions', () => {
 
     expect(type.extensions.reviewMarker).toBe('preserved');
     expect(type.extensions.getDataloader).toBeTypeOf('function');
+  });
+});
+
+describe('loadableNode ref', () => {
+  it('does not expose the builder to tools that deep merge schema extensions', () => {
+    const builder = new SchemaBuilder<{}>({ plugins: [RelayPlugin, DataloaderPlugin] });
+    const User = builder.loadableNode('User', {
+      id: { resolve: (user) => user.id },
+      load: async (ids: string[]) => ids.map((id) => ({ id })),
+    });
+
+    expect(Object.keys(User)).not.toContain('builder');
   });
 });
 

@@ -1,3 +1,4 @@
+import { mergeDeep } from '@graphql-tools/utils';
 import SchemaBuilder from '@pothos/core';
 import DirectivesPlugin from '@pothos/plugin-directives';
 import { graphql } from 'graphql';
@@ -32,4 +33,17 @@ it('publishes provides selections through array, ListRef, and nested ListRef fie
       data: { array: [{ name: 'Ada' }], list: [{ name: 'Ada' }], nested: [[{ name: 'Ada' }]] },
     });
   }
+});
+
+it('creates field extensions that can be deep merged', () => {
+  const builder = new SchemaBuilder({ plugins: [DirectivesPlugin, FederationPlugin] });
+  const User = builder.externalRef('User', builder.selection<{ id: string }>('id')).implement({
+    externalFields: (t) => ({ id: t.id() }),
+  });
+  builder.queryType({
+    fields: (t) => ({ user: t.field({ type: User, resolve: () => null }) }),
+  });
+  const { extensions } = builder.toSchema().getQueryType()!.getFields().user;
+
+  expect(() => mergeDeep([extensions, extensions])).not.toThrow();
 });
