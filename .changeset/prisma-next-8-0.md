@@ -2,7 +2,7 @@
 '@pothos/plugin-prisma-next': minor
 ---
 
-Support Prisma ORM 8.0, from `8.0.1`, in place of `8.0.0-rc.23`. Follow Prisma's upgrade guides from your release candidate first.
+Support Prisma ORM 8, from `8.0.1`, in place of `8.0.0-rc.23`. Follow Prisma's upgrade guides from your release candidate first.
 
 - Support MariaDB, and writes, counts and aggregates on MySQL.
 - Load relations to a variant stored in its own table in one query.

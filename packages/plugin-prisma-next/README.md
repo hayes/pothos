@@ -12,7 +12,7 @@ On MariaDB, Prisma loads each relation with its own query.
 Field types are inferred from your Prisma contract.
 
 > [!WARNING]
-> **Experimental.** This plugin targets Prisma ORM 8.0, from `8.0.1`. Its API may change in any
+> **Experimental.** This plugin targets Prisma ORM 8, from `8.0.1`. Its API may change in any
 > release.
 
 For Prisma ORM 7, use [`@pothos/plugin-prisma`](https://pothos-graphql.dev/docs/plugins/prisma)
