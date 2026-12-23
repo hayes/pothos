@@ -356,6 +356,12 @@ export class PrismaObjectFieldBuilder<
           ? { where: connectionQuery.where }
           : true;
 
+      if (loader.findManyKey) {
+        return loader
+          .loadCount(this.prismaFieldMap, name, countSelect, parent as object)
+          .then((row) => (row as { _count: Record<string, number> })._count[name]);
+      }
+
       return completeValue(loader.findUnique(parent as Record<string, unknown>, context), (where) =>
         Promise.resolve(
           getDelegateFromModel(
