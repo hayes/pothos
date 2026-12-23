@@ -217,16 +217,18 @@ function directiveNodes(
       name: { kind: Kind.NAME, value: directive.name },
       arguments:
         directive.args &&
-        Object.keys(directive.args).map(
-          (argName): ArgumentNode => ({
-            kind: Kind.ARGUMENT,
-            name: { kind: Kind.NAME, value: argName },
-            value: valueNode(
-              (directive.args as Record<string, unknown>)[argName],
-              directiveDef?.args.find((arg) => arg.name === argName),
-            ),
-          }),
-        ),
+        Object.keys(directive.args)
+          .filter((argName) => (directive.args as Record<string, unknown>)[argName] !== undefined)
+          .map(
+            (argName): ArgumentNode => ({
+              kind: Kind.ARGUMENT,
+              name: { kind: Kind.NAME, value: argName },
+              value: valueNode(
+                (directive.args as Record<string, unknown>)[argName],
+                directiveDef?.args.find((arg) => arg.name === argName),
+              ),
+            }),
+          ),
     };
   }) as readonly ConstDirectiveNode[];
 }

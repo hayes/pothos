@@ -3,7 +3,7 @@ import type { GraphQLResolveInfo } from 'graphql';
 import type { KeyDirective, Selection } from './types.js';
 
 type DirectiveList = { name: string; args?: object }[];
-export type DirectiveOption = DirectiveList | Record<string, object>;
+type DirectiveOption = DirectiveList | Record<string, object>;
 
 export function keyDirective(key: KeyDirective<object> | KeyDirective<object>[]): {
   name: string;
@@ -27,26 +27,24 @@ export function keyDirective(key: KeyDirective<object> | KeyDirective<object>[])
   ];
 }
 
+// Keyed by name, because `@apollo/subgraph` 2.15+ can't read directives stored as a list
 export function mergeDirectives(
   existing: DirectiveOption | undefined,
   add: DirectiveList,
-): DirectiveList {
-  if (!existing) {
-    return [...add];
+): Record<string, object[]> {
+  const existingList = Array.isArray(existing)
+    ? existing
+    : Object.entries(existing ?? {}).flatMap(([name, args]) =>
+        [args].flat().map((entry) => ({ name, args: entry as object })),
+      );
+  const byName: Record<string, object[]> = {};
+
+  for (const { name, args } of [...existingList, ...add]) {
+    byName[name] ??= [];
+    byName[name].push(args ?? {});
   }
 
-  if (Array.isArray(existing)) {
-    return [...existing, ...add];
-  }
-
-  return [
-    ...Object.entries(existing).flatMap(([name, args]) =>
-      Array.isArray(args)
-        ? (args as object[]).map((entry) => ({ name, args: entry }))
-        : [{ name, args }],
-    ),
-    ...add,
-  ];
+  return byName;
 }
 
 export const entityMapping = new WeakMap<

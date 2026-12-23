@@ -70,7 +70,7 @@ export class ExternalEntityRef<
       directives: mergeDirectives(directives as [], [
         ...(this.key ? keyDirective(this.key) : []),
         { name: 'extends', args: {} },
-      ]) as [],
+      ]) as never,
       fields: () => ({
         ...externalFields?.(
           new RootFieldBuilder(this.builder, 'ExternalEntity', 'Object') as never,

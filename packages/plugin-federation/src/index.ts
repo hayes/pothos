@@ -23,6 +23,14 @@ const pluginName = 'federation';
 export default pluginName;
 
 export class PothosFederationPlugin<Types extends SchemaTypes> extends BasePlugin<Types> {
+  constructor(...args: ConstructorParameters<typeof BasePlugin<Types>>) {
+    super(...args);
+
+    // `@apollo/subgraph` 2.15+ can only read directives that are keyed by name
+    const options = this.builder.options as { directives?: object };
+    options.directives = { ...options.directives, useGraphQLToolsUnorderedDirectives: true };
+  }
+
   override onTypeConfig(typeConfig: PothosTypeConfig) {
     const entityConfig = entityMapping.get(this.builder)?.get(typeConfig.name);
 

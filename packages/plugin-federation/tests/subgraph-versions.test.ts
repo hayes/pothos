@@ -21,9 +21,13 @@ describe.each(['@apollo/subgraph', 'apollo-subgraph-2.13'])('%s', (subgraph) => 
     vi.doUnmock('@apollo/subgraph/dist/types.js');
   });
 
-  function createSchema({ SchemaBuilder }: Awaited<ReturnType<typeof load>>, unordered: boolean) {
+  function createSchema(
+    { SchemaBuilder }: Awaited<ReturnType<typeof load>>,
+    unordered: boolean,
+    plugins: ('directives' | 'federation')[],
+  ) {
     const builder = new SchemaBuilder<{ Scalars: { Token: { Input: string; Output: string } } }>({
-      plugins: ['directives', 'federation'],
+      plugins,
       directives: { useGraphQLToolsUnorderedDirectives: unordered },
     });
     const User = builder.objectRef<{ id: string; name: string }>('User').implement({
@@ -76,9 +80,16 @@ describe.each(['@apollo/subgraph', 'apollo-subgraph-2.13'])('%s', (subgraph) => 
     });
   }
 
-  it.each([false, true])('builds a subgraph with unordered directives %s', async (unordered) => {
+  it.each([
+    { unordered: false, plugins: ['directives', 'federation'] as const },
+    { unordered: true, plugins: ['directives', 'federation'] as const },
+    { unordered: false, plugins: ['federation', 'directives'] as const },
+  ])('builds a subgraph with $plugins and unordered: $unordered', async ({
+    unordered,
+    plugins,
+  }) => {
     const modules = await load();
-    const schema = createSchema(modules, unordered);
+    const schema = createSchema(modules, unordered, [...plugins]);
     const { data, errors } = await graphql({
       schema,
       source: `{
@@ -107,7 +118,7 @@ describe.each(['@apollo/subgraph', 'apollo-subgraph-2.13'])('%s', (subgraph) => 
   });
 
   it('prints a subgraph without a query type', async () => {
-    const { SchemaBuilder } = await load();
+    const { SchemaBuilder, printSubgraphSchema } = await load();
     const builder = new SchemaBuilder({ plugins: ['directives', 'federation'] });
     const User = builder.objectRef<{ id: string }>('User').implement({
       fields: (t) => ({ id: t.exposeID('id') }),
@@ -116,11 +127,13 @@ describe.each(['@apollo/subgraph', 'apollo-subgraph-2.13'])('%s', (subgraph) => 
       key: builder.selection<{ id: string }>('id'),
       resolveReference: (user) => user,
     });
+    const schema = builder.toSubGraphSchema({});
     const { data, errors } = await graphql({
-      schema: builder.toSubGraphSchema({}),
+      schema,
       source: '{ _service { sdl } }',
     });
     expect(errors).toBeUndefined();
     expect((data!._service as { sdl: string }).sdl).toMatchSnapshot();
+    expect(printSubgraphSchema(schema)).not.toContain('extend schema {');
   });
 });

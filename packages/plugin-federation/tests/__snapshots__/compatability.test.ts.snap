@@ -51,9 +51,6 @@ scalar _Any
 union _Entity = Product | User
 
 type _Service {
-  """
-  The sdl representing the federated service capabilities. Includes federation directives, removes federation types, and includes rest of full schema after schema directives have been applied
-  """
   sdl: String
 }"
 `;
@@ -96,9 +93,6 @@ scalar _Any
 union _Entity = Product | User
 
 type _Service {
-  """
-  The sdl representing the federated service capabilities. Includes federation directives, removes federation types, and includes rest of full schema after schema directives have been applied
-  """
   sdl: String
 }"
 `;
