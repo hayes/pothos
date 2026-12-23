@@ -100,7 +100,7 @@ export type TypeCollection<Types extends SchemaTypes, M extends ModelKey<Types>>
         >,
       {
         readonly hasOrderBy: boolean;
-        readonly hasWhere: true;
+        readonly hasWhere: boolean;
         readonly variantValue: VariantValue<Types['PrismaContract'], M>;
         readonly nsId: NamespaceOf<
           Types['PrismaContract'],
