@@ -10,7 +10,7 @@ import {
 import { PRISMA_CONFIG, PRISMA_MODEL } from '../constants.js';
 import type { PrismaPlannedCollection } from '../types/collections.js';
 import type { AnyContract } from '../types/models.js';
-import type { MapperCollection, PrismaPlan } from './adapter.js';
+import { type MapperCollection, narrowedVariant, type PrismaPlan } from './adapter.js';
 import type { PrismaConfig } from './config.js';
 import { variantOf } from './contract.js';
 import { assertGraphQLJsInfo, InternalError } from './errors.js';
@@ -45,13 +45,16 @@ function planSelection(
   );
 }
 
-/** A variant's rows are narrowed to it, so the relations it declares can load. */
+/** Rows of a variant type or of a collection narrowed to a variant load only that variant's fields. */
 export function initialSelection(
   contract: AnyContract,
+  collection: MapperCollection,
   modelKey: string | undefined,
   seed: PrismaSelection,
 ): PrismaSelection {
-  const variant = modelKey === undefined ? undefined : variantOf(contract, modelKey)?.value;
+  const variant =
+    narrowedVariant(collection) ??
+    (modelKey === undefined ? undefined : variantOf(contract, modelKey)?.value);
   return { ...seed, args: variant === undefined ? {} : { variant } };
 }
 
@@ -101,7 +104,7 @@ export function applySelectionToCollection(
   context: object,
 ): MaybePromise<MapperCollection> {
   const model = getModel(config.contract, modelKey);
-  const initial = initialSelection(config.contract, modelKey, EMPTY);
+  const initial = initialSelection(config.contract, collection, modelKey, EMPTY);
   return completeValue(planSelection(info, config, context, {}, initial), (planned) => {
     const selection = planned?.selection ?? initial;
     return config.adapter.emit(collection, selection, planned?.model ?? model);
@@ -152,7 +155,7 @@ export async function collectionFromInfo<C extends object>({
     config,
     context,
     target,
-    initialSelection(config.contract, modelKey, EMPTY),
+    initialSelection(config.contract, mapper, modelKey, EMPTY),
   );
   const query = planned && config.adapter.emit(mapper, planned.selection, planned.model);
   return (query ?? mapper) as unknown as PrismaPlannedCollection<C>;
