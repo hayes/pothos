@@ -17,7 +17,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'5269e04e9295e75a18a207b5409800fea3f98224685b356db96223177edac751'>;
+  StorageHashBase<'ad19f8ff1a09f76da68d464e4f3277eb67e9b0bb755f56c4881efafc70b8cdd1'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'18f481f0f256e22f00c7ad49d5fc2e43859a46cbdcd532805eb8eb742ba9962d'>;
@@ -216,242 +216,362 @@ export namespace Models {
   export type Model0 = {
     body: FieldOutputTypes['unbound']['Model0']['body'];
     id: FieldOutputTypes['unbound']['Model0']['id'];
+    nextId: FieldOutputTypes['unbound']['Model0']['nextId'];
     title: FieldOutputTypes['unbound']['Model0']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model1;
+    previous: Model39[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model1 = {
     body: FieldOutputTypes['unbound']['Model1']['body'];
     id: FieldOutputTypes['unbound']['Model1']['id'];
+    nextId: FieldOutputTypes['unbound']['Model1']['nextId'];
     title: FieldOutputTypes['unbound']['Model1']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model2;
+    previous: Model0[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model10 = {
     body: FieldOutputTypes['unbound']['Model10']['body'];
     id: FieldOutputTypes['unbound']['Model10']['id'];
+    nextId: FieldOutputTypes['unbound']['Model10']['nextId'];
     title: FieldOutputTypes['unbound']['Model10']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model11;
+    previous: Model9[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model11 = {
     body: FieldOutputTypes['unbound']['Model11']['body'];
     id: FieldOutputTypes['unbound']['Model11']['id'];
+    nextId: FieldOutputTypes['unbound']['Model11']['nextId'];
     title: FieldOutputTypes['unbound']['Model11']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model12;
+    previous: Model10[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model12 = {
     body: FieldOutputTypes['unbound']['Model12']['body'];
     id: FieldOutputTypes['unbound']['Model12']['id'];
+    nextId: FieldOutputTypes['unbound']['Model12']['nextId'];
     title: FieldOutputTypes['unbound']['Model12']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model13;
+    previous: Model11[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model13 = {
     body: FieldOutputTypes['unbound']['Model13']['body'];
     id: FieldOutputTypes['unbound']['Model13']['id'];
+    nextId: FieldOutputTypes['unbound']['Model13']['nextId'];
     title: FieldOutputTypes['unbound']['Model13']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model14;
+    previous: Model12[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model14 = {
     body: FieldOutputTypes['unbound']['Model14']['body'];
     id: FieldOutputTypes['unbound']['Model14']['id'];
+    nextId: FieldOutputTypes['unbound']['Model14']['nextId'];
     title: FieldOutputTypes['unbound']['Model14']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model15;
+    previous: Model13[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model15 = {
     body: FieldOutputTypes['unbound']['Model15']['body'];
     id: FieldOutputTypes['unbound']['Model15']['id'];
+    nextId: FieldOutputTypes['unbound']['Model15']['nextId'];
     title: FieldOutputTypes['unbound']['Model15']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model16;
+    previous: Model14[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model16 = {
     body: FieldOutputTypes['unbound']['Model16']['body'];
     id: FieldOutputTypes['unbound']['Model16']['id'];
+    nextId: FieldOutputTypes['unbound']['Model16']['nextId'];
     title: FieldOutputTypes['unbound']['Model16']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model17;
+    previous: Model15[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model17 = {
     body: FieldOutputTypes['unbound']['Model17']['body'];
     id: FieldOutputTypes['unbound']['Model17']['id'];
+    nextId: FieldOutputTypes['unbound']['Model17']['nextId'];
     title: FieldOutputTypes['unbound']['Model17']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model18;
+    previous: Model16[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model18 = {
     body: FieldOutputTypes['unbound']['Model18']['body'];
     id: FieldOutputTypes['unbound']['Model18']['id'];
+    nextId: FieldOutputTypes['unbound']['Model18']['nextId'];
     title: FieldOutputTypes['unbound']['Model18']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model19;
+    previous: Model17[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model19 = {
     body: FieldOutputTypes['unbound']['Model19']['body'];
     id: FieldOutputTypes['unbound']['Model19']['id'];
+    nextId: FieldOutputTypes['unbound']['Model19']['nextId'];
     title: FieldOutputTypes['unbound']['Model19']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model20;
+    previous: Model18[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model2 = {
     body: FieldOutputTypes['unbound']['Model2']['body'];
     id: FieldOutputTypes['unbound']['Model2']['id'];
+    nextId: FieldOutputTypes['unbound']['Model2']['nextId'];
     title: FieldOutputTypes['unbound']['Model2']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model3;
+    previous: Model1[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model20 = {
     body: FieldOutputTypes['unbound']['Model20']['body'];
     id: FieldOutputTypes['unbound']['Model20']['id'];
+    nextId: FieldOutputTypes['unbound']['Model20']['nextId'];
     title: FieldOutputTypes['unbound']['Model20']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model21;
+    previous: Model19[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model21 = {
     body: FieldOutputTypes['unbound']['Model21']['body'];
     id: FieldOutputTypes['unbound']['Model21']['id'];
+    nextId: FieldOutputTypes['unbound']['Model21']['nextId'];
     title: FieldOutputTypes['unbound']['Model21']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model22;
+    previous: Model20[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model22 = {
     body: FieldOutputTypes['unbound']['Model22']['body'];
     id: FieldOutputTypes['unbound']['Model22']['id'];
+    nextId: FieldOutputTypes['unbound']['Model22']['nextId'];
     title: FieldOutputTypes['unbound']['Model22']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model23;
+    previous: Model21[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model23 = {
     body: FieldOutputTypes['unbound']['Model23']['body'];
     id: FieldOutputTypes['unbound']['Model23']['id'];
+    nextId: FieldOutputTypes['unbound']['Model23']['nextId'];
     title: FieldOutputTypes['unbound']['Model23']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model24;
+    previous: Model22[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model24 = {
     body: FieldOutputTypes['unbound']['Model24']['body'];
     id: FieldOutputTypes['unbound']['Model24']['id'];
+    nextId: FieldOutputTypes['unbound']['Model24']['nextId'];
     title: FieldOutputTypes['unbound']['Model24']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model25;
+    previous: Model23[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model25 = {
     body: FieldOutputTypes['unbound']['Model25']['body'];
     id: FieldOutputTypes['unbound']['Model25']['id'];
+    nextId: FieldOutputTypes['unbound']['Model25']['nextId'];
     title: FieldOutputTypes['unbound']['Model25']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model26;
+    previous: Model24[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model26 = {
     body: FieldOutputTypes['unbound']['Model26']['body'];
     id: FieldOutputTypes['unbound']['Model26']['id'];
+    nextId: FieldOutputTypes['unbound']['Model26']['nextId'];
     title: FieldOutputTypes['unbound']['Model26']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model27;
+    previous: Model25[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model27 = {
     body: FieldOutputTypes['unbound']['Model27']['body'];
     id: FieldOutputTypes['unbound']['Model27']['id'];
+    nextId: FieldOutputTypes['unbound']['Model27']['nextId'];
     title: FieldOutputTypes['unbound']['Model27']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model28;
+    previous: Model26[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model28 = {
     body: FieldOutputTypes['unbound']['Model28']['body'];
     id: FieldOutputTypes['unbound']['Model28']['id'];
+    nextId: FieldOutputTypes['unbound']['Model28']['nextId'];
     title: FieldOutputTypes['unbound']['Model28']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model29;
+    previous: Model27[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model29 = {
     body: FieldOutputTypes['unbound']['Model29']['body'];
     id: FieldOutputTypes['unbound']['Model29']['id'];
+    nextId: FieldOutputTypes['unbound']['Model29']['nextId'];
     title: FieldOutputTypes['unbound']['Model29']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model30;
+    previous: Model28[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model3 = {
     body: FieldOutputTypes['unbound']['Model3']['body'];
     id: FieldOutputTypes['unbound']['Model3']['id'];
+    nextId: FieldOutputTypes['unbound']['Model3']['nextId'];
     title: FieldOutputTypes['unbound']['Model3']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model4;
+    previous: Model2[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model30 = {
     body: FieldOutputTypes['unbound']['Model30']['body'];
     id: FieldOutputTypes['unbound']['Model30']['id'];
+    nextId: FieldOutputTypes['unbound']['Model30']['nextId'];
     title: FieldOutputTypes['unbound']['Model30']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model31;
+    previous: Model29[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model31 = {
     body: FieldOutputTypes['unbound']['Model31']['body'];
     id: FieldOutputTypes['unbound']['Model31']['id'];
+    nextId: FieldOutputTypes['unbound']['Model31']['nextId'];
     title: FieldOutputTypes['unbound']['Model31']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model32;
+    previous: Model30[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model32 = {
     body: FieldOutputTypes['unbound']['Model32']['body'];
     id: FieldOutputTypes['unbound']['Model32']['id'];
+    nextId: FieldOutputTypes['unbound']['Model32']['nextId'];
     title: FieldOutputTypes['unbound']['Model32']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model33;
+    previous: Model31[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model33 = {
     body: FieldOutputTypes['unbound']['Model33']['body'];
     id: FieldOutputTypes['unbound']['Model33']['id'];
+    nextId: FieldOutputTypes['unbound']['Model33']['nextId'];
     title: FieldOutputTypes['unbound']['Model33']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model34;
+    previous: Model32[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model34 = {
     body: FieldOutputTypes['unbound']['Model34']['body'];
     id: FieldOutputTypes['unbound']['Model34']['id'];
+    nextId: FieldOutputTypes['unbound']['Model34']['nextId'];
     title: FieldOutputTypes['unbound']['Model34']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model35;
+    previous: Model33[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model35 = {
     body: FieldOutputTypes['unbound']['Model35']['body'];
     id: FieldOutputTypes['unbound']['Model35']['id'];
+    nextId: FieldOutputTypes['unbound']['Model35']['nextId'];
     title: FieldOutputTypes['unbound']['Model35']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model36;
+    previous: Model34[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model36 = {
     body: FieldOutputTypes['unbound']['Model36']['body'];
     id: FieldOutputTypes['unbound']['Model36']['id'];
+    nextId: FieldOutputTypes['unbound']['Model36']['nextId'];
     title: FieldOutputTypes['unbound']['Model36']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model37;
+    previous: Model35[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model37 = {
     body: FieldOutputTypes['unbound']['Model37']['body'];
     id: FieldOutputTypes['unbound']['Model37']['id'];
+    nextId: FieldOutputTypes['unbound']['Model37']['nextId'];
     title: FieldOutputTypes['unbound']['Model37']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model38;
+    previous: Model36[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model38 = {
     body: FieldOutputTypes['unbound']['Model38']['body'];
     id: FieldOutputTypes['unbound']['Model38']['id'];
+    nextId: FieldOutputTypes['unbound']['Model38']['nextId'];
     title: FieldOutputTypes['unbound']['Model38']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model39;
+    previous: Model37[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model39 = {
     body: FieldOutputTypes['unbound']['Model39']['body'];
     id: FieldOutputTypes['unbound']['Model39']['id'];
+    nextId: FieldOutputTypes['unbound']['Model39']['nextId'];
     title: FieldOutputTypes['unbound']['Model39']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model0;
+    previous: Model38[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model4 = {
     body: FieldOutputTypes['unbound']['Model4']['body'];
     id: FieldOutputTypes['unbound']['Model4']['id'];
+    nextId: FieldOutputTypes['unbound']['Model4']['nextId'];
     title: FieldOutputTypes['unbound']['Model4']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model5;
+    previous: Model3[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model5 = {
     body: FieldOutputTypes['unbound']['Model5']['body'];
     id: FieldOutputTypes['unbound']['Model5']['id'];
+    nextId: FieldOutputTypes['unbound']['Model5']['nextId'];
     title: FieldOutputTypes['unbound']['Model5']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model6;
+    previous: Model4[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model6 = {
     body: FieldOutputTypes['unbound']['Model6']['body'];
     id: FieldOutputTypes['unbound']['Model6']['id'];
+    nextId: FieldOutputTypes['unbound']['Model6']['nextId'];
     title: FieldOutputTypes['unbound']['Model6']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model7;
+    previous: Model5[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model7 = {
     body: FieldOutputTypes['unbound']['Model7']['body'];
     id: FieldOutputTypes['unbound']['Model7']['id'];
+    nextId: FieldOutputTypes['unbound']['Model7']['nextId'];
     title: FieldOutputTypes['unbound']['Model7']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model8;
+    previous: Model6[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model8 = {
     body: FieldOutputTypes['unbound']['Model8']['body'];
     id: FieldOutputTypes['unbound']['Model8']['id'];
+    nextId: FieldOutputTypes['unbound']['Model8']['nextId'];
     title: FieldOutputTypes['unbound']['Model8']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model9;
+    previous: Model7[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
   export type Model9 = {
     body: FieldOutputTypes['unbound']['Model9']['body'];
     id: FieldOutputTypes['unbound']['Model9']['id'];
+    nextId: FieldOutputTypes['unbound']['Model9']['nextId'];
     title: FieldOutputTypes['unbound']['Model9']['title'];
-    readonly [RelationKeys]?: never;
+    next: Model10;
+    previous: Model8[];
+    readonly [RelationKeys]?: 'next' | 'previous';
   };
 }
 
@@ -530,6 +650,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -539,8 +665,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model0_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model0_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model0';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model1';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model1: {
               columns: {
@@ -556,6 +702,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -565,8 +717,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model1_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model1_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model1';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model2';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model10: {
               columns: {
@@ -582,6 +754,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -591,8 +769,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model10_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model10_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model10';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model11';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model11: {
               columns: {
@@ -608,6 +806,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -617,8 +821,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model11_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model11_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model11';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model12';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model12: {
               columns: {
@@ -634,6 +858,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -643,8 +873,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model12_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model12_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model12';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model13';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model13: {
               columns: {
@@ -660,6 +910,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -669,8 +925,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model13_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model13_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model13';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model14';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model14: {
               columns: {
@@ -686,6 +962,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -695,8 +977,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model14_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model14_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model14';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model15';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model15: {
               columns: {
@@ -712,6 +1014,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -721,8 +1029,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model15_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model15_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model15';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model16';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model16: {
               columns: {
@@ -738,6 +1066,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -747,8 +1081,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model16_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model16_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model16';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model17';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model17: {
               columns: {
@@ -764,6 +1118,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -773,8 +1133,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model17_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model17_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model17';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model18';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model18: {
               columns: {
@@ -790,6 +1170,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -799,8 +1185,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model18_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model18_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model18';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model19';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model19: {
               columns: {
@@ -816,6 +1222,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -825,8 +1237,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model19_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model19_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model19';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model20';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model2: {
               columns: {
@@ -842,6 +1274,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -851,8 +1289,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model2_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model2_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model2';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model3';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model20: {
               columns: {
@@ -868,6 +1326,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -877,8 +1341,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model20_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model20_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model20';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model21';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model21: {
               columns: {
@@ -894,6 +1378,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -903,8 +1393,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model21_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model21_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model21';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model22';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model22: {
               columns: {
@@ -920,6 +1430,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -929,8 +1445,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model22_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model22_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model22';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model23';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model23: {
               columns: {
@@ -946,6 +1482,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -955,8 +1497,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model23_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model23_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model23';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model24';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model24: {
               columns: {
@@ -972,6 +1534,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -981,8 +1549,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model24_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model24_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model24';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model25';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model25: {
               columns: {
@@ -998,6 +1586,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1007,8 +1601,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model25_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model25_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model25';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model26';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model26: {
               columns: {
@@ -1024,6 +1638,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1033,8 +1653,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model26_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model26_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model26';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model27';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model27: {
               columns: {
@@ -1050,6 +1690,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1059,8 +1705,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model27_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model27_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model27';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model28';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model28: {
               columns: {
@@ -1076,6 +1742,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1085,8 +1757,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model28_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model28_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model28';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model29';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model29: {
               columns: {
@@ -1102,6 +1794,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1111,8 +1809,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model29_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model29_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model29';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model30';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model3: {
               columns: {
@@ -1128,6 +1846,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1137,8 +1861,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model3_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model3_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model3';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model4';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model30: {
               columns: {
@@ -1154,6 +1898,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1163,8 +1913,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model30_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model30_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model30';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model31';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model31: {
               columns: {
@@ -1180,6 +1950,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1189,8 +1965,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model31_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model31_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model31';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model32';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model32: {
               columns: {
@@ -1206,6 +2002,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1215,8 +2017,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model32_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model32_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model32';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model33';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model33: {
               columns: {
@@ -1232,6 +2054,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1241,8 +2069,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model33_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model33_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model33';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model34';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model34: {
               columns: {
@@ -1258,6 +2106,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1267,8 +2121,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model34_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model34_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model34';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model35';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model35: {
               columns: {
@@ -1284,6 +2158,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1293,8 +2173,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model35_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model35_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model35';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model36';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model36: {
               columns: {
@@ -1310,6 +2210,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1319,8 +2225,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model36_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model36_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model36';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model37';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model37: {
               columns: {
@@ -1336,6 +2262,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1345,8 +2277,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model37_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model37_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model37';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model38';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model38: {
               columns: {
@@ -1362,6 +2314,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1371,8 +2329,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model38_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model38_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model38';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model39';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model39: {
               columns: {
@@ -1388,6 +2366,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1397,8 +2381,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model39_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model39_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model39';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model0';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model4: {
               columns: {
@@ -1414,6 +2418,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1423,8 +2433,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model4_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model4_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model4';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model5';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model5: {
               columns: {
@@ -1440,6 +2470,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1449,8 +2485,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model5_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model5_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model5';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model6';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model6: {
               columns: {
@@ -1466,6 +2522,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1475,8 +2537,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model6_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model6_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model6';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model7';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model7: {
               columns: {
@@ -1492,6 +2574,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1501,8 +2589,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model7_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model7_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model7';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model8';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model8: {
               columns: {
@@ -1518,6 +2626,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1527,8 +2641,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model8_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model8_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model8';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model9';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly model9: {
               columns: {
@@ -1544,6 +2678,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nextId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly title: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1553,8 +2693,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model9_nextId_idx_f7aec3dd';
+                  readonly prefix: 'model9_nextId_idx';
+                  readonly columns: readonly ['nextId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model9';
+                    readonly columns: readonly ['nextId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'model10';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
           };
         };
@@ -1622,18 +2782,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model1';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model39';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model0';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -1648,18 +2837,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model2';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model0';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model1';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -1674,18 +2892,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model11';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model9';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model10';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -1700,18 +2947,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model12';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model10';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model11';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -1726,18 +3002,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model13';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model11';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model12';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -1752,18 +3057,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model14';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model12';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model13';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -1778,18 +3112,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model15';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model13';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model14';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -1804,18 +3167,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model16';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model14';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model15';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -1830,18 +3222,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model17';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model15';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model16';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -1856,18 +3277,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model18';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model16';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model17';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -1882,18 +3332,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model19';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model17';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model18';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -1908,18 +3387,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model20';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model18';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model19';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -1934,18 +3442,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model3';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model1';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model2';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -1960,18 +3497,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model21';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model19';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model20';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -1986,18 +3552,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model22';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model20';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model21';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2012,18 +3607,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model23';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model21';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model22';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2038,18 +3662,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model24';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model22';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model23';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2064,18 +3717,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model25';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model23';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model24';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2090,18 +3772,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model26';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model24';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model25';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2116,18 +3827,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model27';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model25';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model26';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2142,18 +3882,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model28';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model26';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model27';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2168,18 +3937,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model29';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model27';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model28';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2194,18 +3992,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model30';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model28';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model29';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2220,18 +4047,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model4';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model2';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model3';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2246,18 +4102,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model31';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model29';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model30';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2272,18 +4157,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model32';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model30';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model31';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2298,18 +4212,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model33';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model31';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model32';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2324,18 +4267,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model34';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model32';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model33';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2350,18 +4322,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model35';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model33';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model34';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2376,18 +4377,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model36';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model34';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model35';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2402,18 +4432,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model37';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model35';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model36';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2428,18 +4487,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model38';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model36';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model37';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2454,18 +4542,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model39';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model37';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model38';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2480,18 +4597,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model0';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model38';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model39';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2506,18 +4652,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model5';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model3';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model4';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2532,18 +4707,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model6';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model4';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model5';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2558,18 +4762,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model7';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model5';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model6';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2584,18 +4817,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model8';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model6';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model7';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2610,18 +4872,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model9';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model7';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model8';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };
@@ -2636,18 +4927,47 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly nextId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly next: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model10';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['nextId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly previous: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'Model8';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['nextId'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'model9';
               readonly namespaceId: 'unbound';
               readonly fields: {
                 readonly body: { readonly column: 'body' };
                 readonly id: { readonly column: 'id' };
+                readonly nextId: { readonly column: 'nextId' };
                 readonly title: { readonly column: 'title' };
               };
             };

@@ -129,7 +129,13 @@ export type RelationQuery<
   TypeModel extends ModelKey<Types> = RelatedModel<Types, ParentModel, RelName>,
 > =
   IsToMany<Types, ParentModel, RelName> extends true
-    ? RelationQueryLiteral<Types, TypeModel> extends infer Literal
+    ? // Both branches are the same: the condition keeps TypeScript from resolving the literal of
+      // every relation while it still infers `TypeModel`, about 15% of a large schema's types.
+      (
+        [TypeModel] extends [RelatedModel<Types, ParentModel, RelName>]
+          ? RelationQueryLiteral<Types, TypeModel>
+          : RelationQueryLiteral<Types, TypeModel>
+      ) extends infer Literal
       ?
           | Literal
           | ((
