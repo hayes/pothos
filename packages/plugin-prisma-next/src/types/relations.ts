@@ -269,9 +269,9 @@ export type RelationFieldArgs<
 
 /**
  * `Query` is inferred from the literal rather than checked, and a callback's result gets no excess
- * property check, so unknown keys and what `where` and `orderBy` can't take need rejecting in both. While `Query` is
- * still uninferred it is its constraint, which includes `undefined`, and a check then would hide
- * the option's contextual types.
+ * property check, so unknown keys and what `where` and `orderBy` can't take need rejecting in both.
+ * While `Query` is still uninferred it is its constraint, which includes `undefined`, and a check
+ * then would hide the option's contextual types.
  */
 export type ExactQuery<
   Types extends SchemaTypes,
@@ -294,9 +294,10 @@ type UnknownQueryKeys<Literal, Known extends PropertyKey> = Exclude<
 /**
  * A `query` of a root field or connection: a literal, or a callback of the args and context
  * returning one. `Literal` is inferred, which leaves the callback's `args` typed, and checked for
- * unknown keys and what `where` and `orderBy` can't take, which a callback's result gets no excess property check for.
- * The check sits beside the whole option, since beside `Literal` it stops TS 5.9 and 6 inferring
- * it, and takes the option's form, so a callback's error names the key rather than the callback.
+ * unknown keys and what `where` and `orderBy` can't take, which a callback's result gets no excess
+ * property check for. The check sits beside the whole option, since beside `Literal` it stops TS
+ * 5.9 and 6 inferring it, and takes the option's form, so a callback's error names the key rather
+ * than the callback.
  */
 export type QueryOption<
   Types extends SchemaTypes,
