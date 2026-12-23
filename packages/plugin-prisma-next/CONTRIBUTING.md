@@ -40,23 +40,27 @@ errors by SQLSTATE. `InternalError` is only for checks the plugin itself makes.
 Most tests use SQLite files and need nothing else. `tests/postgres.test.ts`,
 `tests/postgres-junction.test.ts` and `tests/namespaces.test.ts` need PostgreSQL 15 or later at
 `postgresql://prisma:prisma@localhost:5456/prisma_next`, or at `POTHOS_PRISMA_NEXT_DATABASE_URL`,
-and fail without it. They create and drop their own tables and schemas. `tests/mysql.test.ts` runs
-only when `POTHOS_PRISMA_NEXT_MYSQL_URL` is set, and CI doesn't set it.
+and fail without it. They create and drop their own tables and schemas. `tests/mysql.test.ts` and
+`tests/mariadb.test.ts` run only when `POTHOS_PRISMA_NEXT_MYSQL_URL` and
+`POTHOS_PRISMA_NEXT_MARIADB_URL` are set, as they are in CI.
 
-The repository's `docker-compose.yml` starts both databases. From the repository root:
+The repository's `docker-compose.yml` starts all three databases. From the repository root:
 
 ```sh
-docker compose up -d prisma-next-postgres prisma-next-mysql
+docker compose up -d prisma-next-postgres prisma-next-mysql prisma-next-mariadb
 ```
 
-Then, from this package's directory, run the suite without and with MySQL:
+Then, from this package's directory, run the suite without and with MySQL and MariaDB:
 
 ```sh
 pnpm vitest --run
-POTHOS_PRISMA_NEXT_MYSQL_URL='mysql://root:prisma@localhost:5478/prisma_next?allowPublicKeyRetrieval=true' pnpm vitest --run
+
+export POTHOS_PRISMA_NEXT_MYSQL_URL='mysql://root:prisma@localhost:5478/prisma_next?allowPublicKeyRetrieval=true'
+export POTHOS_PRISMA_NEXT_MARIADB_URL='mariadb://root:prisma@localhost:5479/prisma_next'
+pnpm vitest --run
 ```
 
-The MySQL server takes a few seconds to accept connections after it starts.
+The MySQL and MariaDB servers take a few seconds to accept connections after they start.
 
 ## Type checks
 
