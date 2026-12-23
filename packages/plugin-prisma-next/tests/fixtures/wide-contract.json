@@ -185,6 +185,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -193,7 +200,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model1",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model39",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -201,6 +240,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -226,6 +268,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -234,7 +283,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model2",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model0",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -242,6 +323,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -267,6 +351,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -275,7 +366,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model11",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model9",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -283,6 +406,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -308,6 +434,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -316,7 +449,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model12",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model10",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -324,6 +489,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -349,6 +517,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -357,7 +532,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model13",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model11",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -365,6 +572,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -390,6 +600,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -398,7 +615,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model14",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model12",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -406,6 +655,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -431,6 +683,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -439,7 +698,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model15",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model13",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -447,6 +738,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -472,6 +766,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -480,7 +781,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model16",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model14",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -488,6 +821,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -513,6 +849,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -521,7 +864,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model17",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model15",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -529,6 +904,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -554,6 +932,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -562,7 +947,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model18",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model16",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -570,6 +987,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -595,6 +1015,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -603,7 +1030,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model19",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model17",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -611,6 +1070,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -636,6 +1098,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -644,7 +1113,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model20",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model18",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -652,6 +1153,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -677,6 +1181,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -685,7 +1196,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model3",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model1",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -693,6 +1236,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -718,6 +1264,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -726,7 +1279,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model21",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model19",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -734,6 +1319,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -759,6 +1347,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -767,7 +1362,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model22",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model20",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -775,6 +1402,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -800,6 +1430,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -808,7 +1445,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model23",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model21",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -816,6 +1485,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -841,6 +1513,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -849,7 +1528,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model24",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model22",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -857,6 +1568,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -882,6 +1596,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -890,7 +1611,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model25",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model23",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -898,6 +1651,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -923,6 +1679,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -931,7 +1694,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model26",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model24",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -939,6 +1734,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -964,6 +1762,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -972,7 +1777,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model27",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model25",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -980,6 +1817,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1005,6 +1845,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1013,7 +1860,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model28",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model26",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1021,6 +1900,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1046,6 +1928,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1054,7 +1943,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model29",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model27",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1062,6 +1983,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1087,6 +2011,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1095,7 +2026,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model30",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model28",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1103,6 +2066,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1128,6 +2094,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1136,7 +2109,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model4",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model2",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1144,6 +2149,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1169,6 +2177,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1177,7 +2192,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model31",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model29",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1185,6 +2232,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1210,6 +2260,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1218,7 +2275,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model32",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model30",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1226,6 +2315,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1251,6 +2343,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1259,7 +2358,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model33",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model31",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1267,6 +2398,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1292,6 +2426,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1300,7 +2441,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model34",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model32",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1308,6 +2481,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1333,6 +2509,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1341,7 +2524,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model35",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model33",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1349,6 +2564,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1374,6 +2592,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1382,7 +2607,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model36",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model34",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1390,6 +2647,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1415,6 +2675,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1423,7 +2690,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model37",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model35",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1431,6 +2730,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1456,6 +2758,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1464,7 +2773,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model38",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model36",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1472,6 +2813,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1497,6 +2841,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1505,7 +2856,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model39",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model37",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1513,6 +2896,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1538,6 +2924,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1546,7 +2939,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model0",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model38",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1554,6 +2979,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1579,6 +3007,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1587,7 +3022,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model5",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model3",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1595,6 +3062,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1620,6 +3090,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1628,7 +3105,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model6",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model4",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1636,6 +3145,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1661,6 +3173,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1669,7 +3188,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model7",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model5",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1677,6 +3228,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1702,6 +3256,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1710,7 +3271,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model8",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model6",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1718,6 +3311,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1743,6 +3339,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1751,7 +3354,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model9",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model7",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1759,6 +3394,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1784,6 +3422,13 @@
                   "kind": "scalar"
                 }
               },
+              "nextId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1792,7 +3437,39 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "next": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "nextId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model10",
+                  "namespace": "unbound"
+                }
+              },
+              "previous": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "nextId"
+                  ]
+                },
+                "to": {
+                  "model": "Model8",
+                  "namespace": "unbound"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "body": {
@@ -1800,6 +3477,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "nextId": {
+                  "column": "nextId"
                 },
                 "title": {
                   "column": "title"
@@ -1830,14 +3510,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model0_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model0"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model1"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model0_nextId_idx_f7aec3dd",
+                  "prefix": "model0_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -1857,14 +3571,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model1_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model1"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model2"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model1_nextId_idx_f7aec3dd",
+                  "prefix": "model1_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -1884,14 +3632,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model10_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model10"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model11"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model10_nextId_idx_f7aec3dd",
+                  "prefix": "model10_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -1911,14 +3693,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model11_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model11"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model12"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model11_nextId_idx_f7aec3dd",
+                  "prefix": "model11_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -1938,14 +3754,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model12_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model12"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model13"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model12_nextId_idx_f7aec3dd",
+                  "prefix": "model12_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -1965,14 +3815,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model13_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model13"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model14"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model13_nextId_idx_f7aec3dd",
+                  "prefix": "model13_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -1992,14 +3876,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model14_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model14"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model15"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model14_nextId_idx_f7aec3dd",
+                  "prefix": "model14_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2019,14 +3937,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model15_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model15"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model16"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model15_nextId_idx_f7aec3dd",
+                  "prefix": "model15_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2046,14 +3998,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model16_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model16"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model17"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model16_nextId_idx_f7aec3dd",
+                  "prefix": "model16_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2073,14 +4059,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model17_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model17"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model18"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model17_nextId_idx_f7aec3dd",
+                  "prefix": "model17_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2100,14 +4120,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model18_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model18"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model19"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model18_nextId_idx_f7aec3dd",
+                  "prefix": "model18_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2127,14 +4181,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model19_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model19"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model20"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model19_nextId_idx_f7aec3dd",
+                  "prefix": "model19_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2154,14 +4242,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model2_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model2"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model3"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model2_nextId_idx_f7aec3dd",
+                  "prefix": "model2_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2181,14 +4303,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model20_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model20"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model21"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model20_nextId_idx_f7aec3dd",
+                  "prefix": "model20_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2208,14 +4364,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model21_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model21"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model22"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model21_nextId_idx_f7aec3dd",
+                  "prefix": "model21_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2235,14 +4425,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model22_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model22"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model23"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model22_nextId_idx_f7aec3dd",
+                  "prefix": "model22_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2262,14 +4486,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model23_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model23"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model24"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model23_nextId_idx_f7aec3dd",
+                  "prefix": "model23_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2289,14 +4547,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model24_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model24"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model25"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model24_nextId_idx_f7aec3dd",
+                  "prefix": "model24_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2316,14 +4608,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model25_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model25"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model26"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model25_nextId_idx_f7aec3dd",
+                  "prefix": "model25_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2343,14 +4669,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model26_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model26"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model27"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model26_nextId_idx_f7aec3dd",
+                  "prefix": "model26_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2370,14 +4730,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model27_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model27"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model28"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model27_nextId_idx_f7aec3dd",
+                  "prefix": "model27_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2397,14 +4791,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model28_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model28"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model29"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model28_nextId_idx_f7aec3dd",
+                  "prefix": "model28_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2424,14 +4852,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model29_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model29"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model30"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model29_nextId_idx_f7aec3dd",
+                  "prefix": "model29_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2451,14 +4913,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model3_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model3"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model4"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model3_nextId_idx_f7aec3dd",
+                  "prefix": "model3_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2478,14 +4974,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model30_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model30"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model31"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model30_nextId_idx_f7aec3dd",
+                  "prefix": "model30_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2505,14 +5035,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model31_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model31"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model32"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model31_nextId_idx_f7aec3dd",
+                  "prefix": "model31_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2532,14 +5096,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model32_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model32"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model33"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model32_nextId_idx_f7aec3dd",
+                  "prefix": "model32_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2559,14 +5157,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model33_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model33"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model34"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model33_nextId_idx_f7aec3dd",
+                  "prefix": "model33_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2586,14 +5218,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model34_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model34"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model35"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model34_nextId_idx_f7aec3dd",
+                  "prefix": "model34_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2613,14 +5279,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model35_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model35"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model36"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model35_nextId_idx_f7aec3dd",
+                  "prefix": "model35_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2640,14 +5340,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model36_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model36"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model37"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model36_nextId_idx_f7aec3dd",
+                  "prefix": "model36_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2667,14 +5401,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model37_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model37"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model38"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model37_nextId_idx_f7aec3dd",
+                  "prefix": "model37_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2694,14 +5462,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model38_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model38"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model39"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model38_nextId_idx_f7aec3dd",
+                  "prefix": "model38_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2721,14 +5523,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model39_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model39"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model0"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model39_nextId_idx_f7aec3dd",
+                  "prefix": "model39_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2748,14 +5584,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model4_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model4"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model5"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model4_nextId_idx_f7aec3dd",
+                  "prefix": "model4_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2775,14 +5645,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model5_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model5"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model6"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model5_nextId_idx_f7aec3dd",
+                  "prefix": "model5_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2802,14 +5706,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model6_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model6"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model7"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model6_nextId_idx_f7aec3dd",
+                  "prefix": "model6_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2829,14 +5767,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model7_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model7"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model8"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model7_nextId_idx_f7aec3dd",
+                  "prefix": "model7_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2856,14 +5828,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model8_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model8"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model9"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model8_nextId_idx_f7aec3dd",
+                  "prefix": "model8_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2883,14 +5889,48 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "nextId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "title": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "model9_nextId_idx_f7aec3dd"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model9"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "model10"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextId"
+                  ],
+                  "name": "model9_nextId_idx_f7aec3dd",
+                  "prefix": "model9_nextId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2903,7 +5943,7 @@
         "id": "unbound"
       }
     },
-    "storageHash": "5269e04e9295e75a18a207b5409800fea3f98224685b356db96223177edac751"
+    "storageHash": "ad19f8ff1a09f76da68d464e4f3277eb67e9b0bb755f56c4881efafc70b8cdd1"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

@@ -8,239 +8,359 @@ model Model0 {
   id String @id
   title String
   body String
+  nextId String
+  next Model1 @relation("next0", fields: [nextId], references: [id])
+  previous Model39[] @relation("next39")
   @@map("model0")
 }
 model Model1 {
   id String @id
   title String
   body String
+  nextId String
+  next Model2 @relation("next1", fields: [nextId], references: [id])
+  previous Model0[] @relation("next0")
   @@map("model1")
 }
 model Model2 {
   id String @id
   title String
   body String
+  nextId String
+  next Model3 @relation("next2", fields: [nextId], references: [id])
+  previous Model1[] @relation("next1")
   @@map("model2")
 }
 model Model3 {
   id String @id
   title String
   body String
+  nextId String
+  next Model4 @relation("next3", fields: [nextId], references: [id])
+  previous Model2[] @relation("next2")
   @@map("model3")
 }
 model Model4 {
   id String @id
   title String
   body String
+  nextId String
+  next Model5 @relation("next4", fields: [nextId], references: [id])
+  previous Model3[] @relation("next3")
   @@map("model4")
 }
 model Model5 {
   id String @id
   title String
   body String
+  nextId String
+  next Model6 @relation("next5", fields: [nextId], references: [id])
+  previous Model4[] @relation("next4")
   @@map("model5")
 }
 model Model6 {
   id String @id
   title String
   body String
+  nextId String
+  next Model7 @relation("next6", fields: [nextId], references: [id])
+  previous Model5[] @relation("next5")
   @@map("model6")
 }
 model Model7 {
   id String @id
   title String
   body String
+  nextId String
+  next Model8 @relation("next7", fields: [nextId], references: [id])
+  previous Model6[] @relation("next6")
   @@map("model7")
 }
 model Model8 {
   id String @id
   title String
   body String
+  nextId String
+  next Model9 @relation("next8", fields: [nextId], references: [id])
+  previous Model7[] @relation("next7")
   @@map("model8")
 }
 model Model9 {
   id String @id
   title String
   body String
+  nextId String
+  next Model10 @relation("next9", fields: [nextId], references: [id])
+  previous Model8[] @relation("next8")
   @@map("model9")
 }
 model Model10 {
   id String @id
   title String
   body String
+  nextId String
+  next Model11 @relation("next10", fields: [nextId], references: [id])
+  previous Model9[] @relation("next9")
   @@map("model10")
 }
 model Model11 {
   id String @id
   title String
   body String
+  nextId String
+  next Model12 @relation("next11", fields: [nextId], references: [id])
+  previous Model10[] @relation("next10")
   @@map("model11")
 }
 model Model12 {
   id String @id
   title String
   body String
+  nextId String
+  next Model13 @relation("next12", fields: [nextId], references: [id])
+  previous Model11[] @relation("next11")
   @@map("model12")
 }
 model Model13 {
   id String @id
   title String
   body String
+  nextId String
+  next Model14 @relation("next13", fields: [nextId], references: [id])
+  previous Model12[] @relation("next12")
   @@map("model13")
 }
 model Model14 {
   id String @id
   title String
   body String
+  nextId String
+  next Model15 @relation("next14", fields: [nextId], references: [id])
+  previous Model13[] @relation("next13")
   @@map("model14")
 }
 model Model15 {
   id String @id
   title String
   body String
+  nextId String
+  next Model16 @relation("next15", fields: [nextId], references: [id])
+  previous Model14[] @relation("next14")
   @@map("model15")
 }
 model Model16 {
   id String @id
   title String
   body String
+  nextId String
+  next Model17 @relation("next16", fields: [nextId], references: [id])
+  previous Model15[] @relation("next15")
   @@map("model16")
 }
 model Model17 {
   id String @id
   title String
   body String
+  nextId String
+  next Model18 @relation("next17", fields: [nextId], references: [id])
+  previous Model16[] @relation("next16")
   @@map("model17")
 }
 model Model18 {
   id String @id
   title String
   body String
+  nextId String
+  next Model19 @relation("next18", fields: [nextId], references: [id])
+  previous Model17[] @relation("next17")
   @@map("model18")
 }
 model Model19 {
   id String @id
   title String
   body String
+  nextId String
+  next Model20 @relation("next19", fields: [nextId], references: [id])
+  previous Model18[] @relation("next18")
   @@map("model19")
 }
 model Model20 {
   id String @id
   title String
   body String
+  nextId String
+  next Model21 @relation("next20", fields: [nextId], references: [id])
+  previous Model19[] @relation("next19")
   @@map("model20")
 }
 model Model21 {
   id String @id
   title String
   body String
+  nextId String
+  next Model22 @relation("next21", fields: [nextId], references: [id])
+  previous Model20[] @relation("next20")
   @@map("model21")
 }
 model Model22 {
   id String @id
   title String
   body String
+  nextId String
+  next Model23 @relation("next22", fields: [nextId], references: [id])
+  previous Model21[] @relation("next21")
   @@map("model22")
 }
 model Model23 {
   id String @id
   title String
   body String
+  nextId String
+  next Model24 @relation("next23", fields: [nextId], references: [id])
+  previous Model22[] @relation("next22")
   @@map("model23")
 }
 model Model24 {
   id String @id
   title String
   body String
+  nextId String
+  next Model25 @relation("next24", fields: [nextId], references: [id])
+  previous Model23[] @relation("next23")
   @@map("model24")
 }
 model Model25 {
   id String @id
   title String
   body String
+  nextId String
+  next Model26 @relation("next25", fields: [nextId], references: [id])
+  previous Model24[] @relation("next24")
   @@map("model25")
 }
 model Model26 {
   id String @id
   title String
   body String
+  nextId String
+  next Model27 @relation("next26", fields: [nextId], references: [id])
+  previous Model25[] @relation("next25")
   @@map("model26")
 }
 model Model27 {
   id String @id
   title String
   body String
+  nextId String
+  next Model28 @relation("next27", fields: [nextId], references: [id])
+  previous Model26[] @relation("next26")
   @@map("model27")
 }
 model Model28 {
   id String @id
   title String
   body String
+  nextId String
+  next Model29 @relation("next28", fields: [nextId], references: [id])
+  previous Model27[] @relation("next27")
   @@map("model28")
 }
 model Model29 {
   id String @id
   title String
   body String
+  nextId String
+  next Model30 @relation("next29", fields: [nextId], references: [id])
+  previous Model28[] @relation("next28")
   @@map("model29")
 }
 model Model30 {
   id String @id
   title String
   body String
+  nextId String
+  next Model31 @relation("next30", fields: [nextId], references: [id])
+  previous Model29[] @relation("next29")
   @@map("model30")
 }
 model Model31 {
   id String @id
   title String
   body String
+  nextId String
+  next Model32 @relation("next31", fields: [nextId], references: [id])
+  previous Model30[] @relation("next30")
   @@map("model31")
 }
 model Model32 {
   id String @id
   title String
   body String
+  nextId String
+  next Model33 @relation("next32", fields: [nextId], references: [id])
+  previous Model31[] @relation("next31")
   @@map("model32")
 }
 model Model33 {
   id String @id
   title String
   body String
+  nextId String
+  next Model34 @relation("next33", fields: [nextId], references: [id])
+  previous Model32[] @relation("next32")
   @@map("model33")
 }
 model Model34 {
   id String @id
   title String
   body String
+  nextId String
+  next Model35 @relation("next34", fields: [nextId], references: [id])
+  previous Model33[] @relation("next33")
   @@map("model34")
 }
 model Model35 {
   id String @id
   title String
   body String
+  nextId String
+  next Model36 @relation("next35", fields: [nextId], references: [id])
+  previous Model34[] @relation("next34")
   @@map("model35")
 }
 model Model36 {
   id String @id
   title String
   body String
+  nextId String
+  next Model37 @relation("next36", fields: [nextId], references: [id])
+  previous Model35[] @relation("next35")
   @@map("model36")
 }
 model Model37 {
   id String @id
   title String
   body String
+  nextId String
+  next Model38 @relation("next37", fields: [nextId], references: [id])
+  previous Model36[] @relation("next36")
   @@map("model37")
 }
 model Model38 {
   id String @id
   title String
   body String
+  nextId String
+  next Model39 @relation("next38", fields: [nextId], references: [id])
+  previous Model37[] @relation("next37")
   @@map("model38")
 }
 model Model39 {
   id String @id
   title String
   body String
+  nextId String
+  next Model0 @relation("next39", fields: [nextId], references: [id])
+  previous Model38[] @relation("next38")
   @@map("model39")
 }
