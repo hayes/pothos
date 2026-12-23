@@ -3,7 +3,7 @@ import type { GraphQLResolveInfo } from 'graphql';
 import type { KeyDirective, Selection } from './types.js';
 
 type DirectiveList = { name: string; args?: object }[];
-type DirectiveOption = DirectiveList | Record<string, object>;
+export type DirectiveOption = DirectiveList | Record<string, object>;
 
 export function keyDirective(key: KeyDirective<object> | KeyDirective<object>[]): {
   name: string;
@@ -33,6 +33,7 @@ export function usesDirectivesByName<Types extends SchemaTypes>(
   return !!builder.options.directives?.useGraphQLToolsUnorderedDirectives;
 }
 
+// Returns the format selected by `useGraphQLToolsUnorderedDirectives`
 export function mergeDirectives<Types extends SchemaTypes>(
   builder: PothosSchemaTypes.SchemaBuilder<Types>,
   existing: DirectiveOption | undefined,

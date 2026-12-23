@@ -153,6 +153,8 @@ describe.each(['@apollo/subgraph', 'apollo-subgraph-2.13'])('%s', (subgraph) => 
     });
     expect(errors).toBeUndefined();
     expect((data!._service as { sdl: string }).sdl).toMatchSnapshot();
-    expect(printSubgraphSchema(schema)).not.toContain('extend schema {');
+    expect(printSubgraphSchema(schema).includes('_service: _Service!')).toBe(
+      subgraph === '@apollo/subgraph',
+    );
   });
 });

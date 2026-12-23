@@ -134,17 +134,19 @@ Types that remain unreachable after filtering are normally omitted. The
 sub-graph, even when no field reaches them.
 
 For federation entities, `hasResolvableKey` can retain an otherwise unreachable external reference.
-Use this as a separate builder setup with both plugins:
+Use this as a separate builder setup with these plugins:
 
 ```typescript
 import SchemaBuilder from '@pothos/core';
+import DirectivesPlugin from '@pothos/plugin-directives';
 import FederationPlugin, { hasResolvableKey } from '@pothos/plugin-federation';
 import SubGraphPlugin from '@pothos/plugin-sub-graph';
 
 const builder = new SchemaBuilder<{
   SubGraphs: 'Public' | 'Internal';
 }>({
-  plugins: [SubGraphPlugin, FederationPlugin],
+  plugins: [DirectivesPlugin, SubGraphPlugin, FederationPlugin],
+  directives: { useGraphQLToolsUnorderedDirectives: true },
   subGraphs: {
     defaultForTypes: ['Public', 'Internal'],
     fieldsInheritFromTypes: true,

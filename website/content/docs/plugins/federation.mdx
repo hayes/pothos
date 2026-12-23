@@ -40,15 +40,15 @@ const builder = new SchemaBuilder({
   // If you are using other plugins, the federation plugin should be listed after plugins like auth that wrap resolvers
   plugins: [DirectivePlugin, FederationPlugin],
   directives: {
-    // Required by @apollo/subgraph 2.15 and later. This will be the default in the next major version of Pothos
+    // Required by @apollo/subgraph 2.15 and later
+    // This will be the default in the next major version of Pothos
     useGraphQLToolsUnorderedDirectives: true,
   },
 });
 ```
 
-`useGraphQLToolsUnorderedDirectives` stores directives in `extensions.directives` as an object keyed by
-directive name, which is the format `@apollo/subgraph` 2.15 and later read. With those versions,
-`toSubGraphSchema` throws an error if it isn't set.
+`@apollo/subgraph` 2.15 and later need directives keyed by name in `extensions.directives`. With those
+versions, `toSubGraphSchema` throws an error if this option isn't set.
 
 ### Run the local examples
 
@@ -211,7 +211,11 @@ Apollo Federation(submitting if using Managed Federation, or composing manually 
 must use `printSubgraphSchema`(from `@apollo/subgraph`) or another compatible way of printing the
 schema(that includes directives) in order for it to work.
 
-You can also query `{ _service { sdl } }`, which returns the SDL your subgraph gives to the router.
+You can also query `{ _service { sdl } }`. With `@apollo/subgraph` 2.15 and later, `printSubgraphSchema`
+also prints the `_service` and `_entities` fields, but this query leaves them out.
+
+With graphql 17, `@apollo/subgraph` 2.17 leaves default values out of the printed schema, so an argument
+like `first: Int! = 5` is printed as the required `first: Int!`. graphql 16 is not affected.
 
 ### Field directives
 

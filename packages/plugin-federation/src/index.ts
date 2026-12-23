@@ -12,7 +12,13 @@ import SchemaBuilder, {
 } from '@pothos/core';
 import { defaultFieldResolver } from 'graphql';
 import { providesMap } from './external-ref.js';
-import { addUsedDirectives, entityMapping, keyDirective, mergeDirectives } from './util.js';
+import {
+  addUsedDirectives,
+  type DirectiveOption,
+  entityMapping,
+  keyDirective,
+  mergeDirectives,
+} from './util.js';
 
 export { hasResolvableKey } from './schema-builder.js';
 
@@ -23,7 +29,7 @@ const pluginName = 'federation';
 export default pluginName;
 
 export class PothosFederationPlugin<Types extends SchemaTypes> extends BasePlugin<Types> {
-  override onTypeConfig(typeConfig: PothosTypeConfig) {
+  override onTypeConfig(typeConfig: PothosTypeConfig): PothosTypeConfig {
     const entityConfig = entityMapping.get(this.builder)?.get(typeConfig.name);
 
     const apollo = entityConfig
@@ -54,7 +60,7 @@ export class PothosFederationPlugin<Types extends SchemaTypes> extends BasePlugi
         apollo,
         directives: mergeDirectives(
           this.builder,
-          typeConfig.extensions?.directives as [],
+          typeConfig.extensions?.directives as DirectiveOption,
           typeDirectives,
         ),
       },
@@ -96,7 +102,7 @@ export class PothosFederationPlugin<Types extends SchemaTypes> extends BasePlugi
 
     const directives = mergeDirectives(
       this.builder,
-      fieldConfig.extensions?.directives as [],
+      fieldConfig.extensions?.directives as DirectiveOption,
       fieldDirectives,
     );
 
@@ -199,7 +205,7 @@ function addCommonDirectives<
 
   const directives = mergeDirectives(
     builder,
-    config.extensions?.directives as [],
+    config.extensions?.directives as DirectiveOption,
     commonDirectives,
   );
 

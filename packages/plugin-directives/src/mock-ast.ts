@@ -33,6 +33,8 @@ import {
   parseValue,
   type TypeNode,
   type ValueNode,
+  valueFromAST,
+  valueFromASTUntyped,
 } from 'graphql';
 import type { DirectiveList } from './types.js';
 
@@ -170,20 +172,34 @@ function valueNode(value: unknown, arg?: GraphQLArgument): ValueNode {
   }
 }
 
+// The default for an arg, if graphql-tools would read the same value back from an untyped AST node.
+// Enums with internal values and numeric IDs don't, and objects may not be printable
+function readableDefault(arg: GraphQLArgument): unknown {
+  const literal = (arg as { default?: unknown }).default ? inputDefaultNode(arg) : undefined;
+  const value = literal ? valueFromAST(literal, arg.type) : arg.defaultValue;
+
+  if (value === undefined || (value && typeof value === 'object' && !Array.isArray(value))) {
+    return undefined;
+  }
+
+  const untyped = valueFromASTUntyped(valueNode(value, arg));
+
+  return JSON.stringify(untyped) === JSON.stringify(value) ? value : undefined;
+}
+
 // graphql-tools reads directives from both extensions and AST nodes. It only recognizes duplicates when
 // the args have the same order, and it only fills in defaults for some of its comparisons, so both
 // copies need complete args
 function completeArgs(args: object | undefined, directive: GraphQLDirective): object {
-  const provided = Object.entries(args ?? {}).filter(([, value]) => value !== undefined);
-  const defaults = directive.args
-    .filter((arg) => arg.defaultValue !== undefined)
-    .map((arg) => [arg.name, arg.defaultValue]);
-  const completed = new Map<string, unknown>([...defaults, ...provided] as [string, unknown][]);
-  const names = new Set([...directive.args.map((arg) => arg.name), ...completed.keys()]);
+  const provided = new Map(Object.entries(args ?? {}).filter(([, value]) => value !== undefined));
+  const ordered = directive.args
+    .map((arg) => [
+      arg.name,
+      provided.has(arg.name) ? provided.get(arg.name) : readableDefault(arg),
+    ])
+    .filter(([, value]) => value !== undefined);
 
-  return Object.fromEntries(
-    [...names].filter((name) => completed.has(name)).map((name) => [name, completed.get(name)]),
-  );
+  return Object.fromEntries([...ordered, ...provided]);
 }
 
 function completeDirectives(directives: Record<string, object>, schema: GraphQLSchema) {

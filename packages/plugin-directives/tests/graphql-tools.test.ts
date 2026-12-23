@@ -1,6 +1,15 @@
 import { getDirectives, printSchemaWithDirectives } from '@graphql-tools/utils';
 import SchemaBuilder from '@pothos/core';
-import { DirectiveLocation, GraphQLDirective, GraphQLInt, GraphQLString } from 'graphql';
+import {
+  buildSchema,
+  DirectiveLocation,
+  GraphQLDirective,
+  GraphQLEnumType,
+  GraphQLID,
+  GraphQLInt,
+  GraphQLString,
+  print,
+} from 'graphql';
 import DirectivesPlugin from '../src';
 
 const limit = new GraphQLDirective({
@@ -14,7 +23,7 @@ const limit = new GraphQLDirective({
   },
 });
 
-function createBuilder() {
+function createBuilder(unordered = true) {
   return new SchemaBuilder<{
     Directives: {
       limit: {
@@ -24,7 +33,7 @@ function createBuilder() {
     };
   }>({
     plugins: [DirectivesPlugin],
-    directives: { useGraphQLToolsUnorderedDirectives: true },
+    directives: { useGraphQLToolsUnorderedDirectives: unordered },
   });
 }
 
@@ -67,5 +76,65 @@ describe('reading directives with graphql-tools', () => {
       { name: 'limit', args: { max: 2, window: 5 } },
     ]);
     expect(directives).toEqual({ limit: [{ max: 1 }, { max: 2 }] });
+  });
+
+  it('fills in defaults for directives defined in SDL', () => {
+    const builder = createBuilder();
+    builder.queryType({
+      fields: (t) => ({
+        hello: t.string({ directives: { limit: { max: 1 } }, resolve: () => '' }),
+      }),
+    });
+    const directive = buildSchema(
+      'directive @limit(max: Int, window: Int = 5) on FIELD_DEFINITION',
+    ).getDirective('limit')!;
+    const schema = builder.toSchema({ directives: [directive] });
+
+    expect(getDirectives(schema, schema.getQueryType()!.getFields().hello)).toEqual([
+      { name: 'limit', args: { max: 1, window: 5 } },
+    ]);
+  });
+
+  it.each([
+    [
+      'enum values',
+      {
+        type: new GraphQLEnumType({ name: 'Level', values: { LOW: { value: 1 } } }),
+        defaultValue: 1,
+      },
+    ],
+    ['numeric IDs', { type: GraphQLID, defaultValue: '1' }],
+  ])('prints a directive once when a default has %s', (_, arg) => {
+    const builder = createBuilder();
+    builder.queryType({
+      fields: (t) => ({ hello: t.string({ directives: { limit: {} }, resolve: () => '' }) }),
+    });
+    const directive = new GraphQLDirective({
+      name: 'limit',
+      locations: [DirectiveLocation.FIELD_DEFINITION],
+      args: { value: arg },
+    });
+
+    expect(printSchemaWithDirectives(builder.toSchema({ directives: [directive] }))).toMatch(
+      /hello: String @limit\s*}/,
+    );
+  });
+
+  it.each([
+    true,
+    false,
+  ])('omits undefined args without a definition (unordered: %s)', (unordered) => {
+    const builder = createBuilder(unordered);
+    builder.queryType({
+      fields: (t) => ({
+        hello: t.string({
+          directives: { limit: { max: 1, scope: undefined } },
+          resolve: () => '',
+        }),
+      }),
+    });
+    const { hello } = builder.toSchema().getQueryType()!.getFields();
+
+    expect(hello.astNode!.directives!.map((node) => print(node))).toEqual(['@limit(max: 1)']);
   });
 });

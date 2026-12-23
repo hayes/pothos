@@ -54,3 +54,40 @@ it('keeps enum values, scalars, defaults and subscriptions when adding federatio
   const { value } = await (events as AsyncGenerator<unknown>).next();
   expect(value).toEqual({ data: { count: 2 } });
 });
+
+it('keeps schema extensions', () => {
+  const builder = new SchemaBuilder({
+    plugins: [DirectivesPlugin, FederationPlugin],
+    directives: { useGraphQLToolsUnorderedDirectives: true },
+  });
+  builder.queryType({ fields: (t) => ({ hello: t.string({ resolve: () => '' }) }) });
+
+  const { extensions } = builder.toSubGraphSchema({ extensions: { example: { enabled: true } } });
+
+  expect(extensions).toMatchObject({
+    example: { enabled: true },
+    directives: { link: [{ url: 'https://specs.apollo.dev/federation/v2.6' }] },
+  });
+});
+
+it.each(['_Service', '_Entity', '_Any'])('rejects a user type named %s', (name) => {
+  const builder = new SchemaBuilder({
+    plugins: [DirectivesPlugin, FederationPlugin],
+    directives: { useGraphQLToolsUnorderedDirectives: true },
+  });
+  const Entity = builder.objectRef<{ id: string }>('User').implement({
+    fields: (t) => ({ id: t.exposeID('id') }),
+  });
+  builder.asEntity(Entity, {
+    key: builder.selection<{ id: string }>('id'),
+    resolveReference: (user) => user,
+  });
+  const Type = builder.objectRef<{ id: string }>(name).implement({
+    fields: (t) => ({ id: t.exposeID('id') }),
+  });
+  builder.queryType({
+    fields: (t) => ({ value: t.field({ type: Type, resolve: () => ({ id: '1' }) }) }),
+  });
+
+  expect(() => builder.toSubGraphSchema({})).toThrow(name);
+});

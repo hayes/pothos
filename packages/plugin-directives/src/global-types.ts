@@ -35,11 +35,19 @@ declare global {
 
     export interface SchemaBuilderOptions<Types extends SchemaTypes> {
       directives?: {
+        /**
+         * Store directives in `extensions.directives` as an object keyed by directive name.
+         * Needed by most tools that use `@graphql-tools/utils` 10.4 or later, and by `@apollo/subgraph` 2.15 or later
+         */
         useGraphQLToolsUnorderedDirectives?: boolean;
       };
     }
     export interface V3SchemaBuilderOptions<Types extends SchemaTypes> {
       directives: never;
+      /**
+       * Store directives in `extensions.directives` as an object keyed by directive name.
+       * Needed by most tools that use `@graphql-tools/utils` 10.4 or later, and by `@apollo/subgraph` 2.15 or later
+       */
       useGraphQLToolsUnorderedDirectives?: boolean;
     }
 

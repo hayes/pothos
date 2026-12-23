@@ -22,7 +22,13 @@ import {
   type SelectionFromShape,
   selectionShapeKey,
 } from './types.js';
-import { entityMapping, getUsedDirectives, mergeDirectives, usesDirectivesByName } from './util.js';
+import {
+  type DirectiveOption,
+  entityMapping,
+  getUsedDirectives,
+  mergeDirectives,
+  usesDirectivesByName,
+} from './util.js';
 
 const schemaBuilderProto = SchemaBuilder.prototype as PothosSchemaTypes.SchemaBuilder<SchemaTypes>;
 
@@ -95,21 +101,23 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
   this: PothosSchemaTypes.SchemaBuilder<SchemaTypes>,
   {
     linkUrl = 'https://specs.apollo.dev/federation/v2.6',
-    federationDirectives = getUsedDirectives(this),
+    federationDirectives: requestedDirectives,
     ...options
   },
 ) {
   if (readsDirectiveExtensions && !usesDirectivesByName(this)) {
     throw new PothosSchemaError(
-      '@apollo/subgraph 2.15 and later require `directives: { useGraphQLToolsUnorderedDirectives: true }` in the SchemaBuilder options',
+      '@apollo/subgraph 2.15 and later require `directives: { useGraphQLToolsUnorderedDirectives: true }` in the SchemaBuilder options (or `useGraphQLToolsUnorderedDirectives: true` with `defaults: "v3"`)',
     );
   }
+
+  const federationDirectives = requestedDirectives ?? getUsedDirectives(this);
 
   const schema = this.toSchema({
     ...options,
     extensions: {
       ...options.extensions,
-      directives: mergeDirectives(this, options?.extensions?.directives as {}, [
+      directives: mergeDirectives(this, options.extensions?.directives as DirectiveOption, [
         {
           name: 'link',
           args: {
@@ -156,9 +164,10 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
     ${entities.length > 0 ? `scalar _Any union _Entity = ${entities.join(' | ')}` : ''}
   `);
 
-  const subGraphSchema = lexicographicSortSchema(
-    extendSchema(schemaWithQuery, federationTypes, { assumeValidSDL: true }),
-  );
+  const subGraphSchema = lexicographicSortSchema(extendSchema(schemaWithQuery, federationTypes));
+  // extendSchema drops these in graphql 16
+  subGraphSchema.extensions = schema.extensions;
+
   const { _service, _entities } = subGraphSchema.getQueryType()!.getFields();
 
   _service.resolve = () => ({ sdl });
