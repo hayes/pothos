@@ -33,7 +33,7 @@ Install every `@prisma/orm-*` package, including the one for your database (such
 [Prisma's release notes](https://github.com/prisma/orm/releases/tag/v8.0.1) give for your database.
 Two copies of the same package won't work together. The database packages need `temporal-polyfill`.
 npm and pnpm install it automatically, but with Yarn you have to add it yourself. Requires Node.js
-22.20+ or 24.7+.
+22.20+ or 24.11+.
 
 ```ts
 import SchemaBuilder from '@pothos/core';

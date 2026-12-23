@@ -20,17 +20,17 @@ builder.prismaObject('User', {
 
 The GraphQL type is named after the model. Pass `name` to call it something else.
 
-### Decimal columns
-
-`Decimal` columns read as a `BigNumber`, which `t.exposeString` and `t.exposeFloat` don't accept. Use
-a field with a `select` that returns `toFixed()`, or declare the column as `Decimal(as: string)` to
-read text. On SQLite they always read as text.
-
 To add fields to a type elsewhere, use [`prismaObjectFields`](#adding-fields). To expose the same
 model as another GraphQL type, define a [`variant`](/docs/plugins/prisma-next/variants) or a
 [`prismaInterface`](/docs/plugins/prisma-next/interfaces).
 To return these objects from a query field, use `t.prismaField`; see
 [Queries and selections](/docs/plugins/prisma-next/queries).
+
+### Decimal columns
+
+`Decimal` columns read as a `BigNumber`, which `t.exposeString` and `t.exposeFloat` don't accept. Use
+a field with a `select` that returns `toFixed()`, or declare the column as `Decimal(as: string)` to
+read text. On SQLite they always read as text.
 
 ## Selections
 
