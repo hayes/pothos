@@ -51,7 +51,7 @@ type IncludeRefinementTerminals =
  * methods.
  */
 export type AggregateCollection<Types extends SchemaTypes, M extends ModelKey<Types>> = Omit<
-  CollectionFor<Types, M, Row<Types, M>>,
+  TypeCollection<Types, M>,
   IncludeRefinementTerminals
 >;
 

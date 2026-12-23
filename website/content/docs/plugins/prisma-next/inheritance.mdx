@@ -72,14 +72,14 @@ implement it too.
 
 ## Query a variant
 
-Use a variant's type on a field to return only that variant's rows. To filter on the variant's
-own fields, pass `where` as a function:
+Use a variant's type on a field to return only that variant's rows. Its `query` can filter and sort
+by the variant's own fields and by the fields it inherits:
 
 ```ts
 builder.queryField('highSeverityBugs', (t) =>
   t.prismaField({
     type: [Bug],
-    query: { where: (bug) => bug.severity.eq('high') },
+    query: { where: { severity: 'high' }, orderBy: { title: 'asc' } },
   }),
 );
 ```
@@ -100,11 +100,8 @@ builder.prismaObjectFields('User', (t) => ({
 }));
 ```
 
-The plugin sometimes runs an extra batched query to load what each variant's type needs.
-
-When a variant is stored in its own table, a relation to it can filter and sort by the variant's
-own fields, but not by fields inherited from the base model. To use both, start from the base
-Collection narrowed with `variant()`, as in the previous section.
+When a field returns the interface, the plugin may run an extra batched query to load relations that
+only one variant has, such as `Bug.reviewer`.
 
 Custom resolvers that load rows can use [collectionFromInfo](/docs/plugins/prisma-next/relations#returning-rows-from-other-fields)
 to load what the query selects. Variant rows loaded this way can also be returned through a
@@ -113,8 +110,9 @@ compatible `prismaInterface`. The plugin loads anything else it needs to resolve
 ## Mutations
 
 When a `t.prismaField` returns `Bug`, its resolver receives a Collection for
-`orm.Task.variant('bug')`. `variant('bug')` only narrows to bugs, and `updateFirst()` and
-`deleteFirst()` act on the first match, so add a filter such as `where({ id })` to change one task.
+`orm.Task.variant('bug')`. Updates and deletes, such as `updateFirst()`, `updateAll()` and
+`deleteFirst()`, need a `where`. `variant('bug')` doesn't count as a filter, and Prisma throws
+without one. To change one bug, filter by its key, such as `where({ id })`.
 
 ### Return an updated record
 

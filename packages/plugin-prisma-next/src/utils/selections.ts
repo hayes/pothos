@@ -7,18 +7,10 @@ export const COMPUTE = Symbol('prismaCompute');
 export type Refine = (rel: MapperCollection) => MapperCollection;
 export type Compute = (rel: MapperCollection) => unknown;
 
-/**
- * By default the base collection is narrowed with `.variant(value)`. A relation targeting a
- * variant model loads through that model's own accessor instead, which is already narrowed.
- */
-export interface Narrowing {
-  value: string;
-  throughVariantModel?: boolean;
-}
-
 /** Equal selection keys have equal args, so the refinement sits under an ignored symbol. */
 export interface RelationArgs {
-  variant?: Narrowing;
+  /** The variant's discriminator value the rows are narrowed to. */
+  variant?: string;
   /** Set beside `REFINE`, since the mapper keeps only args with a string key. */
   refined?: true;
   [REFINE]?: Refine;

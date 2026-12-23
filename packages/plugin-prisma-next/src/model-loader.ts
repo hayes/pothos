@@ -73,7 +73,7 @@ export class ModelLoader {
   ) {
     this.identity = getModel(config.contract, modelKey).identity;
     const variant = variantOf(config.contract, modelKey)?.value;
-    this.initial = variant === undefined ? undefined : { args: { variant: { value: variant } } };
+    this.initial = variant === undefined ? undefined : { args: { variant } };
   }
 
   /** Without a key a reload would match every row, and each parent would read the first one. */

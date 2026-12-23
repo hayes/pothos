@@ -1,5 +1,4 @@
 import { PothosSchemaError } from '@pothos/core';
-import { resolveStorageTable } from '@prisma/orm-family-sql/contract/resolve-storage-table';
 import type { SqlModelStorage } from '@prisma/orm-family-sql/contract/types';
 import type { ContractModelBase } from '@prisma/orm-framework/contract/types';
 import type { AnyContract } from '../types/models.js';
@@ -138,41 +137,15 @@ export function modelDiscriminator(contract: AnyContract, modelKey: string) {
 export function variantOf(
   contract: AnyContract,
   modelKey: string,
-): { root: string; field: string; value: string; sharesTable: boolean } | undefined {
+): { root: string; value: string } | undefined {
   const root = rootModelKey(contract, modelKey);
   if (root === undefined || root === modelKey) {
     return undefined;
   }
-  const discriminator = modelDiscriminator(contract, root);
-  const value = discriminator?.variants.find(({ key }) => key === modelKey)?.value;
-  if (!discriminator || value === undefined) {
-    return undefined;
-  }
-  const table = (model: string) => {
-    const storage = modelEntry(contract, model)?.raw.storage;
-    return storage?.table && `${storage.namespaceId}.${storage.table}`;
-  };
-  const own = table(modelKey);
-  return { root, field: discriminator.field, value, sharesTable: !own || own === table(root) };
-}
-
-/** A multi-table variant's own fields and the key it shares with its base. */
-export function variantTableFields(contract: AnyContract, modelKey: string): string[] | undefined {
-  const entry = modelEntry(contract, modelKey);
-  const storage = entry?.raw.storage;
-  if (!entry?.base || !storage?.table || (variantOf(contract, modelKey)?.sharesTable ?? true)) {
-    return undefined;
-  }
-  const key =
-    resolveStorageTable(contract.storage, storage.table, storage.namespaceId)?.table.primaryKey
-      ?.columns ?? [];
-  const baseColumns = entry.base.raw.storage?.fields ?? {};
-  return [
-    ...Object.keys(entry.raw.fields),
-    ...Object.keys(entry.base.raw.fields).filter((field) =>
-      key.includes(baseColumns[field]?.column ?? field),
-    ),
-  ];
+  const value = modelDiscriminator(contract, root)?.variants.find(
+    ({ key }) => key === modelKey,
+  )?.value;
+  return value === undefined ? undefined : { root, value };
 }
 
 /** The variant a relation narrows to when its GraphQL type is backed by a variant of its target. */

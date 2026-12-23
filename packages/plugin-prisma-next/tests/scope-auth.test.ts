@@ -1086,11 +1086,9 @@ describe('rows a root connection pages', () => {
   });
 });
 
-// `User.championed` targets Feature, a variant with a table of its own, whose rows load through
-// `orm.Feature`. It reads only the feature table, so a helper's page of them lacks the columns
-// Feature inherits from Task, such as `title`.
+// `User.championed` targets Feature, a variant with a table of its own.
 describe("a connection helper's page of a variant with a table of its own", () => {
-  it("reloads the inherited columns the type's select loads before its authScopes", async () => {
+  it("shows its authScopes the inherited columns the type's select loads", async () => {
     const seen: unknown[] = [];
     const builder = new SchemaBuilder<{
       PrismaContract: InheritanceContract;
@@ -1133,8 +1131,7 @@ describe("a connection helper's page of a variant with a table of its own", () =
     expect(result.errors).toBeUndefined();
     expect(result.data.users).toEqual([{ championPage: { edges: [{ node: { priority: 5 } }] } }]);
     expect(seen).toEqual([['t2', 'feat1']]);
-    // The users with their features, and one reload of Task's columns.
-    expect(result.statements).toHaveLength(2);
+    expect(result.statements).toHaveLength(1);
   });
 
   // A field Feature inherits from an interface without a model reads the row as Feature's select
@@ -1142,7 +1139,7 @@ describe("a connection helper's page of a variant with a table of its own", () =
   it.each([
     ['field', false],
     ['runScopesOnType', true],
-  ])('reloads them for a field of an interface without a model (%s)', async (_, onType) => {
+  ])('shows them for a field of an interface without a model (%s)', async (_, onType) => {
     const seen: unknown[] = [];
     const builder = new SchemaBuilder<{
       PrismaContract: InheritanceContract;
@@ -1339,9 +1336,8 @@ describe('runScopesOnType on rows without what the type selects', () => {
     expect(result.statements).toHaveLength(2);
   });
 
-  // `User.championed` targets Feature, which has a table of its own, so a helper's page of them
-  // lacks the columns Feature inherits from Task, such as `title`.
-  it("reloads a variant's inherited columns from a connection helper's page", async () => {
+  // `User.championed` targets Feature, which has a table of its own.
+  it("reads a variant's inherited columns from a connection helper's page", async () => {
     const seen: unknown[] = [];
     parentResults.length = 0;
     const builder = new SchemaBuilder<{
@@ -1390,10 +1386,8 @@ describe('runScopesOnType on rows without what the type selects', () => {
     expect(result.errors).toBeUndefined();
     expect(result.data.users).toEqual([{ championPage: { edges: [{ node: { priority: 5 } }] } }]);
     expect(seen).toEqual([['t2', 'feat1']]);
-    expect(parentResults).toEqual(['promise']);
-    // The users with their features, and one reload of the page's row, which the type's
-    // authScopes and the field share.
-    expect(result.statements).toHaveLength(2);
+    expect(parentResults).toEqual(['value']);
+    expect(result.statements).toHaveLength(1);
   });
 });
 

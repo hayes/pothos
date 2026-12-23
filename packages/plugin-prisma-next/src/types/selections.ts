@@ -177,9 +177,8 @@ export type RelationSelect<
 
 /**
  * The query of a to-many relation entry whose rows are of `TM`, the relation's target or, named by
- * `type`, one of its variants, whose declared `orderBy` then takes the variant's columns. `where`
- * and `orderBy` selectors are the target's: a narrowed collection's shorthand filter knows only the
- * base's columns, and callbacks typed per member would leave a callback in the union untyped.
+ * `type`, one of its variants, whose columns the shorthand `where` and declared `orderBy` then
+ * take. Callbacks are the target's: typed per member, a callback in the union would be untyped.
  */
 type EntryQuery<
   Types extends SchemaTypes,
@@ -187,8 +186,11 @@ type EntryQuery<
   TM extends ModelKey<Types>,
 > = [TM] extends [Target]
   ? RelationQueryLiteral<Types, Target>
-  : Omit<RelationQueryLiteral<Types, Target>, 'orderBy'> & {
+  : Omit<RelationQueryLiteral<Types, Target>, 'where' | 'orderBy'> & {
       readonly type: unknown;
+      readonly where?:
+        | Exclude<RelationWhere<Types, TM>, (...args: never[]) => unknown>
+        | Extract<RelationWhere<Types, Target>, (...args: never[]) => unknown>;
       readonly orderBy?:
         | RelationOrderBy<Types, TM>
         | RelationOrderSelector<Types, Target>
@@ -782,7 +784,7 @@ type EntryOptionsMirror<
       ? P extends 'select'
         ? SelectMirror<Types, TM, NonNullable<E[P]>, Level>
         : P extends 'where'
-          ? ColumnsMirror<NonNullable<E[P]>, keyof Row<Types, Target>, RelationWhere<Types, Target>>
+          ? ColumnsMirror<NonNullable<E[P]>, keyof Row<Types, TM>, RelationWhere<Types, Target>>
           : P extends 'orderBy'
             ? OrderByMirror<
                 NonNullable<E[P]>,

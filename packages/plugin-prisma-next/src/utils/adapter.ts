@@ -27,7 +27,6 @@ import {
   type Compute,
   type ComputedSelection,
   EMPTY,
-  type Narrowing,
   type PrismaSelectFn,
   type PrismaSelection,
   REFINE,
@@ -215,8 +214,8 @@ export class PrismaAdapter extends NodeAdapter<PrismaModel, PrismaSelection> {
   }
 
   /**
-   * A type's selection merges whatever level it lands on, so what that level can't load (base
-   * relations or columns beneath a variant model) is left out, as are loads past
+   * A type's selection merges whatever level it lands on, so what that level can't load (a
+   * variant's relations on rows not narrowed to it) is left out, as are loads past
    * `MAX_RELATION_LOADS` behind a reload's field. The type's fields and auth checks reload it.
    */
   override mergeQuery(node: PrismaNode, selection: PrismaSelection, options?: MergeOptions) {
@@ -226,7 +225,7 @@ export class PrismaAdapter extends NodeAdapter<PrismaModel, PrismaSelection> {
 
   private withinCap(node: PrismaNode, selection: PrismaSelection): PrismaSelection {
     let total = nodeLoads(node);
-    return keepLoads(selection, selection.columns, (part) => {
+    return keepLoads(selection, (part) => {
       const added = loads(part, node);
       if (total + added > MAX_RELATION_LOADS) {
         return false;
@@ -238,16 +237,11 @@ export class PrismaAdapter extends NodeAdapter<PrismaModel, PrismaSelection> {
 
   /** Returns `selection` itself when nothing changes. */
   private withoutUnloadable(selection: PrismaSelection, { model, args }: PrismaNode) {
-    const narrowing = selection.args?.variant ?? (args as RelationArgs).variant;
-    const readable = readableColumns(model, narrowing);
-    const { columns } = selection;
-    return keepLoads(
-      selection,
-      readable && columns?.some((column) => !readable.has(column))
-        ? columns.filter((column) => readable.has(column))
-        : columns,
-      (_part, key) => canInclude(model.relations[splitKey(key)[0]]!, narrowing),
-    );
+    const variant = selection.args?.variant ?? (args as RelationArgs).variant;
+    return keepLoads(selection, (_part, key) => {
+      const { declaredByVariant } = model.relations[splitKey(key)[0]]!;
+      return declaredByVariant === undefined || declaredByVariant === variant;
+    });
   }
 
   toQuery(node: PrismaNode): PrismaSelection {
@@ -278,7 +272,7 @@ export class PrismaAdapter extends NodeAdapter<PrismaModel, PrismaSelection> {
     const variant = model.relations[name]!.declaredByVariant;
     const parent = variant === undefined ? collection : collection.variant(variant);
     parent.include(name, (rel) => {
-      size = Object.keys(compute(relationBase(rel, model.relations[name]!)) as object).length;
+      size = Object.keys(compute(rel) as object).length;
       return rel;
     });
     // Reducers carry table aliases, so emission builds them in its own include's scope.
@@ -334,11 +328,10 @@ export class PrismaAdapter extends NodeAdapter<PrismaModel, PrismaSelection> {
     { plain, keyed, computed }: RelationLoads,
     branches: { next: number },
   ): MapperCollection {
-    const base = relationBase(rel, relation);
     const load = (selection: PrismaSelection) => {
-      const narrowing = selection.args?.variant;
+      const variant = selection.args?.variant;
       const narrowed =
-        narrowing && !narrowing.throughVariantModel ? base.variant(narrowing.value) : base;
+        variant === undefined || relation.targetVariant !== undefined ? rel : rel.variant(variant);
       const refine = selection.args?.[REFINE];
       const refined = refine ? refine(narrowed) : narrowed;
       return this.emitLevel(refined, selection, relation.target, branches);
@@ -356,7 +349,7 @@ export class PrismaAdapter extends NodeAdapter<PrismaModel, PrismaSelection> {
       spec[name(id)] = load(selection);
     }
     for (const [id, value] of computed) {
-      const loaded = value[COMPUTE](base);
+      const loaded = value[COMPUTE](rel);
       if (value.kind === 'count') {
         spec[name(id)] = loaded;
       } else {
@@ -365,7 +358,7 @@ export class PrismaAdapter extends NodeAdapter<PrismaModel, PrismaSelection> {
         }
       }
     }
-    return base.combine(spec);
+    return rel.combine(spec);
   }
 }
 
@@ -401,7 +394,6 @@ function loads(selection: PrismaSelection, held?: PrismaNode): number {
 /** Returns `selection` itself when nothing changes. */
 function keepLoads(
   selection: PrismaSelection,
-  columns: PrismaSelection['columns'],
   keep: (part: PrismaSelection, key: string) => boolean,
 ): PrismaSelection {
   const relations = Object.entries(selection.relations ?? {});
@@ -410,48 +402,15 @@ function keepLoads(
     keep({ relations: { [key]: child } }, key),
   );
   const keptComputed = computed.filter(([key, value]) => keep({ computed: { [key]: value } }, key));
-  return columns === selection.columns &&
-    keptRelations.length === relations.length &&
-    keptComputed.length === computed.length
+  return keptRelations.length === relations.length && keptComputed.length === computed.length
     ? selection
     : {
         ...selection,
-        columns,
         relations: Object.fromEntries(keptRelations),
         computed: Object.fromEntries(keptComputed),
       };
 }
 
-/**
- * A variant's relation needs a level narrowed to it, and a base relation can't be included beneath
- * a relation targeting a variant model, which only has that variant's relations.
- */
-export function canInclude(
-  { declaredByVariant }: PrismaRelation,
-  narrowing: Narrowing | undefined,
-) {
-  return declaredByVariant === undefined
-    ? !narrowing?.throughVariantModel
-    : declaredByVariant === narrowing?.value;
-}
-
-/** A multi-table variant model's accessor reads only its own table and the key it shares. */
-function readableColumns(model: PrismaModel, narrowing: Narrowing | undefined) {
-  return narrowing?.throughVariantModel
-    ? model.variantTableColumns.get(narrowing.value)
-    : undefined;
-}
-
 function implementationsOf(type: GraphQLNamedType) {
   return type.extensions?.[PRISMA_IMPLEMENTATIONS] as Map<string, PrismaSelection> | undefined;
-}
-
-/** The ORM reads a single-table variant's rows through the base table without filtering them. */
-function relationBase(rel: MapperCollection, relation: PrismaRelation): MapperCollection {
-  const target = relation.targetVariantModel;
-  return target?.sharesTable
-    ? rel.where((row: Record<string, { eq(value: unknown): unknown }>) =>
-        row[target.field].eq(target.value),
-      )
-    : rel;
 }

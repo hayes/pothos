@@ -41,13 +41,11 @@ import {
   PRISMA_FIELD_SELECTION,
   PRISMA_IMPLEMENTATIONS,
   PRISMA_MODEL,
-  PRISMA_RELATION_ROWS,
   PRISMA_TYPE_SELECT,
   PRISMA_TYPE_SELECTS,
 } from './constants.js';
 import { PrismaObjectFieldBuilder as InternalPrismaObjectFieldBuilder } from './prisma-field-builder.js';
 import type { ModelKey, Row } from './types/models.js';
-import { canInclude } from './utils/adapter.js';
 import {
   checkStaticSelect,
   compileFieldSelect,
@@ -61,12 +59,7 @@ import {
 import { getPluginConfig } from './utils/config.js';
 import { resolveContractModel, rootModelKey } from './utils/contract.js';
 import { type FieldLoads, type LoadRef, recorded, setOwnLoads } from './utils/loads.js';
-import {
-  getModel,
-  ownTableVariantRowsError,
-  type PrismaModel,
-  returnsRelationRowsAs,
-} from './utils/model.js';
+import { getModel } from './utils/model.js';
 import { refFor } from './utils/refs.js';
 import {
   baseOf,
@@ -78,12 +71,7 @@ import {
   sourceOf,
   viewOf,
 } from './utils/rows.js';
-import {
-  EMPTY,
-  type Narrowing,
-  type PrismaSelectFn,
-  type PrismaSelection,
-} from './utils/selections.js';
+import { EMPTY, type PrismaSelectFn, type PrismaSelection } from './utils/selections.js';
 import { variantTypeNames } from './utils/variant-types.js';
 
 export type {
@@ -274,14 +262,11 @@ export class PothosPrismaNextPlugin<Types extends SchemaTypes> extends BasePlugi
     }
     if (split) {
       selects.set(typeConfig.name, { name: typeConfig.name, ...split });
-      // A type's rows can load through the base model's collection, which can't read the columns
-      // a variant model with a table of its own inherits.
       const refs = checkStaticSelect(
         this.config,
         split,
         getModel(contract, model),
         `Type '${typeConfig.name}' select`,
-        () => false,
       );
       this.assertSelectsAgree(typeConfig.name, root!, split, refs);
     }
@@ -367,54 +352,6 @@ export class PothosPrismaNextPlugin<Types extends SchemaTypes> extends BasePlugi
     return selection
       ? { ...fieldConfig, extensions: { ...extensions, [PRISMA_FIELD_SELECTION]: selection } }
       : fieldConfig;
-  }
-
-  /**
-   * Model-backed interfaces hydrate missing variant prerequisites before resolving their type.
-   * Other abstract readers cannot hydrate those rows. Check the registered output config here.
-   */
-  private assertRelationRows(fieldConfig: PothosOutputFieldConfig<Types>, model: PrismaModel) {
-    const rows = fieldConfig.extensions?.[PRISMA_RELATION_ROWS] as
-      | { name: string; type: OutputType<Types> }
-      | undefined;
-    if (!rows) {
-      return;
-    }
-    const relation = model.relations[rows.name]!;
-    const target = relation.targetVariantModel;
-    if (!target) {
-      return;
-    }
-    const typeConfig = this.buildCache.getTypeConfig(rows.type);
-    const key = typeConfig.extensions?.[PRISMA_MODEL] as string | undefined;
-    if (
-      typeConfig.kind === 'Object' ||
-      (typeConfig.kind === 'Interface' &&
-        key !== undefined &&
-        getModel(this.config.contract, key) === relation.target)
-    ) {
-      return;
-    }
-    const narrowing: Narrowing = { value: target.value, throughVariantModel: true };
-    const subject = `Field '${fieldConfig.parentType}.${fieldConfig.name}' returns interface '${typeConfig.name}'`;
-    if (
-      !returnsRelationRowsAs(
-        relation,
-        typeConfig.kind,
-        key === undefined ? undefined : getModel(this.config.contract, key),
-      )
-    ) {
-      throw ownTableVariantRowsError(subject, rows.name, relation);
-    }
-    for (const { name: type, relations } of typeSelects(typeConfig)) {
-      for (const { name: key } of relations) {
-        if (!canInclude(relation.target.relations[key]!, narrowing)) {
-          throw new PothosSchemaError(
-            `${subject}: relation '${rows.name}' targets '${relation.targetModel}' and cannot load base relation '${type}.${key}'. Move '${key}' to a field select.`,
-          );
-        }
-      }
-    }
   }
 
   override afterBuild(schema: GraphQLSchema): GraphQLSchema {
@@ -519,11 +456,7 @@ export class PothosPrismaNextPlugin<Types extends SchemaTypes> extends BasePlugi
         splitSelect(select as RawSelect, model),
         model,
         `Field '${fieldConfig.parentType}.${fieldConfig.name}' select`,
-        (relation) => returnsRelationRowsAs(relation, returnConfig.kind, returned),
       );
-    }
-    if (model) {
-      this.assertRelationRows(fieldConfig, model);
     }
     const gated = this.gate(resolver, fieldConfig, modelKey, returnConfig.kind);
     // A connection's nodes are handed on by the edge's `node` field.

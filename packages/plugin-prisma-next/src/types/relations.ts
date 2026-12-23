@@ -12,8 +12,9 @@ import type { GraphQLResolveInfo } from 'graphql';
 import type { PrismaInterfaceRef } from '../interface-ref.js';
 import type { PrismaObjectRef, PrismaPlanned } from '../object-ref.js';
 import type {
+  AnyContract,
   BareModelName,
-  BaseOrSelf,
+  BaseModelKey,
   IsUnion,
   LoadedRow,
   ModelKey,
@@ -23,6 +24,7 @@ import type {
   RelationKeys,
   RelationsOfModel,
   VariantModelKeys,
+  VariantValue,
 } from './models.js';
 import type { OrderByColumnsCheck, RelationQueryOrderBy } from './order-by.js';
 
@@ -79,35 +81,29 @@ export type DefaultRelationNullable<
       ? Nullable
       : true;
 
-/** A relation's `where`, as a shorthand filter object or the ORM's predicate callback. */
-export type RelationWhere<Types extends SchemaTypes, M extends ModelKey<Types>> =
-  | ShorthandWhereFilter<
+/**
+ * A `where`, as a shorthand filter object or the ORM's predicate callback. A variant's rows load
+ * through its base's collection narrowed to it, which filters by the columns of both.
+ */
+// A conditional rather than one `WhereOf` whose variant can be `undefined`, for which TypeScript
+// computes the variance of `RelationPredicate` in every program, about 50,000 types.
+export type RelationWhere<Types extends SchemaTypes, M extends ModelKey<Types>> = [
+  BaseModelKey<Types['PrismaContract'], M>,
+] extends [never]
+  ? WhereOf<Types['PrismaContract'], M>
+  : WhereOf<
       Types['PrismaContract'],
-      NamespaceOf<Types['PrismaContract'], M>,
-      BareModelName<M>
-    >
-  | RelationPredicate<
-      Types['PrismaContract'],
-      NamespaceOf<Types['PrismaContract'], M>,
-      BareModelName<M>
+      BaseModelKey<Types['PrismaContract'], M>,
+      VariantValue<Types['PrismaContract'], M>
     >;
 
-/**
- * The `where` of a root field or `prismaConnection`. A variant type's rows load through its base's
- * collection, `orm.Task.variant('bug')`, whose shorthand filter knows only the base's columns, so
- * only the predicate can name the variant's own. A relation loads a variant through its own.
- */
-export type RootWhere<Types extends SchemaTypes, M extends ModelKey<Types>> =
-  | ShorthandWhereFilter<
-      Types['PrismaContract'],
-      NamespaceOf<Types['PrismaContract'], BaseOrSelf<Types['PrismaContract'], M>>,
-      BareModelName<BaseOrSelf<Types['PrismaContract'], M>>
-    >
-  | RelationPredicate<
-      Types['PrismaContract'],
-      NamespaceOf<Types['PrismaContract'], M>,
-      BareModelName<M>
-    >;
+type WhereOf<
+  TContract extends AnyContract,
+  M extends string,
+  Variant extends string | undefined = undefined,
+> =
+  | ShorthandWhereFilter<TContract, NamespaceOf<TContract, M>, BareModelName<M>, Variant>
+  | RelationPredicate<TContract, NamespaceOf<TContract, M>, BareModelName<M>, Variant>;
 
 /** The options of a to-many relation's `query`. */
 export type QueryKeys = 'where' | 'orderBy' | 'limit' | 'offset';
@@ -122,8 +118,7 @@ export interface RelationQueryLiteral<Types extends SchemaTypes, M extends Model
 
 /**
  * A to-many relation's `query`: the literal, or a callback of the args and context returning it. A
- * to-one relation is loaded whole and takes no `query`. Rows narrowed to a variant of the target
- * take its columns as a root field of the variant does.
+ * to-one relation is loaded whole and takes no `query`.
  */
 export type RelationQuery<
   Types extends SchemaTypes,
@@ -133,11 +128,7 @@ export type RelationQuery<
   TypeModel extends ModelKey<Types> = RelatedModel<Types, ParentModel, RelName>,
 > =
   IsToMany<Types, ParentModel, RelName> extends true
-    ? (
-        [TypeModel] extends [RelatedModel<Types, ParentModel, RelName>]
-          ? RelationQueryLiteral<Types, TypeModel>
-          : FieldQueryLiteral<Types, TypeModel>
-      ) extends infer Literal
+    ? RelationQueryLiteral<Types, TypeModel> extends infer Literal
       ?
           | Literal
           | ((
@@ -326,7 +317,7 @@ type QueryLiteralCheck<
 /** A `prismaField`'s `query`, which takes the same options as a to-many relation's. */
 // An alias rather than an interface, for the same reason as `ConnectionQueryLiteral`.
 export type FieldQueryLiteral<Types extends SchemaTypes, M extends ModelKey<Types>> = {
-  where?: RootWhere<Types, M>;
+  where?: RelationWhere<Types, M>;
   orderBy?: RelationQueryOrderBy<Types, M>;
   limit?: number;
   offset?: number;

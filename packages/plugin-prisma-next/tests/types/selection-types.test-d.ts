@@ -961,7 +961,13 @@ inhBuilder.prismaObject('User', {
     // variants' entries keeps its type.
     severeBugs: t.field({
       type: [refBug],
-      select: { tasks: { type: 'Bug', orderBy: { severity: 'desc' } } },
+      select: {
+        tasks: {
+          type: 'Bug',
+          where: { severity: 'high', title: 'x' },
+          orderBy: { severity: 'desc' },
+        },
+      },
       resolve: (user) => user.tasks,
     }),
     titledTasks: t.field({
@@ -1428,8 +1434,7 @@ builder.queryFields((t) => ({
   }),
 }));
 
-// A whole relation to a variant with a table of its own has only that table's columns and the
-// key it shares with its base. One to a variant sharing its base's table has every column.
+// A whole relation to a variant has its base's columns too, also when it has a table of its own.
 prismaConnectionHelpers(inhBuilder, 'Note', {
   query: () => ({ orderBy: { id: 'asc' } }),
   select: () => ({ feature: true }),
@@ -1437,8 +1442,7 @@ prismaConnectionHelpers(inhBuilder, 'Note', {
     expectTypeOf(note.feature).toBeNullable();
     expectTypeOf(note.feature!.id).toEqualTypeOf<string>();
     expectTypeOf(note.feature!.priority).toEqualTypeOf<number>();
-    // @ts-expect-error `title` is a column of the base, `Task`
-    note.feature?.title;
+    expectTypeOf(note.feature!.title).toEqualTypeOf<string>();
     return note;
   },
 });
