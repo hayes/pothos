@@ -97,6 +97,8 @@ const builder = new SchemaBuilder<{
     onUnusedQuery: process.env.NODE_ENV === 'production' ? null : 'warn',
     // leave selections inside @defer fragments out of the planned query (defaults to true)
     skipDeferredFragments: true,
+    // batch fallback queries with findMany instead of findUnique (defaults to false)
+    batchReloadsWithFindMany: false,
   },
 });
 ```

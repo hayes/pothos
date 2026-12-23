@@ -75,6 +75,12 @@ declare global {
             maxConnectionSize?: number;
             defaultConnectionSize?: number;
             skipDeferredFragments?: boolean;
+            /**
+             * Run fallback queries as one `findMany` per batch instead of a `findUnique` per
+             * row. Types that define their own `findUnique` still use it. Client extensions see
+             * these queries as `findMany`. Defaults to `false`.
+             */
+            batchReloadsWithFindMany?: boolean;
           }
         | {
             filterConnectionTotalCount?: boolean;
@@ -90,6 +96,12 @@ declare global {
             maxConnectionSize?: number;
             defaultConnectionSize?: number;
             skipDeferredFragments?: boolean;
+            /**
+             * Run fallback queries as one `findMany` per batch instead of a `findUnique` per
+             * row. Types that define their own `findUnique` still use it. Client extensions see
+             * these queries as `findMany`. Defaults to `false`.
+             */
+            batchReloadsWithFindMany?: boolean;
           };
     }
 

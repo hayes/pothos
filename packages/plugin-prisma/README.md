@@ -221,6 +221,8 @@ const builder = new SchemaBuilder<{
     onUnusedQuery: process.env.NODE_ENV === 'production' ? null : 'warn',
     // leave selections inside @defer fragments out of the planned query (defaults to true)
     skipDeferredFragments: true,
+    // batch fallback queries with findMany instead of findUnique (defaults to false)
+    batchReloadsWithFindMany: false,
   },
 });
 ```
@@ -548,6 +550,35 @@ the field with `Unexpected error.`. To return a deleted row, use `t.prismaField`
 `query` to `delete`. Only top-level keys are checked, so a row with a partly loaded relation isn't
 reloaded. When `ScopeAuthPlugin` comes before `PrismaPlugin`, a field's own `select` is loaded after
 its `authScopes` run.
+
+##### Batching with `findMany`
+
+Prisma only batches `findUnique` calls that filter by plain equality. If a client extension adds
+another kind of filter, like `ownerId: { in: [...] }`, each row is loaded with its own query. Set
+`batchReloadsWithFindMany` to load each batch with a single `findMany` instead:
+
+```typescript
+const builder = new SchemaBuilder<{
+  PrismaTypes: PrismaTypes;
+}>({
+  plugins: [PrismaPlugin],
+  prisma: {
+    client: prisma,
+    dmmf: getDatamodel(),
+    batchReloadsWithFindMany: true,
+  },
+});
+```
+
+Types that define their own `findUnique` still use `findUnique`, and so does loading a `prismaNode`
+by its ID.
+
+Client extensions see these queries as `findMany`, so a filter that only covers `findUnique` or
+`findUniqueOrThrow` does not apply to them. If a filter excludes a row that was loaded through a
+relation, fields of that row that need a fallback query fail with `Unexpected error.`
+
+If you build a parent object yourself, its key must have the same value Prisma returns, such as a
+`Date` rather than a string.
 
 #### Filters, Sorting, and arguments
 

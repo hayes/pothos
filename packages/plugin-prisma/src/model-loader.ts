@@ -9,7 +9,7 @@ import {
 } from '@pothos/core';
 import { fieldKey, forExecution, Plan, setRowMappings } from '@pothos/selection-mapper';
 import type { GraphQLResolveInfo } from 'graphql';
-import type { SelectionMap } from './types.js';
+import type { PrismaDelegate, SelectionMap } from './types.js';
 import { type PrismaNode, type PrismaPlayedPlan, prismaAdapter } from './util/adapter.js';
 import { getDelegateFromModel, getModel } from './util/datamodel.js';
 import { InternalError } from './util/errors.js';
@@ -22,14 +22,37 @@ interface ResolvablePromise<T> {
   reject: (err: unknown) => void;
 }
 
+interface StagedBatch {
+  root: PrismaNode;
+  models: Map<object, ResolvablePromise<Record<string, unknown> | null>>;
+}
+
+type FindUnique = (model: Record<string, unknown>, ctx: {}) => MaybePromise<unknown>;
+
+/** A `findUnique` Pothos derived from the model's keys, rather than one the type defined. */
+type DefaultFindUnique = ((model: Record<string, unknown>) => {}) & {
+  keyFields: readonly string[];
+};
+
+/**
+ * How many key values one `findMany` filters by. Prisma's SQLite limit is 999 parameters, which
+ * leaves some for the filters a client extension adds.
+ */
+const MAX_KEY_PARAMETERS = 900;
+
 export class ModelLoader {
   context: object;
 
   builder: PothosSchemaTypes.SchemaBuilder<never>;
 
-  findUnique: (model: Record<string, unknown>, ctx: {}) => MaybePromise<unknown>;
+  findUnique: FindUnique;
 
   modelName: string;
+
+  /** The fields to batch rows by with `findMany`, or null when each row uses `findUnique`. */
+  findManyKey: readonly string[] | null;
+
+  maxBatchSize: number;
 
   // One parent-row plan per `fieldKey` per execution, played where it is made since it is never
   // played behind another selection; a promise while a select beneath the field is async. Kept
@@ -39,10 +62,7 @@ export class ModelLoader {
 
   // Each batch owns the node it accumulates into, so nothing a cached play holds is changed by a
   // row joining the batch.
-  staged = new Set<{
-    root: PrismaNode;
-    models: Map<object, ResolvablePromise<Record<string, unknown> | null>>;
-  }>();
+  staged = new Set<StagedBatch>();
 
   tick = Promise.resolve();
 
@@ -50,21 +70,25 @@ export class ModelLoader {
     context: object,
     builder: PothosSchemaTypes.SchemaBuilder<never>,
     modelName: string,
-    findUnique: (model: Record<string, unknown>, ctx: {}) => MaybePromise<unknown>,
+    findUnique: FindUnique,
   ) {
     this.context = context;
     this.builder = builder;
     this.findUnique = findUnique;
     this.modelName = modelName;
+    this.findManyKey =
+      (builder.options.prisma.batchReloadsWithFindMany &&
+        (findUnique as Partial<DefaultFindUnique>).keyFields) ||
+      null;
+    this.maxBatchSize = this.findManyKey
+      ? Math.floor(MAX_KEY_PARAMETERS / this.findManyKey.length)
+      : Number.POSITIVE_INFINITY;
   }
 
   static forRef<Types extends SchemaTypes>(
     ref: InterfaceRef<Types, unknown> | ObjectRef<Types, unknown>,
     modelName: string,
-    findUnique:
-      | ((model: Record<string, unknown>, ctx: {}) => MaybePromise<unknown>)
-      | null
-      | undefined,
+    findUnique: FindUnique | null | undefined,
     builder: PothosSchemaTypes.SchemaBuilder<Types>,
   ) {
     return createContextCache(
@@ -90,22 +114,16 @@ export class ModelLoader {
           name: string | null;
           fields: string[];
         },
-  ): (model: Record<string, unknown>) => {} {
-    if (typeof findBy === 'string') {
-      return (parent) => ({ [findBy]: parent[findBy] });
-    }
+  ): DefaultFindUnique {
+    const keyFields = typeof findBy === 'string' ? [findBy] : findBy.fields;
 
-    const { fields, name: primaryKeyName } = findBy;
+    const findUnique = (parent: Record<string, unknown>) => {
+      const key = Object.fromEntries(keyFields.map((field) => [field, parent[field]]));
 
-    return (parent) => {
-      const primaryKey: Record<string, unknown> = {};
-
-      for (const key of fields) {
-        primaryKey[key] = parent[key];
-      }
-
-      return { [primaryKeyName ?? fields.join('_')]: primaryKey };
+      return typeof findBy === 'string' ? key : { [findBy.name ?? keyFields.join('_')]: key };
     };
+
+    return Object.assign(findUnique, { keyFields });
   }
 
   static getDefaultFindBy<Types extends SchemaTypes>(
@@ -199,7 +217,7 @@ export class ModelLoader {
     modelName: string,
     fieldName: string,
     builder: PothosSchemaTypes.SchemaBuilder<Types>,
-  ): (model: Record<string, unknown>) => {} {
+  ): DefaultFindUnique {
     const model = getModel(modelName, builder);
 
     const uniqueIndex = model.uniqueIndexes.find(
@@ -278,8 +296,29 @@ export class ModelLoader {
     });
   }
 
+  /** The filtered count of `relation` for `model`, batched like any other reload. */
+  loadCount(
+    fieldMap: FieldMap,
+    relation: string,
+    count: true | SelectionMap,
+    model: object,
+  ): Promise<number> {
+    const root = prismaAdapter.createNode(fieldMap);
+    prismaAdapter.mergeQuery(root, {
+      select: { _count: { select: { [relation]: count } } },
+    });
+
+    return this.stageQuery({ root }, model).then(
+      (row) => (row as { _count: Record<string, number> })._count[relation],
+    );
+  }
+
   stageQuery(played: Pick<PrismaPlayedPlan, 'root'>, model: object) {
     for (const entry of this.staged) {
+      if (entry.models.size >= this.maxBatchSize && !entry.models.has(model)) {
+        continue;
+      }
+
       // Node to node: the batch takes the field's play whole, never through a query.
       if (prismaAdapter.canMergeNode(entry.root, played.root)) {
         prismaAdapter.mergeNode(entry.root, played.root);
@@ -310,6 +349,11 @@ export class ModelLoader {
 
     prismaAdapter.mergeNode(root, played.root);
 
+    // Rows are matched to their parents by these. Null columns already select every field.
+    for (const field of this.findManyKey ?? []) {
+      root.columns?.add(field);
+    }
+
     const entry = {
       models,
       root,
@@ -339,6 +383,12 @@ export class ModelLoader {
               where: { ...where },
             } as never);
 
+      if (this.findManyKey) {
+        this.loadMany(delegate, this.findManyKey, entry).catch(rejectBatch);
+
+        return;
+      }
+
       try {
         for (const [model, { resolve, reject }] of entry.models) {
           const where = this.findUnique(model as Record<string, unknown>, this.context);
@@ -364,6 +414,75 @@ export class ModelLoader {
 
     return promise.promise;
   }
+
+  private async loadMany(
+    delegate: PrismaDelegate,
+    fields: readonly string[],
+    { root, models }: StagedBatch,
+  ) {
+    const rows = new Map<string, Record<string, unknown>>();
+    const waiting: { key: string; load: ResolvablePromise<Record<string, unknown> | null> }[] = [];
+
+    for (const [model, load] of models) {
+      const row = model as Record<string, unknown>;
+      const missing = fields.find((field) => row[field] == null);
+
+      // Prisma ignores an undefined filter, which would match rows other than this one.
+      if (missing) {
+        load.reject(
+          new InternalError(`Unable to load ${this.modelName}: parent is missing ${missing}`),
+        );
+      } else {
+        const key = rowKey(row, fields);
+        rows.set(key, row);
+        waiting.push({ key, load });
+      }
+    }
+
+    if (waiting.length === 0) {
+      return;
+    }
+
+    const parents = [...rows.values()];
+    const results = await delegate.findMany({
+      ...prismaAdapter.toQuery(root),
+      where:
+        fields.length === 1
+          ? { [fields[0]]: { in: parents.map((row) => row[fields[0]]) } }
+          : {
+              OR: parents.map((row) =>
+                Object.fromEntries(fields.map((field) => [field, { equals: row[field] }])),
+              ),
+            },
+    });
+    const loaded = new Map(results.map((row) => [rowKey(row, fields), row]));
+
+    for (const { key, load } of waiting) {
+      const row = loaded.get(key);
+
+      if (row) {
+        load.resolve(row);
+      } else {
+        load.reject(new InternalError(`Unable to load ${this.modelName}: no row matches ${key}`));
+      }
+    }
+  }
+}
+
+/** The values of `fields`, equal for rows whose dates, bytes, decimals and scalars are equal. */
+function rowKey(row: Record<string, unknown>, fields: readonly string[]) {
+  return JSON.stringify(
+    fields.map((field) => {
+      const value = row[field];
+
+      if (value instanceof Date) {
+        return value.getTime();
+      }
+
+      // A Buffer's own `toString` decodes it, which can make different bytes equal.
+      return value instanceof Uint8Array ? value.join() : String(value);
+    }),
+  );
 }
 
 /** Matches `ScopeAuthParentLoader` in @pothos/plugin-scope-auth, which this plugin can't import. */
