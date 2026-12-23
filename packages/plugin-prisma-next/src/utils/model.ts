@@ -126,6 +126,7 @@ const DATE_CODEC_DEFAULT_PRECISION = new Map([
   ['pg/timestamptz-date@1', 6],
   ['pg/timestamp-date@1', 6],
   ['mysql/datetime@1', 0],
+  ['mysql/timestamp-date@1', 0],
 ]);
 
 /** A timestamp finer than milliseconds comes back from a `Date` changed, so can't be a cursor. */
@@ -139,7 +140,7 @@ export function truncatedDateProblem(
     | undefined;
   const defaultPrecision = DATE_CODEC_DEFAULT_PRECISION.get(type?.codecId ?? '');
   return defaultPrecision !== undefined && (type?.typeParams?.precision ?? defaultPrecision) > 3
-    ? `'${modelKey}.${field}' is a timestamp with more than millisecond precision, but it is read as a JavaScript Date, which only keeps milliseconds. Declare it with a precision of 3 or less, or with a codec that reads a Temporal value, such as TimestamptzTemporal`
+    ? `'${modelKey}.${field}' is a timestamp with more than millisecond precision, but it is read as a JavaScript Date, which only keeps milliseconds. Declare it with a precision of 3 or less, or with a type that reads a Temporal value, such as DateTime(as: temporal)`
     : undefined;
 }
 
