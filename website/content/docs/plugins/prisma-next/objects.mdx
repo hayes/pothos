@@ -68,7 +68,8 @@ A `select` accepts:
   `where` and `orderBy` take the same values as in `t.relation`'s `query`.
 - A nested `select` for the relation's rows: `{ comments: { limit: 5, select: { post: true } } }`.
 - `type`: a ref or model name for a [variant](/docs/plugins/prisma-next/inheritance) of the related model. Only that
-  variant's rows are loaded: `{ tasks: { type: Bug } }`.
+  variant's rows are loaded: `{ tasks: { type: Bug } }`. To filter or sort by the variant's own
+  fields, use an object, such as `where: { severity: 'high' }`, instead of a function.
 - Counts and aggregates of a to-many relation, in a field's `select` only:
   `{ posts: (posts) => ({ postCount: posts.count() }) }`. Each key (`postCount`) is added to the
   row, so don't use the name of a column or relation.

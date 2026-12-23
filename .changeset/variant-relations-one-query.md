@@ -7,5 +7,6 @@ Improve model inheritance and connections:
 - Relations to a variant stored in its own table now load inherited fields and relations in the same query.
 - Any `select` can now load a relation to a variant stored in its own table. Some of these threw an error before.
 - `where` and `orderBy` accept both a variant's own fields and the fields it inherits, on fields, relations, connections, counts and aggregates.
-- The Collection a field of a variant type receives now needs a `where` before `updateFirst()`, `updateAll()` or `deleteFirst()`. Prisma already threw without one.
+- A `where` object in a `query` or `select` no longer accepts a value that can be `undefined`, and one in a `query` no longer accepts a field the model doesn't have next to a valid one. Both failed when the query ran.
+- The Collection a field of a variant type receives now needs a `where` before `updateFirst()`, `updateAll()` or `deleteFirst()`. Prisma ORM 8.0 throws without one. To change every row, use `where(all())`, with `all` from your database's package, such as `@prisma/orm-postgres/orm-client`.
 - Fix connections ordered by a MySQL `TimestampJsDate` with a precision above 3, which returned the same rows again. They now throw when the schema is built.
