@@ -56,7 +56,7 @@ This object field accepts an enum argument to choose the unit for its result:
 Use `t.arg.listRef` to nest lists. Its `required` option controls the items of that list;
 `required` on `t.arg` controls whether the outermost list can be omitted or null.
 
-<include cwd lang="typescript" meta='playground example="foundations-arguments"'>playground-examples/foundations-arguments/schema.ts#nested-lists</include>
+<include cwd lang="typescript" meta='playground example="foundations-arguments" schema'>playground-examples/foundations-arguments/schema.ts#nested-lists</include>
 
 Here, `groups` has GraphQL type `[[String]!]!`: the outer list and each inner list are required,
 but strings inside the inner lists can be null. Without `{ required: false }`, those strings

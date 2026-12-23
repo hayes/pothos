@@ -29,7 +29,7 @@ an argument. In the following example, we pass in the builder to the createPagin
 the `Types` from the provided builder. This is useful when building helpers that might be used with
 multiple builder instances.
 
-<include cwd lang="typescript" meta='playground example="types-inference"'>playground-examples/types-inference/schema.ts#pagination</include>
+<include cwd lang="typescript" meta='playground example="types-inference" schema'>playground-examples/types-inference/schema.ts#pagination</include>
 
 The example uses the inferred input shape in `toUser` and returns real users from `getUsers`.
 A `limit` of `1` returns one user; `2` returns both. If `MyInput.name` is defined with

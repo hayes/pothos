@@ -69,16 +69,6 @@ export interface RawTypeHint {
   docs?: string;
 }
 
-export function matchesExample(code: string, id: string): boolean {
-  const { source } = loadBundle(id);
-  for (const match of code.matchAll(/[^\n]+(?:\n[^\n]+)*/g)) {
-    if (findSnippetLine(source, match[0]) >= 0) {
-      return true;
-    }
-  }
-  return false;
-}
-
 export function inspectSnippet(
   code: string,
   id: string,

@@ -35,7 +35,7 @@ are members of the `Animal` TypeScript union.
 A field returning a list of animals can include both giraffes and lions. The return annotation
 keeps each `kind` value typed as its specific string literal:
 
-<include cwd lang="typescript" meta='playground example="types-interfaces"'>playground-examples/types-interfaces/schema.ts#query</include>
+<include cwd lang="typescript" meta='playground example="types-interfaces" schema'>playground-examples/types-interfaces/schema.ts#query</include>
 
 ## Querying interface fields
 
@@ -75,7 +75,7 @@ The result includes the shared field and the matching fragment's fields for each
 
 <include cwd lang="typescript" meta='playground example="types-interface-classes"'>playground-examples/types-interface-classes/schema.ts#classes</include>
 
-<include cwd lang="typescript" meta='playground example="types-interface-classes"'>playground-examples/types-interface-classes/schema.ts#instances</include>
+<include cwd lang="typescript" meta='playground example="types-interface-classes" schema'>playground-examples/types-interface-classes/schema.ts#instances</include>
 
 
 Another option is to return data with a `__typename` property containing the GraphQL object type's

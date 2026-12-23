@@ -36,7 +36,7 @@ A OneOf input accepts exactly one of its fields, with a non-null value. This is 
 that accepts either an ID or a name. Use a GraphQL.js version with OneOf support, and define the
 input with `isOneOf: true`:
 
-<include cwd lang="typescript" meta='playground example="inputs-oneof"'>playground-examples/inputs-oneof/schema.ts</include>
+<include cwd lang="typescript" meta='playground example="inputs-oneof" schema'>playground-examples/inputs-oneof/schema.ts</include>
 
 Each member must be optional (`required: false`) and must not have a `defaultValue`. Explicitly
 setting `required: false` also works when the builder uses `defaultInputFieldRequiredness: true`.
@@ -72,7 +72,7 @@ Create the ref before implementing its fields.
 Continue with the builder from [Creating input objects](#creating-input-objects), and add this input
 and mutation field:
 
-<include cwd lang="typescript" meta='playground example="foundations-inputs"'>playground-examples/foundations-inputs/schema.ts#recursive-input</include>
+<include cwd lang="typescript" meta='playground example="foundations-inputs" schema'>playground-examples/foundations-inputs/schema.ts#recursive-input</include>
 
 The `friends` list can be omitted or set to `null`, but its items cannot be `null`. The TypeScript
 shape includes both optionality and `null` to match those values. The resolver uses each friend's
@@ -107,7 +107,7 @@ declaration with this definition; registering a shape alone does not create the 
 
 In the `createGiraffe` mutation, the `input` argument now references that registered name:
 
-<include cwd lang="typescript" meta='playground example="foundations-inputs-named"'>playground-examples/foundations-inputs-named/schema.ts#argument</include>
+<include cwd lang="typescript" meta='playground example="foundations-inputs-named" schema'>playground-examples/foundations-inputs-named/schema.ts#argument</include>
 
 Keep the rest of that mutation unchanged and call `builder.toSchema()` after defining it. The first
 mutation and result on this page also work with this schema; the recursive example is independent

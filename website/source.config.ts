@@ -7,51 +7,8 @@ import { defaultHandlers } from 'remark-rehype';
 // palette in both light and dark. They are valid VS Code / shiki themes;
 // shiki reads `colors` + `tokenColors` and ignores the Monaco-only extras.
 import { themes } from './lib/code-themes';
-import { inspectSnippet, matchesExample } from './lib/docs-twoslash';
+import { inspectSnippet } from './lib/docs-twoslash';
 import { remarkMultiRegion } from './lib/remark-multi-region';
-
-interface CodeMdastNode {
-  type: string;
-  lang?: string | null;
-  meta?: string | null;
-  value?: string;
-  data?: Record<string, unknown>;
-  children?: CodeMdastNode[];
-}
-
-function remarkExampleSchemas() {
-  return (tree: CodeMdastNode) => {
-    const explicit = new Set<string>();
-    const lastByExample = new Map<string, CodeMdastNode>();
-    const visit = (node: CodeMdastNode) => {
-      if (
-        node.type === 'code' &&
-        (node.lang === 'ts' || node.lang === 'typescript') &&
-        node.meta &&
-        node.value
-      ) {
-        const { attributes } = parseCodeBlockAttributes(node.meta);
-        const example = attributes.example;
-        if (example) {
-          if ('schema' in attributes) {
-            explicit.add(example);
-          } else if (!('noSchema' in attributes) && matchesExample(node.value, example)) {
-            lastByExample.set(example, node);
-          }
-        }
-      }
-      for (const child of node.children ?? []) {
-        visit(child);
-      }
-    };
-    visit(tree);
-    for (const [example, node] of lastByExample) {
-      if (!explicit.has(example)) {
-        node.data = { ...node.data, showSchema: true };
-      }
-    }
-  };
-}
 
 const playgroundTitles = new Map([
   ['ts', 'TypeScript'],
@@ -61,20 +18,14 @@ const playgroundTitles = new Map([
 ]);
 
 const playgroundCode: typeof defaultHandlers.code = (state, node) => {
-  let meta = node.meta;
-  if (meta) {
-    const title = node.lang && playgroundTitles.get(node.lang.toLowerCase());
-    if (title && !node.data?.tab) {
-      const { attributes } = parseCodeBlockAttributes(meta);
-      if ('playground' in attributes && !('title' in attributes)) {
-        meta = `${meta} title="${title}"`;
-      }
-    }
-    if ((node.data as { showSchema?: boolean } | undefined)?.showSchema) {
-      meta = `${meta} schema`;
+  const title = node.lang && playgroundTitles.get(node.lang.toLowerCase());
+  if (title && node.meta && !node.data?.tab) {
+    const { attributes } = parseCodeBlockAttributes(node.meta);
+    if ('playground' in attributes && !('title' in attributes)) {
+      return defaultHandlers.code(state, { ...node, meta: `${node.meta} title="${title}"` });
     }
   }
-  return defaultHandlers.code(state, meta === node.meta ? node : { ...node, meta });
+  return defaultHandlers.code(state, node);
 };
 
 export const { docs, meta } = defineDocs({
@@ -101,11 +52,7 @@ export default defineConfig({
     // against local mdast shapes in its own module to stay dependency-free
     // (the `unified` types are not resolvable from the project root), so
     // bridge it to Pluggable via `v`'s element type at this one boundary.
-    remarkPlugins: (v) => [
-      remarkMultiRegion as unknown as (typeof v)[number],
-      ...v,
-      remarkExampleSchemas as unknown as (typeof v)[number],
-    ],
+    remarkPlugins: (v) => [remarkMultiRegion as unknown as (typeof v)[number], ...v],
     remarkRehypeOptions: { handlers: { code: playgroundCode } },
     rehypeCodeOptions: {
       themes,
@@ -126,7 +73,7 @@ export default defineConfig({
 
             const result = inspectSnippet(code, example, {
               typeQuery,
-              includeSchema: 'schema' in attributes && !('noSchema' in attributes),
+              includeSchema: 'schema' in attributes,
             });
             options.decorations = result.decorations;
             meta['data-hints'] = result.hints.length ? JSON.stringify(result.hints) : undefined;

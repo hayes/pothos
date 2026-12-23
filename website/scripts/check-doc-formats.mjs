@@ -103,8 +103,14 @@ try {
   await page.goto(new URL('/docs/guide/writing-plugins', base).href);
   assert.equal(
     await page.locator('details').filter({ hasText: 'Generated schema' }).count(),
-    4,
-    'Repeated example excerpts should render one Generated schema drawer per example',
+    0,
+    'Code blocks without explicit schema opt-in should not render Generated schema drawers',
+  );
+  await page.goto(new URL('/docs/guide/args', base).href);
+  assert.equal(
+    await page.locator('details').filter({ hasText: 'Generated schema' }).count(),
+    1,
+    'Only opted-in snippets should render Generated schema drawers',
   );
 
   for (const file of files) {

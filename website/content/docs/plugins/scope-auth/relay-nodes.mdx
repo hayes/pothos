@@ -115,7 +115,7 @@ last.
 If most of the API requires login, `authScopes` on `builder.queryType` also applies to the generated
 `node` and `nodes` fields. Public fields can explicitly skip the Query type requirement:
 
-<include cwd lang="typescript" meta='playground example="plugin-scope-auth-variant-private-nodes" op="1"'>playground-examples/plugin-scope-auth/variant-private-nodes/schema.ts#query-default</include>
+<include cwd lang="typescript" meta='playground example="plugin-scope-auth-variant-private-nodes" op="1" schema'>playground-examples/plugin-scope-auth/variant-private-nodes/schema.ts#query-default</include>
 
 This is a Query-root policy, not a schema-wide authorization default. Configure Mutation and
 Subscription separately, and keep entity-level checks for access through other paths. Field scopes
@@ -166,7 +166,7 @@ returning the object. It still does not prevent the loader from running. Review 
 A featured-article field can deliberately allow a reader to view one selected article without
 making every article available through node lookups:
 
-<include cwd lang="typescript" meta='playground example="plugin-scope-auth" op="8"'>playground-examples/plugin-scope-auth/nodes.ts#featured-article</include>
+<include cwd lang="typescript" meta='playground example="plugin-scope-auth" op="8" schema'>playground-examples/plugin-scope-auth/nodes.ts#featured-article</include>
 
 `grantScopes` applies to the returned object's response path. It does not add an ordinary scope to
 the request, and it does not turn the returned ID into a transferable permission. An anonymous

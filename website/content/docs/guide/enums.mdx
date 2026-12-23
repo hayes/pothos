@@ -10,7 +10,7 @@ use as a field or argument type.
 
 An array of strings uses the same values in GraphQL and in your resolvers:
 
-<include cwd lang="typescript" meta='playground example="types-enums"'>playground-examples/types-enums/schema.ts#schema</include>
+<include cwd lang="typescript" meta='playground example="types-enums" schema'>playground-examples/types-enums/schema.ts#schema</include>
 
 Pothos infers the inline array as the literal values `'Feet' | 'Meters'`. If you define the array
 in a separate variable, use `as const` to retain those literal types.
@@ -35,7 +35,7 @@ such as `"Meters"` or `"Feet"`.
 Use a values object to describe or deprecate individual values, or to map GraphQL names to different
 values in your application:
 
-<include cwd lang="typescript" meta='playground example="types-enum-species"'>playground-examples/types-enum-species/schema.ts#definition</include>
+<include cwd lang="typescript" meta='playground example="types-enum-species" schema'>playground-examples/types-enum-species/schema.ts#definition</include>
 
 The keys are GraphQL names. An argument containing `Northern` reaches the resolver as
 `'camelopardalis'`; returning `'camelopardalis'` from a `GiraffeSpecies` field produces `"Northern"`
@@ -46,7 +46,7 @@ leaves it usable by clients.
 
 If your application already uses a TypeScript enum, register it directly:
 
-<include cwd lang="typescript" meta='playground example="types-enum-diet"'>playground-examples/types-enum-diet/schema.ts#definition</include>
+<include cwd lang="typescript" meta='playground example="types-enum-diet" schema'>playground-examples/types-enum-diet/schema.ts#definition</include>
 
 The enum's keys become GraphQL value names. Resolvers receive and return the TypeScript enum's
 values, including numeric values in this example. You can use either the TypeScript enum itself
@@ -56,11 +56,11 @@ or the reference returned by `enumType` as the field or argument type.
 
 You can also derive enum values from an existing object:
 
-<include cwd lang="typescript" meta='playground example="types-enum-objects" tab="Mapped values"'>playground-examples/types-enum-objects/schema.ts#definition</include>
+<include cwd lang="typescript" meta='playground example="types-enum-objects" schema tab="Mapped values"'>playground-examples/types-enum-objects/schema.ts#definition</include>
 
-<include cwd lang="typescript" meta='playground example="types-enum-objects-variant-values" tab="Values as names"'>playground-examples/types-enum-objects/variant-values/schema.ts#definition</include>
+<include cwd lang="typescript" meta='playground example="types-enum-objects-variant-values" schema tab="Values as names"'>playground-examples/types-enum-objects/variant-values/schema.ts#definition</include>
 
-<include cwd lang="typescript" meta='playground example="types-enum-objects-variant-keys" tab="Keys as names"'>playground-examples/types-enum-objects/variant-keys/schema.ts#definition</include>
+<include cwd lang="typescript" meta='playground example="types-enum-objects-variant-keys" schema tab="Keys as names"'>playground-examples/types-enum-objects/variant-keys/schema.ts#definition</include>
 
 In **Mapped values**, the GraphQL names are `sedan`, `suv`, `truck`, and `motorcycle`, while resolvers
 use `SEDAN`, `SUV`, `TRUCK`, and `MOTORCYCLE`.

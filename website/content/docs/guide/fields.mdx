@@ -21,7 +21,7 @@ Scalar fields can be defined a couple of different ways:
 
 Convenience methods are just wrappers around the `field` method that omit the `type` option.
 
-<include cwd lang="typescript" meta='playground example="foundations-field-scalars"'>playground-examples/foundations-field-scalars/schema.ts#convenience-methods</include>
+<include cwd lang="typescript" meta='playground example="foundations-field-scalars" schema'>playground-examples/foundations-field-scalars/schema.ts#convenience-methods</include>
 
 Each Playground action opens a complete schema. In the scalar example, `queryFields` adds
 convenience fields to the `Query` type already defined with `queryType`.
@@ -57,7 +57,7 @@ Fields in Pothos are nullable by default, but fields can be made NonNullable by 
 `nullable` option to `false`. This default can also be changed in the SchemaBuilder constructor, see
 [Changing Default Nullability](/docs/guide/changing-default-nullability) for more details.
 
-<include cwd lang="typescript" meta='playground example="foundations-field-nullability"'>playground-examples/foundations-field-nullability/schema.ts#fields</include>
+<include cwd lang="typescript" meta='playground example="foundations-field-nullability" schema'>playground-examples/foundations-field-nullability/schema.ts#fields</include>
 
 Note that by default even if a list field is nullable, the items in that list are not. The last
 example above shows how you can make list items nullable.
@@ -101,7 +101,7 @@ independently. This is useful for breaking up types with a lot of fields into mu
 co-locating fields with their type \(e.g., add all query/mutation fields for a type in the same file
 where the type is defined\).
 
-<include cwd lang="typescript" meta='playground example="foundations-field-types"'>playground-examples/foundations-field-types/schema.ts#additional-fields</include>
+<include cwd lang="typescript" meta='playground example="foundations-field-types" schema'>playground-examples/foundations-field-types/schema.ts#additional-fields</include>
 
 To see all the methods available for defining fields see the [SchemaBuilder API](/docs/api/schema-builder)
 
@@ -112,4 +112,4 @@ The example adds `newestGiraffe` separately from the original `giraffe` field. Q
 
 You can use `t.listRef` to create a list of lists
 
-<include cwd lang="typescript" meta='playground example="foundations-field-nested-lists"'>playground-examples/foundations-field-nested-lists/schema.ts#fields</include>
+<include cwd lang="typescript" meta='playground example="foundations-field-nested-lists" schema'>playground-examples/foundations-field-nested-lists/schema.ts#fields</include>

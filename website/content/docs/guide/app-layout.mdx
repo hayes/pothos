@@ -54,7 +54,7 @@ keep the user data type in `src/types.ts` and define its GraphQL fields in `src/
 
 Create the query root and import the schema modules before building the schema:
 
-<include cwd lang="typescript" meta='playground example="architecture-layout"'>playground-examples/architecture-layout/schema.ts</include>
+<include cwd lang="typescript" meta='playground example="architecture-layout" schema'>playground-examples/architecture-layout/schema.ts</include>
 
 Other schema modules can import `User` directly from `schema/user.ts` when they need to reference
 the GraphQL type. If your types reference each other, you may need to separate ref creation from
