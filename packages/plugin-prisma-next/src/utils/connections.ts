@@ -203,7 +203,7 @@ export function connectionPaging(
       const loadRows = async () => {
         const seed = { columns: cursorColumns(planned.order) };
         const { selection, beneath } = await rows(
-          initialSelection(config.contract, modelKey, seed),
+          initialSelection(config.contract, collection, modelKey, seed),
         );
         const query = config.adapter.emit(paged, selection, model) as unknown as {
           all(): Promise<Rows>;

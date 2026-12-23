@@ -25,7 +25,10 @@ export interface PrismaModel {
   readonly relations: Record<string, PrismaRelation>;
   /** Relation names several variants declare, which a query level can't hold, so none load. */
   readonly sharedVariantRelations: ReadonlySet<string>;
+  /** The columns of the base and of every variant. */
   readonly columns: ReadonlySet<string>;
+  /** The columns of the base and of one variant, by the variant's discriminator value. */
+  readonly variantColumns: ReadonlyMap<string, ReadonlySet<string>>;
   /** The first identity, which variants share. Empty for a model without one. */
   readonly identity: readonly string[];
 }
@@ -36,16 +39,10 @@ export function sharedVariantRelationError(owner: string, name: string, model: P
   );
 }
 
-function buildColumnSet(contract: AnyContract, modelKey: string): ReadonlySet<string> {
-  const fields = resolveContractModel(contract, modelKey)?.fields ?? {};
-  // A base collection also selects its variants' columns.
-  const variants = modelDiscriminator(contract, modelKey)?.variants ?? [];
-  return new Set([
-    ...Object.keys(fields),
-    ...variants.flatMap(({ key }) =>
-      Object.keys(resolveContractModel(contract, key)?.fields ?? {}),
-    ),
-  ]);
+function columnsOf(contract: AnyContract, modelKeys: readonly string[]): ReadonlySet<string> {
+  return new Set(
+    modelKeys.flatMap((key) => Object.keys(resolveContractModel(contract, key)?.fields ?? {})),
+  );
 }
 
 /** Non-null primary and unique keys, primary first. Undefined without SQL storage. */
@@ -129,13 +126,17 @@ export function getModel(contract: AnyContract, key: string): PrismaModel {
   if (!model) {
     const relations: Record<string, PrismaRelation> = {};
     const sharedVariantRelations = new Set<string>();
+    const variants = modelDiscriminator(contract, root)?.variants ?? [];
     let identity: readonly string[] | undefined;
 
     model = {
       key: root,
       relations,
       sharedVariantRelations,
-      columns: buildColumnSet(contract, root),
+      columns: columnsOf(contract, [root, ...variants.map(({ key }) => key)]),
+      variantColumns: new Map(
+        variants.map(({ key, value }) => [value, columnsOf(contract, [root, key])]),
+      ),
       get identity() {
         identity ??= getModelIdentities(contract, root)?.[0] ?? [];
         return identity;
@@ -168,7 +169,7 @@ export function getModel(contract: AnyContract, key: string): PrismaModel {
     };
 
     addRelations(root);
-    for (const { key: variant, value } of modelDiscriminator(contract, root)?.variants ?? []) {
+    for (const { key: variant, value } of variants) {
       addRelations(variant, value);
     }
     for (const relationName of sharedVariantRelations) {

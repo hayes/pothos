@@ -88,6 +88,11 @@ export function assertConnectionCollection(collection: MapperCollection): void {
   }
 }
 
+/** The discriminator value of the variant `collection` is narrowed to with `variant()`. */
+export function narrowedVariant(collection: MapperCollection): string | undefined {
+  return (collection as { readonly state?: CollectionState }).state?.variantValue;
+}
+
 export type PrismaNode = Node<PrismaModel>;
 export type PrismaPlan = Plan<PrismaModel, PrismaSelection>;
 
@@ -215,7 +220,7 @@ export class PrismaAdapter extends NodeAdapter<PrismaModel, PrismaSelection> {
 
   /**
    * A type's selection merges whatever level it lands on, so what that level can't load (a
-   * variant's relations on rows not narrowed to it) is left out, as are loads past
+   * variant's fields on rows of another, for example) is left out, as are loads past
    * `MAX_RELATION_LOADS` behind a reload's field. The type's fields and auth checks reload it.
    */
   override mergeQuery(node: PrismaNode, selection: PrismaSelection, options?: MergeOptions) {
@@ -235,13 +240,21 @@ export class PrismaAdapter extends NodeAdapter<PrismaModel, PrismaSelection> {
     });
   }
 
-  /** Returns `selection` itself when nothing changes. */
+  /**
+   * A level narrowed to a variant loads only the columns and relations of the base and that
+   * variant. One that isn't narrowed loads every variant's columns, but only the base's relations.
+   * Returns `selection` itself when nothing changes.
+   */
   private withoutUnloadable(selection: PrismaSelection, { model, args }: PrismaNode) {
     const variant = selection.args?.variant ?? (args as RelationArgs).variant;
-    return keepLoads(selection, (_part, key) => {
+    const columns = variant === undefined ? model.columns : model.variantColumns.get(variant)!;
+    const loadable = keepLoads(selection, (_part, key) => {
       const { declaredByVariant } = model.relations[splitKey(key)[0]]!;
       return declaredByVariant === undefined || declaredByVariant === variant;
     });
+    return selection.columns?.every((column) => columns.has(column)) === false
+      ? { ...loadable, columns: selection.columns.filter((column) => columns.has(column)) }
+      : loadable;
   }
 
   toQuery(node: PrismaNode): PrismaSelection {
