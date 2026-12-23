@@ -300,4 +300,33 @@ inheritance.queryType({
     features: t.prismaField({ type: ['Feature'], resolve: (_bugs) => bugRows }),
   }),
 });
+// Narrowing to a variant isn't a filter: Prisma refuses to write every row of one.
+inheritance.mutationType({
+  fields: (t) => ({
+    // @ts-expect-error `updateAll` needs a `where`
+    updateAll: t.prismaField({ type: ['Bug'], resolve: (bugs) => bugs.updateAll({ title: 'x' }) }),
+    updateFirst: t.prismaField({
+      type: 'Bug',
+      nullable: true,
+      // @ts-expect-error `updateFirst` needs a `where`
+      resolve: (bugs) => bugs.updateFirst({ title: 'x' }),
+    }),
+    // @ts-expect-error `deleteFirst` needs a `where`
+    deleteFirst: t.prismaField({ type: 'Bug', nullable: true, resolve: (b) => b.deleteFirst() }),
+    updateFiltered: t.prismaField({
+      type: ['Bug'],
+      resolve: (bugs) => bugs.where({ id: 't1' }).updateAll({ title: 'x' }),
+    }),
+    updateFirstFiltered: t.prismaField({
+      type: 'Bug',
+      nullable: true,
+      resolve: (bugs) => bugs.where({ id: 't1' }).updateFirst({ severity: 'low' }),
+    }),
+    deleteFirstFiltered: t.prismaField({
+      type: 'Bug',
+      nullable: true,
+      resolve: (bugs) => bugs.where((bug) => bug.severity.eq('low')).deleteFirst(),
+    }),
+  }),
+});
 declare const bugRows: Promise<{ id: string; type: 'bug' }[] & PlannedRowBrand<'Bug'>[]>;
