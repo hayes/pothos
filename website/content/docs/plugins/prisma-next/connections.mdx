@@ -167,8 +167,8 @@ the model the field is on.
 `select` and `query` also receive the field's arguments and context. Add the helper's `args` to the
 field with `args: commenters.getArgs()`.
 
-To count the rows yourself, for example on MySQL where Prisma can't count them yet, pass the count
-to `resolve`: `commenters.resolve(rows, args, ctx, { totalCount })`.
+To count the rows yourself, pass the count to `resolve`:
+`commenters.resolve(rows, args, ctx, { totalCount })`.
 
 ### Load a page in your resolver
 

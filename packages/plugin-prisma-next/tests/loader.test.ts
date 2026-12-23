@@ -92,7 +92,7 @@ describe('reloading through collections', () => {
 
   it('identifies rows by a compound key and maps them back to every parent', async () => {
     const contract = structuredClone(sampleContract);
-    const post = contract.storage.namespaces.__unbound__.entries.table.post;
+    const post = contract.storage.namespaces.unbound.entries.table.post;
     (post.primaryKey as unknown as { columns: string[] }).columns = ['authorId', 'id'];
     const result = await run(
       schema({ client: () => db.client, context: { ...db.client.context, contract } }),
@@ -106,7 +106,7 @@ describe('reloading through collections', () => {
 
   it('keeps rows that share part of a compound key apart', async () => {
     const contract = structuredClone(sampleContract);
-    const post = contract.storage.namespaces.__unbound__.entries.table.post;
+    const post = contract.storage.namespaces.unbound.entries.table.post;
     (post.primaryKey as unknown as { columns: string[] }).columns = ['authorId', 'id'];
     const builder = createBuilder({
       client: () => db.client,

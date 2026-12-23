@@ -1,4 +1,9 @@
 // use prisma-8
+capabilities {
+  +postgres15
+  +postgresDriver
+}
+
 // setup.mdx's contract with more than one namespace.
 namespace public {
   model User {

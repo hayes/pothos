@@ -319,9 +319,9 @@ expectTypeOf<
 expectTypeOf<
   Extract<NonNullable<RelationOrderBy<Types, 'Post'>['score']>, object>['nulls']
 >().toEqualTypeOf<'first' | 'last' | undefined>();
-// `totalCount: true` needs a target with aggregates, which MySQL lacks.
+// `totalCount: true` needs a target with aggregates, which MySQL has.
 type MysqlTypes = PothosSchemaTypes.ExtendDefaultTypes<{ PrismaContract: MysqlContract }>;
-expectTypeOf<true>().not.toExtend<TotalCountFlag<MysqlTypes>>();
+expectTypeOf<true>().toExtend<TotalCountFlag<MysqlTypes>>();
 expectTypeOf<false>().toExtend<TotalCountFlag<MysqlTypes>>();
 // Bytes columns aren't orderable, so they aren't keys of the declaration.
 type EntryTypes = PothosSchemaTypes.ExtendDefaultTypes<{ PrismaContract: PostgresContract }>;

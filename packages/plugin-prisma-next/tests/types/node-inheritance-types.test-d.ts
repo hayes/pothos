@@ -242,7 +242,7 @@ inheritance.queryType({
     all: t.prismaField({ type: ['Bug'], collection: () => orm.Task }),
     // @ts-expect-error another variant's rows
     wrong: t.prismaField({ type: ['Bug'], collection: () => orm.Task.variant('feature') }),
-    // @ts-expect-error a variant's own collection isn't narrowed to its rows
+    // A variant's own collection is its base's narrowed to the variant.
     ownCollection: t.prismaField({ type: ['Bug'], collection: () => orm.Bug }),
     tasks: t.prismaField({ type: ['Task'], collection: () => orm.Task }),
     // A base type takes a collection narrowed to one of its variants.
@@ -254,7 +254,6 @@ inheritance.queryType({
     }),
     bugPageFromOwn: t.prismaConnection({
       type: 'Bug',
-      // @ts-expect-error a variant's own collection isn't narrowed to its rows
       collection: () => orm.Bug,
     }),
     bugPageFromBase: t.prismaConnection({
@@ -321,7 +320,6 @@ inheritance.prismaNode('Bug', {
 inheritance.prismaNode('Bug', {
   variant: 'OwnCollectionBugNode',
   id: { field: 'id' },
-  // @ts-expect-error a variant's own collection isn't narrowed to its rows
   collection: () => orm.Bug,
   fields: () => ({}),
 });

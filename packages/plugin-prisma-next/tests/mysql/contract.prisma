@@ -1,4 +1,9 @@
 // use prisma-8
+capabilities {
+  +mysql8_4
+  +mysqlDriver
+}
+
 model Author {
   id Int @id
   name String

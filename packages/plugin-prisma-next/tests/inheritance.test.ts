@@ -60,6 +60,9 @@ function createSchema() {
         collection: () => db.orm.Task.orderBy((row) => row.id.asc()),
       }),
       bugs: t.prismaField({ type: ['Bug'], collection: () => db.orm.Task.variant('bug') }),
+      // A variant's own collection is its base's narrowed to the variant.
+      ownBugs: t.prismaField({ type: ['Bug'], collection: () => db.orm.Bug }),
+      ownFeatures: t.prismaField({ type: ['Feature'], collection: () => db.orm.Feature }),
       featurePage: t.prismaConnection({
         type: 'Feature',
         collection: () => db.orm.Task.variant('feature'),
@@ -237,6 +240,18 @@ describe('native model inheritance', () => {
     expect(result.data).toEqual({
       bugs: [{ id: 't1', title: 'bug1', severity: 'high', owner: { email } }],
       featurePage: { edges: [{ node: { title: 'feat1', priority: 5 } }] },
+    });
+  });
+
+  it("loads a variant through its own collection, which holds only the variant's rows", async () => {
+    const result = await run(
+      createSchema(),
+      '{ ownBugs { id title severity owner { email } } ownFeatures { id title priority } }',
+    );
+    expect(result.errors).toBeUndefined();
+    expect(result.data).toEqual({
+      ownBugs: [{ id: 't1', title: 'bug1', severity: 'high', owner: { email } }],
+      ownFeatures: [{ id: 't2', title: 'feat1', priority: 5 }],
     });
   });
 
@@ -1417,7 +1432,7 @@ describe("a variant's relations in a field's select", () => {
               info,
               typeName: 'Bug',
             });
-            return bugs.delete();
+            return bugs.deleteFirst();
           },
         }),
       }),
@@ -1472,7 +1487,7 @@ describe("a variant's relations in a field's select", () => {
     const json = JSON.parse(
       readFileSync(new URL('./inheritance/contract.json', import.meta.url), 'utf8'),
     );
-    const { models } = json.domain.namespaces.__unbound__;
+    const { models } = json.domain.namespaces.unbound;
     models.Bug.relations.notes = models.Task.relations.notes;
     delete models.Task.relations.notes;
     const moved = contractFromJson(json) as unknown as Contract;
@@ -1548,7 +1563,7 @@ describe("a variant's relations in a field's select", () => {
     const json = JSON.parse(
       readFileSync(new URL('./inheritance/contract.json', import.meta.url), 'utf8'),
     );
-    const { models } = json.domain.namespaces.__unbound__;
+    const { models } = json.domain.namespaces.unbound;
     models.Bug.relations.bugNotes = models.Task.relations.notes;
     const movedDb = useDatabase(contractFromJson(json) as unknown as Contract, sql);
     const builder = new SchemaBuilder<{ PrismaContract: Contract }>({
@@ -1598,13 +1613,13 @@ describe('a relation name two variants declare', () => {
     readFileSync(new URL('./inheritance/contract.json', import.meta.url), 'utf8'),
   );
   // Feature gets a `reviewer` like Bug's, through a column of its own table.
-  const { models } = json.domain.namespaces.__unbound__;
+  const { models } = json.domain.namespaces.unbound;
   const { Bug, Feature } = models;
   Feature.fields.reviewerId = Bug.fields.reviewerId;
   Feature.storage.fields.reviewerId = Bug.storage.fields.reviewerId;
   Feature.relations.reviewer = Bug.relations.reviewer;
-  json.storage.namespaces.__unbound__.entries.table.feature.columns.reviewerId =
-    json.storage.namespaces.__unbound__.entries.table.task.columns.reviewerId;
+  json.storage.namespaces.unbound.entries.table.feature.columns.reviewerId =
+    json.storage.namespaces.unbound.entries.table.task.columns.reviewerId;
   const sharedDb = useDatabase(
     contractFromJson(json) as unknown as Contract,
     sql

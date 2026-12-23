@@ -1,4 +1,9 @@
 // use prisma-8
+capabilities {
+  +postgres15
+  +postgresDriver
+}
+
 
 namespace nsa {
   model User {

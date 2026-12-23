@@ -11,8 +11,8 @@ SQL statement per root field, so you don't need a resolver or database call for 
 Field types are inferred from your Prisma contract.
 
 > [!WARNING]
-> **Experimental.** This plugin targets Prisma ORM `8.0.0-rc.23` exactly. Its API, and Prisma's,
-> may change in any release.
+> **Experimental.** This plugin targets Prisma ORM 8.0, from `8.0.1`. Its API may change in any
+> release.
 
 For Prisma ORM 7, use [`@pothos/plugin-prisma`](https://pothos-graphql.dev/docs/plugins/prisma)
 instead. See [Migrating from the Prisma plugin](https://pothos-graphql.dev/docs/plugins/prisma-next/migrating-from-prisma)
@@ -24,12 +24,13 @@ With `@pothos/plugin-scope-auth`, use version 4.3.0 or newer.
 Set up Prisma ORM 8 and your contract, then install the plugin with its Prisma peers:
 
 ```sh
-npm install --save @pothos/core @pothos/plugin-prisma-next @pothos/plugin-relay graphql @prisma/orm-family-sql@8.0.0-rc.23 @prisma/orm-framework@8.0.0-rc.23
+npm install --save @pothos/core @pothos/plugin-prisma-next @pothos/plugin-relay graphql @prisma/orm-family-sql @prisma/orm-framework
 ```
 
 Install every `@prisma/orm-*` package, including the one for your database (such as
-`@prisma/orm-postgres`), at `8.0.0-rc.23`. Two copies of the same package won't work together. The
-database packages need `temporal-polyfill`. npm and pnpm install it automatically, but with Yarn
+`@prisma/orm-postgres`), from one Prisma release, with the version ranges
+[Prisma's release notes](https://github.com/prisma/orm/releases/tag/v8.0.1) give for your database.
+Two copies of the same package won't work together. The database packages need `temporal-polyfill`. npm and pnpm install it automatically, but with Yarn
 you have to add it yourself. Requires Node.js 22.20+ or 24.7+.
 
 ```ts

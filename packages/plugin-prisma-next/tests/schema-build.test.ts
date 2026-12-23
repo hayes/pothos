@@ -258,9 +258,9 @@ describe('contracts', () => {
       string,
       { models: Record<string, { relations: Record<string, object> }> }
     >
-  ).__unbound__.models;
+  ).unbound.models;
   const { on: _on, ...tagsWithoutOn } = junction.Post.relations.tags as { on: unknown };
-  const to = (target: string) => ({ namespace: '__unbound__', model: target });
+  const to = (target: string) => ({ namespace: 'unbound', model: target });
 
   it.each([
     [
@@ -291,7 +291,7 @@ describe('contracts', () => {
     ],
   ])('builds a schema over %s', (_name, models, relations) => {
     const contract = {
-      domain: { namespaces: { __unbound__: { models } } },
+      domain: { namespaces: { unbound: { models } } },
     } as unknown as AnyContract;
     const builder = new SchemaBuilder<{ PrismaContract: AnyContract }>({
       plugins: [PrismaNextPlugin],
@@ -339,7 +339,7 @@ describe('options validated when the schema is built', () => {
 
   it('does not page by a nullable unique column', () => {
     const contract = structuredClone(sampleContract);
-    Object.assign(contract.storage.namespaces.__unbound__.entries.table.post, {
+    Object.assign(contract.storage.namespaces.unbound.entries.table.post, {
       primaryKey: undefined,
       uniques: [{ columns: ['score'] }],
     });
@@ -364,7 +364,7 @@ describe('options validated when the schema is built', () => {
     ['mysql/datetime@1', 6, true],
   ])('pages and identifies by %s of precision %s only when a Date holds it: rejected %s', (codecId, precision, rejected) => {
     const contract = structuredClone(sampleContract);
-    Object.assign(contract.domain.namespaces.__unbound__.models.Post.fields.createdAt, {
+    Object.assign(contract.domain.namespaces.unbound.models.Post.fields.createdAt, {
       type: {
         codecId,
         kind: 'scalar',

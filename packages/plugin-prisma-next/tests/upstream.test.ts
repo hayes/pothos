@@ -53,7 +53,7 @@ describe('Prisma ORM behaviour the plugin relies on', () => {
       cardinality: 'N:M',
       through: {
         table: 'post_tag',
-        namespaceId: '__unbound__',
+        namespaceId: 'unbound',
         parentColumns: ['postId'],
         childColumns: ['tagId'],
         targetColumns: ['id'],
@@ -68,7 +68,7 @@ it('exposes the native connection state checked before loading a page', async ()
   const contract = loadPostgresContract<PostgresContract>(
     new URL('./postgres/contract.json', import.meta.url),
   );
-  const client = postgres({ contract, url: 'postgresql://unused', verifyMarker: false });
+  const client = postgres({ contract, url: 'postgresql://unused', verifyContractSignature: false });
   const state = (collection: object) => Reflect.get(collection, 'state') as CollectionState;
   try {
     const base = client.orm.public.Entry;
@@ -83,12 +83,12 @@ it('exposes the native connection state checked before loading a page', async ()
     });
     expect(state(base.limit(0)).limit).toBe(0);
     expect(state(base.offset(0)).offset).toBe(0);
-    expect(state(base.distinct('accountId')).distinct).toEqual(['accountId']);
+    expect(state(base.distinct('accountId')).distinct).toMatchObject([{ column: 'accountId' }]);
     expect(state(base.include('account')).includes).toHaveLength(1);
     const ordered = base.orderBy((entry) => entry.id.asc());
     expect(state(ordered).orderBy).toHaveLength(1);
     expect(state(ordered.cursor({ id: 'e1' })).cursor).toEqual({ id: 'e1' });
-    expect(state(ordered.distinctOn('id')).distinctOn).toEqual(['id']);
+    expect(state(ordered.distinctOn('id')).distinctOn).toMatchObject([{ column: 'id' }]);
     expect(state(base.where({ id: 'e1' }).select('id'))).toMatchObject({
       includes: [],
       orderBy: undefined,

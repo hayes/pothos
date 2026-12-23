@@ -50,9 +50,12 @@
     "@pothos/plugin-validation": "workspace:^",
     "@pothos/plugin-with-input": "workspace:^",
     "@pothos/plugin-zod": "workspace:^",
-    "@prisma/orm-family-sql": "8.0.0-rc.23",
-    "@prisma/orm-framework": "8.0.0-rc.23",
-    "@prisma/orm-sqlite": "8.0.0-rc.23",
+    "@prisma/cli-engine": "0.12.5",
+    "@prisma/orm-family-sql": "~8.0.1",
+    "@prisma/orm-framework": "~8.0.1",
+    "@prisma/orm-sqlite": "~8.0.1-ea.0",
+    "@prisma/orm-target-sqlite": "~8.0.1-ea.0",
+    "@prisma/orm-toolchain": "~8.0.1",
     "@tailwindcss/postcss": "^4.2.2",
     "@typescript/ata": "^0.9.8",
     "@vercel/analytics": "^1.6.1",
@@ -79,6 +82,7 @@
     "remark-rehype": "^11.1.2",
     "sql.js": "1.14.1",
     "tailwind-merge": "^3.5.0",
+    "temporal-polyfill": "^1.0.8",
     "zod": "^4.3.6"
   },
   "devDependencies": {

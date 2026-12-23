@@ -1,7 +1,7 @@
 import SchemaBuilder from '@pothos/core';
 import RelayPlugin from '@pothos/plugin-relay';
 import WithInputPlugin from '@pothos/plugin-with-input';
-import { isUniqueConstraintViolation, SqlQueryError } from '@prisma/orm-family-sql/errors';
+import { SqlQueryError } from '@prisma/orm-family-sql/errors';
 import { describe, expect, it } from 'vitest';
 import PrismaNextPlugin from '../src';
 import {
@@ -93,7 +93,7 @@ function schema() {
         nullable: true,
         args: { id: t.arg.id({ required: true }), firstName: t.arg.string({ required: true }) },
         resolve: (users, _root, args) =>
-          users.where({ id: String(args.id) }).update({ firstName: args.firstName }),
+          users.where({ id: String(args.id) }).updateFirst({ firstName: args.firstName }),
       }),
       upsertPost: t.prismaField({
         type: 'Post',
@@ -113,7 +113,7 @@ function schema() {
       deleteComment: t.prismaField({
         type: 'Comment',
         nullable: true,
-        resolve: (comments) => comments.where({ id: 'c-1' }).delete(),
+        resolve: (comments) => comments.where({ id: 'c-1' }).deleteFirst(),
       }),
     }),
   });
@@ -166,7 +166,7 @@ describe('prismaField resolve', () => {
     const result = await run(built, 'mutation { createPost(id: "p-hello") { title } }');
     const error = result.errors?.[0]?.originalError;
     expect(SqlQueryError.is(error)).toBe(true);
-    expect(isUniqueConstraintViolation(error)).toBe(true);
+    expect((error as SqlQueryError).sqlState).toBe('23505');
     expect(result.errors?.[0]?.message).not.toBe('Unexpected error.');
   });
 
@@ -191,9 +191,9 @@ describe('prismaField resolve', () => {
       postCount: 3,
       drafts: [{ title: 'Draft #1' }],
     });
-    // The ORM's update reads the key, writes, and reads the row back with the selection.
-    expect(result.statements).toHaveLength(3);
-    expect(result.statements[2]!.sql).toContain('__combine__');
+    // The ORM's update writes, returning the key, and reads the row back with the selection.
+    expect(result.statements.map((s) => s.sql.split(' ')[0])).toEqual(['UPDATE', 'SELECT']);
+    expect(result.statements[1]!.sql).toContain('__combine__');
   });
 
   it('returns null when an update matches no row', async () => {
@@ -340,7 +340,7 @@ describe('prismaField resolve on a variant type', () => {
       updateFeature: t.prismaField({
         type: 'Feature',
         nullable: true,
-        resolve: (features) => features.where({ id: 't2' }).update({ title: 'feat2' }),
+        resolve: (features) => features.where({ id: 't2' }).updateFirst({ title: 'feat2' }),
       }),
       updateFeatures: t.prismaField({
         type: ['Feature'],
@@ -403,17 +403,16 @@ describe('prismaField resolve on a variant type', () => {
     expect(bugs.data.bugs).toEqual([{ title: 'bug1' }, { title: 'bug2' }]);
   });
 
-  it("passes through an own-table variant's write error when returning variant columns", async () => {
-    // The ORM's RETURNING covers only the base table, so these writes fail in the database.
-    for (const field of ['updateFeature', 'updateFeatures', 'deleteFeatures']) {
-      const result = await run(built, `mutation { ${field} { title priority } }`);
-      expect(result.errors).toHaveLength(1);
-      expect(result.errors![0]!.originalError).toBeInstanceOf(SqlQueryError);
-      expect(result.errors![0]!.message).toMatch(/priority/);
-    }
-    const base = await run(built, 'mutation { updateFeature { title } }');
-    expect(base.errors).toBeUndefined();
-    expect(base.data.updateFeature).toEqual({ title: 'feat2' });
+  it("returns an own-table variant's columns from its writes", async () => {
+    const one = await run(built, 'mutation { updateFeature { title priority } }');
+    expect(one.errors).toBeUndefined();
+    expect(one.data.updateFeature).toEqual({ title: 'feat2', priority: 5 });
+    const many = await run(built, 'mutation { updateFeatures { title priority } }');
+    expect(many.errors).toBeUndefined();
+    expect(many.data.updateFeatures).toEqual([{ title: 'feat3', priority: 5 }]);
+    const none = await run(built, 'mutation { deleteFeatures { title priority } }');
+    expect(none.errors).toBeUndefined();
+    expect(none.data.deleteFeatures).toEqual([]);
     const reread = await run(built, 'mutation { renameFeature { title priority } }');
     expect(reread.errors).toBeUndefined();
     expect(reread.data.renameFeature).toEqual({ title: 'feat4', priority: 5 });

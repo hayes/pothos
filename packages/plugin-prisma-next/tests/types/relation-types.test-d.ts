@@ -263,14 +263,13 @@ builder.prismaObject('User', {
   },
 });
 
-// A target without aggregates, such as MySQL, can't count, and the error says so.
+// A count needs a target with aggregates, which MySQL has.
 const mysql = new SchemaBuilder<{ PrismaContract: MysqlContract }>({
   plugins: [PrismaNextPlugin],
   prisma: { client: null as never },
 });
 mysql.prismaObject('Author', {
   fields: (t) => ({
-    // @ts-expect-error a count needs aggregates, which MySQL lacks
     bookCount: t.relationCount('books'),
   }),
 });

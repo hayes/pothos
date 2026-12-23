@@ -123,7 +123,7 @@ function schema() {
             info,
             path: ['user'],
           });
-          return { user: await users.update({ firstName: 'Robert' }) };
+          return { user: await users.updateFirst({ firstName: 'Robert' }) };
         },
       }),
     }),
@@ -243,9 +243,9 @@ describe('collectionFromInfo', () => {
     expect(result.data.renameUser).toEqual({
       user: { firstName: 'Robert', postCount: 2, drafts: [{ title: 'Bob draft' }] },
     });
-    // The ORM's update reads the key, writes, and reads the row back with the selection. Nothing is
-    // loaded again for the payload's fields.
-    expect(result.statements).toHaveLength(3);
-    expect(result.statements[2]!.sql).toContain('__combine__');
+    // The ORM's update writes, returning the key, and reads the row back with the selection.
+    // Nothing is loaded again for the payload's fields.
+    expect(result.statements.map((s) => s.sql.split(' ')[0])).toEqual(['UPDATE', 'SELECT']);
+    expect(result.statements[1]!.sql).toContain('__combine__');
   });
 });

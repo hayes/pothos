@@ -16,7 +16,7 @@ const contract = contractFromJson<Contract>(
 
 // Prisma's MySQL target is an early preview, so this suite only runs where a server is provided.
 describe.skipIf(!url)('MySQL', () => {
-  const client = mysql({ contract, url: url ?? 'mysql://unused', verifyMarker: false });
+  const client = mysql({ contract, url: url ?? 'mysql://unused', verifyContractSignature: false });
 
   function createSchema() {
     const builder = new SchemaBuilder<{ PrismaContract: Contract }>({
@@ -37,9 +37,7 @@ describe.skipIf(!url)('MySQL', () => {
             orderBy: { id: 'asc' },
           }),
         }),
-        // @ts-expect-error MySQL contracts have no aggregates.
         bookCount: t.relationCount('books'),
-        // @ts-expect-error MySQL contracts have no aggregates.
         bookTotals: t.relatedConnection('books', { totalCount: true }),
         bookPages: t.relatedConnection('books', {}),
       }),
@@ -63,7 +61,6 @@ describe.skipIf(!url)('MySQL', () => {
         }),
         authorTotals: t.prismaConnection({
           type: 'Author',
-          // @ts-expect-error MySQL contracts have no aggregates.
           totalCount: true,
           collection: () => client.orm.Author,
         }),
@@ -202,6 +199,21 @@ describe.skipIf(!url)('MySQL', () => {
           },
         ],
       },
+    });
+  });
+
+  it('counts related rows and connection totals', async () => {
+    const result = await run(`{
+      authorTotals(first: 1) { totalCount }
+      authors { bookCount bookTotals(first: 1) { totalCount edges { node { title } } } }
+    }`);
+    expect(result.errors).toBeUndefined();
+    expect(result.data).toEqual({
+      authorTotals: { totalCount: 2 },
+      authors: [
+        { bookCount: 2, bookTotals: { totalCount: 2, edges: [{ node: { title: 'A1' } }] } },
+        { bookCount: 1, bookTotals: { totalCount: 1, edges: [{ node: { title: 'B1' } }] } },
+      ],
     });
   });
 

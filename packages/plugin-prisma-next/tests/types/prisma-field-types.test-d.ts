@@ -141,7 +141,7 @@ builder.mutationType({
     renameUser: t.prismaField({
       type: 'User',
       nullable: true,
-      resolve: (users) => users.where({ id: 'u' }).update({ firstName: 'C' }),
+      resolve: (users) => users.where({ id: 'u' }).updateFirst({ firstName: 'C' }),
     }),
     upsertUser: t.prismaField({
       type: 'User',
@@ -154,7 +154,7 @@ builder.mutationType({
     deleteUser: t.prismaField({
       type: 'User',
       nullable: true,
-      resolve: (users) => users.where({ id: 'u' }).delete(),
+      resolve: (users) => users.where({ id: 'u' }).deleteFirst(),
     }),
     // A row the ORM writes without the planned collection lacks the planned-row brand.
     unplanned: t.prismaField({
@@ -194,7 +194,7 @@ builder.mutationType({
       input: { firstName: t.input.string({ required: true }) },
       resolve: (users, _root, args, ctx) => {
         expectTypeOf(args.input.firstName).toEqualTypeOf<string>();
-        return users.where({ id: ctx.userId }).update({ firstName: args.input.firstName });
+        return users.where({ id: ctx.userId }).updateFirst({ firstName: args.input.firstName });
       },
     }),
     // @ts-expect-error `collection` and `resolve` can't both be set

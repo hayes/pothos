@@ -48,7 +48,7 @@ export type PrismaRelationCountOptions<
   nullable?: false;
 };
 
-/** Whether the target has aggregate operations. MySQL contracts emit `Record<string, never>`. */
+/** Whether the target has aggregate operations. A contract without them emits `Record<string, never>`. */
 type HasAggregates<Types extends SchemaTypes> = string extends keyof ExtractAggregateTypes<
   Types['PrismaContract']
 >

@@ -1,30 +1,30 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "sqlite",
-  "profileHash": "260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53",
+  "profileHash": "18f481f0f256e22f00c7ad49d5fc2e43859a46cbdcd532805eb8eb742ba9962d",
   "roots": {
     "note": {
       "model": "Note",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "task": {
       "model": "Task",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "user": {
       "model": "User",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     }
   },
   "domain": {
     "namespaces": {
-      "__unbound__": {
+      "unbound": {
         "models": {
           "Bug": {
             "base": {
               "model": "Task",
-              "namespace": "__unbound__"
+              "namespace": "unbound"
             },
             "fields": {
               "reviewerId": {
@@ -56,7 +56,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -69,14 +69,14 @@
                   "column": "severity"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "task"
             }
           },
           "Feature": {
             "base": {
               "model": "Task",
-              "namespace": "__unbound__"
+              "namespace": "unbound"
             },
             "fields": {
               "championId": {
@@ -115,7 +115,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "featureNotes": {
@@ -130,7 +130,7 @@
                 },
                 "to": {
                   "model": "Note",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -146,7 +146,7 @@
                   "column": "priority"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "feature"
             }
           },
@@ -188,7 +188,7 @@
                 },
                 "to": {
                   "model": "Feature",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "task": {
@@ -204,7 +204,7 @@
                 },
                 "to": {
                   "model": "Task",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -220,7 +220,7 @@
                   "column": "taskId"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "note"
             }
           },
@@ -271,7 +271,7 @@
                 },
                 "to": {
                   "model": "Note",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "owner": {
@@ -287,7 +287,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -306,17 +306,17 @@
                   "column": "type"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "task"
             },
             "variants": {
               "bug": {
                 "model": "Bug",
-                "namespace": "__unbound__"
+                "namespace": "unbound"
               },
               "feature": {
                 "model": "Feature",
-                "namespace": "__unbound__"
+                "namespace": "unbound"
               }
             }
           },
@@ -350,7 +350,7 @@
                 },
                 "to": {
                   "model": "Feature",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "reviews": {
@@ -365,7 +365,7 @@
                 },
                 "to": {
                   "model": "Bug",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "tasks": {
@@ -380,7 +380,7 @@
                 },
                 "to": {
                   "model": "Task",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -393,7 +393,7 @@
                   "column": "id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "user"
             }
           }
@@ -403,7 +403,7 @@
   },
   "storage": {
     "namespaces": {
-      "__unbound__": {
+      "unbound": {
         "entries": {
           "table": {
             "feature": {
@@ -438,14 +438,14 @@
                     "columns": [
                       "championId"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "feature"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "user"
                   }
                 },
@@ -458,14 +458,14 @@
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "feature"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "task"
                   }
                 }
@@ -514,40 +514,40 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "note_taskId_idx_4965c936"
-                  },
-                  "source": {
-                    "columns": [
-                      "taskId"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "note"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "task"
-                  }
-                },
-                {
-                  "index": {
                     "name": "note_featureCode_idx_8ef74f12"
                   },
                   "source": {
                     "columns": [
                       "featureCode"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "note"
                   },
                   "target": {
                     "columns": [
                       "code"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "feature"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "note_taskId_idx_4965c936"
+                  },
+                  "source": {
+                    "columns": [
+                      "taskId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "note"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "task"
                   }
                 }
               ],
@@ -610,7 +610,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "Task.type",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 }
@@ -624,14 +624,33 @@
                     "columns": [
                       "ownerId"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "task"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "task_reviewerId_idx_25a27b4e"
+                  },
+                  "source": {
+                    "columns": [
+                      "reviewerId"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "task"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
                     "tableName": "user"
                   }
                 }
@@ -643,6 +662,14 @@
                   ],
                   "name": "task_ownerId_idx_e2d0c1ef",
                   "prefix": "task_ownerId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "reviewerId"
+                  ],
+                  "name": "task_reviewerId_idx_25a27b4e",
+                  "prefix": "task_reviewerId_idx",
                   "unique": false
                 }
               ],
@@ -692,23 +719,23 @@
             }
           }
         },
-        "id": "__unbound__"
+        "id": "unbound"
       }
     },
-    "storageHash": "b03a79ed46520d9e8288372c617f86f311b257637e088433b74a8515244e9d31"
+    "storageHash": "b7cccf29a5b7ed8abca44e73f03b00e5e5c27b13a82983e25ef1828886552f04"
   },
-  "capabilities": {
-    "sql": {
-      "foreignKeys": true,
-      "insertOnConflictSkip": true,
-      "insertOnConflictTarget": true,
-      "insertOnConflictWithoutTarget": true,
-      "jsonAgg": true,
-      "limit": true,
-      "orderBy": true,
-      "returning": true
-    }
-  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.fullJoin",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.rightJoin"
+  ],
   "extensions": {},
   "meta": {},
   "_generated": {

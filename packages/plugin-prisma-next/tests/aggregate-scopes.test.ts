@@ -3,13 +3,13 @@ import { expect, it } from 'vitest';
 import PrismaNextPlugin from '../src';
 import { run, sampleContract, sampleDdl, useDatabase } from './fixtures/helpers';
 
-const namespace = sampleContract.domain.namespaces.__unbound__;
+const namespace = sampleContract.domain.namespaces.unbound;
 const contract = {
   ...sampleContract,
   domain: {
     ...sampleContract.domain,
     namespaces: {
-      __unbound__: {
+      unbound: {
         ...namespace,
         models: {
           ...namespace.models,

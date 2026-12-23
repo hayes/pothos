@@ -1,6 +1,8 @@
 // N:M relations only exist in TS-authored contracts (PSL decomposes explicit joins into plain 1:N
 // hops), so this hand-authors the shape `rel.manyToMany(...)` lowers to.
+import { postgres15, postgresDriver } from '@prisma/orm-postgres/contract-builder';
 import type postgres from '@prisma/orm-postgres/runtime';
+import { sqlite3_39, sqliteDriver } from '@prisma/orm-sqlite/contract-builder';
 import type sqlite from '@prisma/orm-sqlite/runtime';
 import type { AnyContract } from '../../src';
 
@@ -12,13 +14,20 @@ interface JunctionTarget {
   ns: string;
   text: { codecId: string; dataType: string };
   tables: { post: string; tag: string; postTag: string };
-  capabilities: object;
+  requiredCapabilities: readonly string[];
   storageNamespace: object;
 }
 
-function junction({ target, ns, text, tables, capabilities, storageNamespace }: JunctionTarget) {
+function junction({
+  target,
+  ns,
+  text,
+  tables,
+  requiredCapabilities,
+  storageNamespace,
+}: JunctionTarget) {
   return {
-    schemaVersion: 1,
+    formatVersion: 1,
     targetFamily: 'sql',
     target,
     profileHash: '1111111111111111111111111111111111111111111111111111111111111111',
@@ -26,7 +35,6 @@ function junction({ target, ns, text, tables, capabilities, storageNamespace }: 
       [tables.post]: { model: 'Post', namespace: ns },
       [tables.tag]: { model: 'Tag', namespace: ns },
     },
-    capabilities,
     domain: {
       namespaces: {
         [ns]: {
@@ -123,12 +131,8 @@ function junction({ target, ns, text, tables, capabilities, storageNamespace }: 
         },
       },
       storageHash: '2222222222222222222222222222222222222222222222222222222222222222',
-      types: {},
     },
-    execution: {
-      executionHash: '3333333333333333333333333333333333333333333333333333333333333333',
-      mutations: { defaults: [] },
-    },
+    requiredCapabilities: [...requiredCapabilities].sort(),
     extensions: {},
     meta: {},
   };
@@ -136,12 +140,10 @@ function junction({ target, ns, text, tables, capabilities, storageNamespace }: 
 
 export const junctionContract = junction({
   target: 'sqlite',
-  ns: '__unbound__',
+  ns: 'unbound',
   text: { codecId: 'sqlite/text@1', dataType: 'sqlite/text' },
   tables: { post: 'post', tag: 'tag', postTag: 'post_tag' },
-  capabilities: {
-    sql: { foreignKeys: true, jsonAgg: true, limit: true, orderBy: true, returning: true },
-  },
+  requiredCapabilities: [...sqlite3_39, ...sqliteDriver],
   storageNamespace: {},
 }) as unknown as AnyContract & SqliteContract;
 
@@ -157,10 +159,7 @@ export const postgresJunctionContract = junction({
   ns: 'public',
   text: { codecId: 'pg/text@1', dataType: 'pg/text' },
   tables: postgresJunctionTables,
-  capabilities: {
-    postgres: { jsonAgg: true, lateral: true, limit: true, orderBy: true, returning: true },
-    sql: { lateral: true, returning: true },
-  },
+  requiredCapabilities: [...postgres15, ...postgresDriver],
   storageNamespace: { kind: 'postgres-schema' },
 }) as unknown as AnyContract & PostgresContract;
 

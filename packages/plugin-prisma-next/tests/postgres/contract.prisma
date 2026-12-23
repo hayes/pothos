@@ -1,4 +1,9 @@
 // use prisma-8
+capabilities {
+  +postgres15
+  +postgresDriver
+}
+
 namespace public {
   model Account {
     id String @id

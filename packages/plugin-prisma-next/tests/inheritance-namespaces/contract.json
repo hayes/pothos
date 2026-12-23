@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "postgres",
-  "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
+  "profileHash": "920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7",
   "roots": {
     "inha.task": {
       "model": "Task",
@@ -284,6 +284,11 @@
             "task": {
               "checks": [
                 {
+                  "expression": "\"type\" NOT IN ('bug') OR \"severity\" IS NOT NULL",
+                  "name": "task_severity_required_0acaa756",
+                  "prefix": "task_severity_required"
+                },
+                {
                   "expression": "\"type\" IN ('bug', 'chore', 'feature')",
                   "name": "task_type_check_ba122939",
                   "prefix": "task_type_check"
@@ -393,6 +398,11 @@
                   "expression": "\"kind\" IN ('b')",
                   "name": "task_kind_check_b0f4f0fd",
                   "prefix": "task_kind_check"
+                },
+                {
+                  "expression": "\"kind\" NOT IN ('b') OR \"level\" IS NOT NULL",
+                  "name": "task_level_required_08514b40",
+                  "prefix": "task_level_required"
                 }
               ],
               "columns": {
@@ -453,36 +463,33 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d8061f483a9ce709770f487310f97a4f5df1f8a31d3ba6ed82f267d1de12a517"
+    "storageHash": "4d9b994ace85ce7d224d4f55aa4b44626a28e30f0ec943dcdb67e097e41ae1c7"
   },
-  "capabilities": {
-    "postgres": {
-      "distinctOn": true,
-      "forKeyShare": true,
-      "forNoKeyUpdate": true,
-      "jsonAgg": true,
-      "lateral": true,
-      "limit": true,
-      "orderBy": true,
-      "returning": true
-    },
-    "sql": {
-      "checkConstraint": true,
-      "defaultInInsert": true,
-      "enums": true,
-      "forShare": true,
-      "forUpdate": true,
-      "insertOnConflictSkip": true,
-      "insertOnConflictTarget": true,
-      "insertOnConflictWithoutTarget": true,
-      "lateral": true,
-      "lockNowait": true,
-      "lockOf": true,
-      "lockSkipLocked": true,
-      "returning": true,
-      "scalarList": true
-    }
-  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.checkConstraint",
+    "db.defaultInInsert",
+    "db.distinctOn",
+    "db.forKeyShare",
+    "db.forNoKeyUpdate",
+    "db.forShare",
+    "db.forUpdate",
+    "db.fullJoin",
+    "db.indexNullsOrder",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.lateral",
+    "db.lockNowait",
+    "db.lockOf",
+    "db.lockSkipLocked",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.rightJoin",
+    "db.scalarList"
+  ],
   "extensions": {},
   "meta": {},
   "_generated": {

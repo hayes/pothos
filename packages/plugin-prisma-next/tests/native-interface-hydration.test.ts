@@ -212,7 +212,7 @@ it('uses the caller transaction for interface hydration and preserves rollback',
   const rollback = new Error('rollback native interface fixture');
   await expect(
     db.client.transaction(async (tx) => {
-      await tx.orm.Task.where({ id: 't2' }).update({ title: 'uncommitted' });
+      await tx.orm.Task.where({ id: 't2' }).updateFirst({ title: 'uncommitted' });
       const result = await run(
         schema,
         '{ notes { id selected { __typename title ... on Feature { priority ownerEmail } } } }',
