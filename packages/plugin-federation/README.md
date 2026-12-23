@@ -36,8 +36,16 @@ import FederationPlugin from '@pothos/plugin-federation';
 const builder = new SchemaBuilder({
   // If you are using other plugins, the federation plugin should be listed after plugins like auth that wrap resolvers
   plugins: [DirectivePlugin, FederationPlugin],
+  directives: {
+    // Required by @apollo/subgraph 2.15 and later
+    // This will be the default in the next major version of Pothos
+    useGraphQLToolsUnorderedDirectives: true,
+  },
 });
 ```
+
+`@apollo/subgraph` 2.15 and later need directives keyed by name in `extensions.directives`. With those
+versions, `toSubGraphSchema` throws an error if this option isn't set.
 
 ### Defining entities
 
@@ -267,6 +275,12 @@ If you are printing the schema as a string for any reason, and then using the pr
 Apollo Federation(submitting if using Managed Federation, or composing manually with `rover`), you
 must use `printSubgraphSchema`(from `@apollo/subgraph`) or another compatible way of printing the
 schema(that includes directives) in order for it to work.
+
+You can also query `{ _service { sdl } }`. With `@apollo/subgraph` 2.15 and later, `printSubgraphSchema`
+also prints the `_service` and `_entities` fields, but this query leaves them out.
+
+With graphql 17, `@apollo/subgraph` 2.17 leaves out default values that are set in code, so an
+argument like `first: Int! = 5` is printed as the required `first: Int!`. graphql 16 is not affected.
 
 ### Field directives
 

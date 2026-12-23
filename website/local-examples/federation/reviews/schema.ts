@@ -5,6 +5,7 @@ import FederationPlugin from '@pothos/plugin-federation';
 const builder = new SchemaBuilder({
   // If you are using other plugins, the federation plugin should be listed after plugins like auth that wrap resolvers
   plugins: [DirectivePlugin, FederationPlugin],
+  directives: { useGraphQLToolsUnorderedDirectives: true },
 });
 
 // #region service

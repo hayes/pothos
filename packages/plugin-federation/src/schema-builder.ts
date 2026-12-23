@@ -1,34 +1,39 @@
-import { printSubgraphSchema } from '@apollo/subgraph';
-import { EntityType, entitiesField, serviceField } from '@apollo/subgraph/dist/types.js';
-import SchemaBuilder, { type MaybePromise, type SchemaTypes } from '@pothos/core';
+import * as apolloSubgraph from '@apollo/subgraph';
+import { entitiesResolver } from '@apollo/subgraph/dist/types.js';
+import SchemaBuilder, {
+  type MaybePromise,
+  PothosSchemaError,
+  type SchemaTypes,
+} from '@pothos/core';
 import {
-  GraphQLList,
+  extendSchema,
   type GraphQLNamedType,
-  GraphQLNonNull,
   GraphQLObjectType,
   type GraphQLResolveInfo,
   GraphQLSchema,
-  GraphQLUnionType,
-  isIntrospectionType,
   isObjectType,
-  isOutputType,
   lexicographicSortSchema,
+  parse,
 } from 'graphql';
 import { ExternalEntityRef } from './external-ref.js';
-import {
-  type OutputTypeMap,
-  replaceOutputFields,
-  replaceOutputType,
-} from './replace-output-types.js';
 import {
   type FieldSet,
   type Selection,
   type SelectionFromShape,
   selectionShapeKey,
 } from './types.js';
-import { entityMapping, getUsedDirectives, mergeDirectives } from './util.js';
+import {
+  type DirectiveOption,
+  entityMapping,
+  getUsedDirectives,
+  mergeDirectives,
+  usesDirectivesByName,
+} from './util.js';
 
 const schemaBuilderProto = SchemaBuilder.prototype as PothosSchemaTypes.SchemaBuilder<SchemaTypes>;
+
+// 2.15 added this export, and started reading directives from extensions
+const readsDirectiveExtensions = 'entitiesResolver' in apolloSubgraph;
 
 export function hasResolvableKey(type: GraphQLNamedType) {
   if (Array.isArray(type.extensions?.directives)) {
@@ -96,15 +101,23 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
   this: PothosSchemaTypes.SchemaBuilder<SchemaTypes>,
   {
     linkUrl = 'https://specs.apollo.dev/federation/v2.6',
-    federationDirectives = getUsedDirectives(this),
+    federationDirectives: requestedDirectives,
     ...options
   },
 ) {
+  if (readsDirectiveExtensions && !usesDirectivesByName(this)) {
+    throw new PothosSchemaError(
+      '@apollo/subgraph 2.15 and later require `directives: { useGraphQLToolsUnorderedDirectives: true }` in the SchemaBuilder options (or `useGraphQLToolsUnorderedDirectives: true` with `defaults: "v3"`)',
+    );
+  }
+
+  const federationDirectives = requestedDirectives ?? getUsedDirectives(this);
+
   const schema = this.toSchema({
     ...options,
     extensions: {
       ...options.extensions,
-      directives: mergeDirectives(options?.extensions?.directives as {}, [
+      directives: mergeDirectives(this, options.extensions?.directives as DirectiveOption, [
         {
           name: 'link',
           args: {
@@ -124,73 +137,47 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
       ]),
     },
   });
-  const queryType = schema.getQueryType();
-  const types = schema.getTypeMap();
 
-  queryType?.toConfig();
+  const sdl = apolloSubgraph.printSubgraphSchema(lexicographicSortSchema(schema));
 
-  const entityTypes = Object.values(types).filter(
-    (type) => isObjectType(type) && hasResolvableKey(type),
-  );
-
-  const hasEntities = entityTypes.length > 0;
-
-  const replacements: OutputTypeMap = new Map();
-  const newQuery: GraphQLObjectType = new GraphQLObjectType({
-    name: queryType?.name ?? 'Query',
-    description: queryType?.description,
-    astNode: queryType?.astNode,
-    extensions: queryType?.extensions,
-    fields: () => {
-      const updatedEntityType = new GraphQLUnionType({
-        ...EntityType.toConfig(),
-        types: entityTypes
-          .filter(isObjectType)
-          .map((type) => replaceOutputType(type, replacements)),
+  const schemaWithQuery = schema.getQueryType()
+    ? schema
+    : new GraphQLSchema({
+        ...schema.toConfig(),
+        query: new GraphQLObjectType({ name: 'Query', fields: {} }),
       });
-      return {
-        ...(hasEntities && {
-          _entities: {
-            ...entitiesField,
-            type: new GraphQLNonNull(new GraphQLList(updatedEntityType)),
-          },
-        }),
-        _service: {
-          ...serviceField,
-          resolve: () => ({ sdl }),
-        },
-        ...replaceOutputFields(queryType?.toConfig().fields ?? {}, replacements),
-      };
-    },
-  });
+  const entities = Object.values(schema.getTypeMap())
+    .filter((type) => isObjectType(type) && hasResolvableKey(type))
+    .map((type) => type.name);
 
-  if (queryType) {
-    replacements.set(queryType, newQuery);
+  // https://www.apollographql.com/docs/graphos/schema-design/federated-schemas/reference/subgraph-spec
+  const federationTypes = parse(`
+    extend type ${schemaWithQuery.getQueryType()!.name} {
+      _service: _Service!
+      ${entities.length > 0 ? '_entities(representations: [_Any!]!): [_Entity]!' : ''}
+    }
+
+    type _Service {
+      sdl: String
+    }
+
+    ${entities.length > 0 ? `scalar _Any union _Entity = ${entities.join(' | ')}` : ''}
+  `);
+
+  const subGraphSchema = lexicographicSortSchema(extendSchema(schemaWithQuery, federationTypes));
+  // extendSchema drops these in graphql 16
+  subGraphSchema.extensions = schema.extensions;
+
+  const { _service, _entities } = subGraphSchema.getQueryType()!.getFields();
+
+  _service.resolve = () => ({ sdl });
+
+  if (entities.length > 0) {
+    _entities.resolve = (_source, { representations }, context, info) =>
+      entitiesResolver({ representations, context, info });
   }
-  const mutation = schema.getMutationType();
-  const subscription = schema.getSubscriptionType();
-  const subGraphSchema = new GraphQLSchema({
-    query: newQuery,
-    mutation: mutation && replaceOutputType(mutation, replacements),
-    subscription: subscription && replaceOutputType(subscription, replacements),
-    extensions: schema.extensions,
-    directives: schema.getDirectives(),
-    extensionASTNodes: schema.extensionASTNodes,
-    types: [
-      ...Object.values(types)
-        .filter(
-          (type) => !isIntrospectionType(type) && type !== queryType && type.name !== newQuery.name,
-        )
-        .map((type) => (isOutputType(type) ? replaceOutputType(type, replacements) : type)),
-      newQuery,
-    ],
-  });
 
-  const sorted = lexicographicSortSchema(subGraphSchema);
-
-  const sdl = printSubgraphSchema(sorted);
-
-  return sorted;
+  return subGraphSchema;
 };
 
 schemaBuilderProto.asEntity = function asEntity(param, options) {

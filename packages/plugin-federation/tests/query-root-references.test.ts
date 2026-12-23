@@ -7,7 +7,10 @@ it.each([
   'Query',
   'Root',
 ])('retains references to the %s root throughout the output graph', async (name) => {
-  const builder = new SchemaBuilder({ plugins: [DirectivesPlugin, FederationPlugin] });
+  const builder = new SchemaBuilder({
+    plugins: [DirectivesPlugin, FederationPlugin],
+    directives: { useGraphQLToolsUnorderedDirectives: true },
+  });
   const Root = builder.queryType({
     name,
     fields: (t) => ({ hello: t.string({ resolve: () => 'hello' }) }),

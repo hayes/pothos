@@ -3,13 +3,10 @@ import SchemaBuilder from '@pothos/core';
 import DirectivesPlugin from '@pothos/plugin-directives';
 import FederationPlugin from '../src';
 
-it.each([
-  false,
-  true,
-])('retains repeated extension directives with unordered output %s', (unordered) => {
+it('retains repeated extension directives', () => {
   const builder = new SchemaBuilder({
     plugins: [DirectivesPlugin, FederationPlugin],
-    directives: { useGraphQLToolsUnorderedDirectives: unordered },
+    directives: { useGraphQLToolsUnorderedDirectives: true },
   });
   builder.queryType({
     fields: (t) => ({
@@ -28,7 +25,10 @@ it.each([
 });
 
 it('retains a single unordered directive while adding federation directives', () => {
-  const builder = new SchemaBuilder({ plugins: [DirectivesPlugin, FederationPlugin] });
+  const builder = new SchemaBuilder({
+    plugins: [DirectivesPlugin, FederationPlugin],
+    directives: { useGraphQLToolsUnorderedDirectives: true },
+  });
   builder.queryType({
     fields: (t) => ({
       hello: t.string({

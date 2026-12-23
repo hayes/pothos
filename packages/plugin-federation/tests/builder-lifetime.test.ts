@@ -6,7 +6,10 @@ import DirectivesPlugin from '@pothos/plugin-directives';
 import FederationPlugin from '../src';
 
 function buildTemporarySchema() {
-  const builder = new SchemaBuilder({ plugins: [DirectivesPlugin, FederationPlugin] });
+  const builder = new SchemaBuilder({
+    plugins: [DirectivesPlugin, FederationPlugin],
+    directives: { useGraphQLToolsUnorderedDirectives: true },
+  });
   builder.queryType({ fields: (t) => ({ hello: t.string({ resolve: () => 'hello' }) }) });
   builder.toSubGraphSchema({});
   return new WeakRef(builder);

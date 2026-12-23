@@ -21,27 +21,33 @@ import {
   GraphQLNonNull,
   GraphQLObjectType,
   GraphQLScalarType,
-  type GraphQLSchema,
+  GraphQLSchema,
   type GraphQLType,
   GraphQLUnionType,
   type InputValueDefinitionNode,
   Kind,
   type ListTypeNode,
+  lexicographicSortSchema,
   type NamedTypeNode,
   type OperationTypeNode,
   parseValue,
   type TypeNode,
   type ValueNode,
+  valueFromAST,
+  valueFromASTUntyped,
 } from 'graphql';
 import type { DirectiveList } from './types.js';
 
-export default function mockAst(schema: GraphQLSchema) {
+type DirectiveDefinitions = Map<string, readonly GraphQLArgument[]>;
+
+export default function mockAst(schema: GraphQLSchema, sortSchema: boolean) {
   const types = schema.getTypeMap();
+  const definitions = directiveDefinitions(schema, sortSchema);
 
   schema.extensionASTNodes = [
     {
       kind: Kind.SCHEMA_EXTENSION,
-      directives: directiveNodes(schema.extensions?.directives as DirectiveList, null, schema),
+      directives: directiveNodes(schema.extensions?.directives as DirectiveList, null, definitions),
       operationTypes: (
         [
           {
@@ -79,8 +85,8 @@ export default function mockAst(schema: GraphQLSchema) {
         name: { kind: Kind.NAME, value: typeName },
         description: type.description ? { kind: Kind.STRING, value: type.description } : undefined,
         interfaces: type.getInterfaces().map((iface) => typeNode(iface) as NamedTypeNode),
-        fields: fieldNodes(type.getFields(), schema),
-        directives: directiveNodes(type.extensions?.directives as DirectiveList, null, schema),
+        fields: fieldNodes(type.getFields(), definitions),
+        directives: directiveNodes(type.extensions?.directives as DirectiveList, null, definitions),
       };
     } else if (type instanceof GraphQLInterfaceType) {
       type.astNode ||= {
@@ -88,8 +94,8 @@ export default function mockAst(schema: GraphQLSchema) {
         name: { kind: Kind.NAME, value: typeName },
         description: type.description ? { kind: Kind.STRING, value: type.description } : undefined,
         interfaces: type.getInterfaces().map((iface) => typeNode(iface) as NamedTypeNode),
-        fields: fieldNodes(type.getFields(), schema),
-        directives: directiveNodes(type.extensions?.directives as DirectiveList, null, schema),
+        fields: fieldNodes(type.getFields(), definitions),
+        directives: directiveNodes(type.extensions?.directives as DirectiveList, null, definitions),
       };
     } else if (type instanceof GraphQLUnionType) {
       type.astNode ||= {
@@ -97,33 +103,53 @@ export default function mockAst(schema: GraphQLSchema) {
         name: { kind: Kind.NAME, value: typeName },
         description: type.description ? { kind: Kind.STRING, value: type.description } : undefined,
         types: type.getTypes().map((iface) => typeNode(iface) as NamedTypeNode),
-        directives: directiveNodes(type.extensions?.directives as DirectiveList, null, schema),
+        directives: directiveNodes(type.extensions?.directives as DirectiveList, null, definitions),
       };
     } else if (type instanceof GraphQLEnumType) {
       type.astNode ||= {
         kind: Kind.ENUM_TYPE_DEFINITION,
         name: { kind: Kind.NAME, value: typeName },
         description: type.description ? { kind: Kind.STRING, value: type.description } : undefined,
-        values: enumValueNodes(type.getValues(), schema),
-        directives: directiveNodes(type.extensions?.directives as DirectiveList, null, schema),
+        values: enumValueNodes(type.getValues(), definitions),
+        directives: directiveNodes(type.extensions?.directives as DirectiveList, null, definitions),
       };
     } else if (type instanceof GraphQLScalarType) {
       type.astNode ||= {
         kind: Kind.SCALAR_TYPE_DEFINITION,
         name: { kind: Kind.NAME, value: typeName },
         description: type.description ? { kind: Kind.STRING, value: type.description } : undefined,
-        directives: directiveNodes(type.extensions?.directives as DirectiveList, null, schema),
+        directives: directiveNodes(type.extensions?.directives as DirectiveList, null, definitions),
       };
     } else if (type instanceof GraphQLInputObjectType) {
       type.astNode ||= {
         kind: Kind.INPUT_OBJECT_TYPE_DEFINITION,
         name: { kind: Kind.NAME, value: typeName },
         description: type.description ? { kind: Kind.STRING, value: type.description } : undefined,
-        fields: inputFieldNodes(type.getFields(), schema),
-        directives: directiveNodes(type.extensions?.directives as DirectiveList, null, schema),
+        fields: inputFieldNodes(type.getFields(), definitions),
+        directives: directiveNodes(type.extensions?.directives as DirectiveList, null, definitions),
       };
     }
   }
+}
+
+// The args of each directive, in the order they will have once the schema is sorted
+function directiveDefinitions(schema: GraphQLSchema, sortSchema: boolean): DirectiveDefinitions {
+  const directives = schema.getDirectives();
+  const sorted = sortSchema ? lexicographicSortSchema(new GraphQLSchema({ directives })) : schema;
+
+  return new Map(
+    directives.map(({ name }) => {
+      // Looked up by name, because nothing prevents two definitions with the same name
+      const { args } = schema.getDirective(name)!;
+
+      return [
+        name,
+        sorted
+          .getDirective(name)!
+          .args.map((arg) => args.find((other) => other.name === arg.name)!),
+      ];
+    }),
+  );
 }
 
 function typeNode(type: GraphQLType): TypeNode {
@@ -169,16 +195,69 @@ function valueNode(value: unknown, arg?: GraphQLArgument): ValueNode {
   }
 }
 
+// The default for an arg, if graphql-tools would read the same value back from an untyped AST node.
+// Enums with internal values and numeric IDs don't, and objects like dates only look like they do
+function readableDefault(arg: GraphQLArgument): unknown {
+  try {
+    const literal = (arg as { default?: unknown }).default ? inputDefaultNode(arg) : undefined;
+    const value = literal ? valueFromAST(literal, arg.type) : arg.defaultValue;
+
+    if (value === undefined || (value && typeof value === 'object' && !Array.isArray(value))) {
+      return undefined;
+    }
+
+    const untyped = valueFromASTUntyped(valueNode(value, arg));
+
+    return JSON.stringify(untyped) === JSON.stringify(value) ? value : undefined;
+  } catch {
+    // Some custom scalar values can't be printed or serialized
+    return undefined;
+  }
+}
+
+// graphql-tools reads directives from both extensions and AST nodes. It only recognizes duplicates when
+// the args have the same order, and it only fills in defaults for some of its comparisons, so both
+// copies need complete args
+function completeArgs(args: object | undefined, definition: readonly GraphQLArgument[]): object {
+  const provided = new Map(Object.entries(args ?? {}).filter(([, value]) => value !== undefined));
+  const ordered = definition
+    .map((arg) => [
+      arg.name,
+      provided.has(arg.name) ? provided.get(arg.name) : readableDefault(arg),
+    ])
+    .filter(([, value]) => value !== undefined);
+
+  return Object.fromEntries([...ordered, ...provided]);
+}
+
+function completeDirectives(directives: Record<string, object>, definitions: DirectiveDefinitions) {
+  for (const [name, args] of Object.entries(directives)) {
+    const definition = definitions.get(name);
+
+    if (definition) {
+      directives[name] = Array.isArray(args)
+        ? args.map((entry) => completeArgs(entry, definition))
+        : completeArgs(args, definition);
+    }
+  }
+}
+
 function directiveNodes(
   rawDirectives: DirectiveList | Record<string, object> | undefined,
   deprecationReason: string | null,
-  schema: GraphQLSchema,
+  definitions: DirectiveDefinitions,
 ): readonly ConstDirectiveNode[] {
   if (!rawDirectives && !deprecationReason) {
     return [];
   }
 
   const directives = rawDirectives ?? [];
+
+  // Also updates the extensions these came from
+  if (!Array.isArray(directives)) {
+    completeDirectives(directives, definitions);
+  }
+
   const directiveList = Array.isArray(directives)
     ? [...directives]
     : Object.keys(directives).flatMap((name) =>
@@ -210,30 +289,31 @@ function directiveNodes(
   }
 
   return directiveList.map((directive): DirectiveNode => {
-    const directiveDef = schema.getDirective(directive.name);
-    directiveDef?.args.find((arg) => arg.name);
+    const definition = definitions.get(directive.name);
     return {
       kind: Kind.DIRECTIVE,
       name: { kind: Kind.NAME, value: directive.name },
       arguments:
         directive.args &&
-        Object.keys(directive.args).map(
-          (argName): ArgumentNode => ({
-            kind: Kind.ARGUMENT,
-            name: { kind: Kind.NAME, value: argName },
-            value: valueNode(
-              (directive.args as Record<string, unknown>)[argName],
-              directiveDef?.args.find((arg) => arg.name === argName),
-            ),
-          }),
-        ),
+        Object.keys(directive.args)
+          .filter((argName) => (directive.args as Record<string, unknown>)[argName] !== undefined)
+          .map(
+            (argName): ArgumentNode => ({
+              kind: Kind.ARGUMENT,
+              name: { kind: Kind.NAME, value: argName },
+              value: valueNode(
+                (directive.args as Record<string, unknown>)[argName],
+                definition?.find((arg) => arg.name === argName),
+              ),
+            }),
+          ),
     };
   }) as readonly ConstDirectiveNode[];
 }
 
 function fieldNodes(
   fields: GraphQLFieldMap<unknown, unknown>,
-  schema: GraphQLSchema,
+  definitions: DirectiveDefinitions,
 ): FieldDefinitionNode[] {
   return Object.keys(fields).map((fieldName) => {
     const field: GraphQLField<unknown, unknown> = fields[fieldName];
@@ -242,12 +322,12 @@ function fieldNodes(
       kind: Kind.FIELD_DEFINITION,
       description: field.description ? { kind: Kind.STRING, value: field.description } : undefined,
       name: { kind: Kind.NAME, value: fieldName },
-      arguments: argumentNodes(field.args, schema),
+      arguments: argumentNodes(field.args, definitions),
       type: typeNode(field.type),
       directives: directiveNodes(
         field.extensions?.directives as DirectiveList,
         field.deprecationReason ?? null,
-        schema,
+        definitions,
       ),
     };
 
@@ -274,7 +354,7 @@ function inputDefaultNode(field: GraphQLArgument | GraphQLInputField): ConstValu
 
 function inputFieldNodes(
   fields: GraphQLInputFieldMap,
-  schema: GraphQLSchema,
+  definitions: DirectiveDefinitions,
 ): InputValueDefinitionNode[] {
   return Object.keys(fields).map((fieldName) => {
     const field: GraphQLInputField = fields[fieldName];
@@ -288,7 +368,7 @@ function inputFieldNodes(
       directives: directiveNodes(
         field.extensions?.directives as DirectiveList,
         field.deprecationReason ?? null,
-        schema,
+        definitions,
       ),
     };
 
@@ -298,7 +378,7 @@ function inputFieldNodes(
 
 function argumentNodes(
   args: readonly GraphQLArgument[],
-  schema: GraphQLSchema,
+  definitions: DirectiveDefinitions,
 ): InputValueDefinitionNode[] {
   return args.map((arg): InputValueDefinitionNode => {
     arg.astNode ||= {
@@ -310,7 +390,7 @@ function argumentNodes(
       directives: directiveNodes(
         arg.extensions?.directives as DirectiveList,
         arg.deprecationReason ?? null,
-        schema,
+        definitions,
       ),
     };
 
@@ -320,7 +400,7 @@ function argumentNodes(
 
 function enumValueNodes(
   values: readonly GraphQLEnumValue[],
-  schema: GraphQLSchema,
+  definitions: DirectiveDefinitions,
 ): readonly EnumValueDefinitionNode[] {
   return values.map((value): EnumValueDefinitionNode => {
     value.astNode ||= {
@@ -330,7 +410,7 @@ function enumValueNodes(
       directives: directiveNodes(
         value.extensions?.directives as DirectiveList,
         value.deprecationReason ?? null,
-        schema,
+        definitions,
       ),
     };
 

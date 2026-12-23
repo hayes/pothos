@@ -1,28 +1,33 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`federation > compatibility > generates expected schema 1`] = `
-"extend schema
-  @link(url: "https://specs.apollo.dev/federation/v2.6", import: ["@extends", "@external", "@inaccessible", "@key", "@override", "@provides", "@shareable", "@tag"])
-
-type Product
-  @key(fields: "sku package")
-  @key(fields: "sku variation { id }")
-{
-  id: ID!
-  sku: String
-  package: String
-  dimensions: ProductDimension
-  variation: ProductVariation
-  notes: [String!] @inaccessible @tag(name: "internal")
-  createdBy: User @provides(fields: "totalProductsCreated")
+"schema @link(url: "https://specs.apollo.dev/federation/v2.6", import: [
+  "@extends"
+  "@external"
+  "@inaccessible"
+  "@key"
+  "@override"
+  "@provides"
+  "@shareable"
+  "@tag"
+]) {
+  query: Query
 }
 
-type ProductDimension
-  @shareable
-{
+type Product @key(fields: "sku package") @key(fields: "sku variation { id }") {
+  createdBy: User @provides(fields: "totalProductsCreated")
+  dimensions: ProductDimension
+  id: ID!
+  notes: [String!] @inaccessible @tag(name: "internal")
+  package: String
+  sku: String
+  variation: ProductVariation
+}
+
+type ProductDimension @shareable {
   size: String
-  weight: Int
   unit: String @inaccessible
+  weight: Int
 }
 
 type ProductVariation {
@@ -30,16 +35,23 @@ type ProductVariation {
 }
 
 type Query {
+  _entities(representations: [_Any!]!): [_Entity]!
+  _service: _Service!
   product(id: ID!): Product
 }
 
-type User
-  @key(fields: "email")
-  @extends
-{
+type User @key(fields: "email") @extends {
   email: String! @external
-  totalProductsCreated: Int @external
   name: String @override(from: "users")
+  totalProductsCreated: Int @external
+}
+
+scalar _Any
+
+union _Entity = Product | User
+
+type _Service {
+  sdl: String
 }"
 `;
 
@@ -81,9 +93,6 @@ scalar _Any
 union _Entity = Product | User
 
 type _Service {
-  """
-  The sdl representing the federated service capabilities. Includes federation directives, removes federation types, and includes rest of full schema after schema directives have been applied
-  """
   sdl: String
 }"
 `;

@@ -14,7 +14,7 @@ import type {
   SelectionFromShape,
   selectionShapeKey,
 } from './types.js';
-import { addUsedDirectives, keyDirective, mergeDirectives } from './util.js';
+import { addUsedDirectives, type DirectiveOption, keyDirective, mergeDirectives } from './util.js';
 
 export const providesMap = new WeakMap<{}, string>();
 
@@ -73,10 +73,10 @@ export class ExternalEntityRef<
     this.builder.objectType(this as unknown as ObjectRef<Types, unknown>, {
       ...(options as {} as PothosSchemaTypes.ObjectTypeOptions<Types, Shape>),
       name: this.name,
-      directives: mergeDirectives(directives as [], [
+      directives: mergeDirectives(this.builder, directives as DirectiveOption | undefined, [
         ...(this.key ? keyDirective(this.key) : []),
         { name: 'extends', args: {} },
-      ]) as [],
+      ]) as PothosSchemaTypes.ObjectTypeOptions<Types, Shape>['directives'],
       fields: () => ({
         ...externalFields?.(
           new RootFieldBuilder(this.builder, 'ExternalEntity', 'Object') as never,

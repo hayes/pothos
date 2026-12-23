@@ -8,6 +8,7 @@ export const builder = new SchemaBuilder<{
   };
 }>({
   plugins: [DirectivesPlugin, FederationPlugin],
+  directives: { useGraphQLToolsUnorderedDirectives: true },
 });
 
 interface Product {

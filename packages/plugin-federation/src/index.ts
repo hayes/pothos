@@ -12,7 +12,13 @@ import SchemaBuilder, {
 } from '@pothos/core';
 import { defaultFieldResolver } from 'graphql';
 import { providesMap } from './external-ref.js';
-import { addUsedDirectives, entityMapping, keyDirective, mergeDirectives } from './util.js';
+import {
+  addUsedDirectives,
+  type DirectiveOption,
+  entityMapping,
+  keyDirective,
+  mergeDirectives,
+} from './util.js';
 
 export { hasResolvableKey } from './schema-builder.js';
 
@@ -23,7 +29,7 @@ const pluginName = 'federation';
 export default pluginName;
 
 export class PothosFederationPlugin<Types extends SchemaTypes> extends BasePlugin<Types> {
-  override onTypeConfig(typeConfig: PothosTypeConfig) {
+  override onTypeConfig(typeConfig: PothosTypeConfig): PothosTypeConfig {
     const entityConfig = entityMapping.get(this.builder)?.get(typeConfig.name);
 
     const apollo = entityConfig
@@ -52,7 +58,11 @@ export class PothosFederationPlugin<Types extends SchemaTypes> extends BasePlugi
       extensions: {
         ...typeConfig.extensions,
         apollo,
-        directives: mergeDirectives(typeConfig.extensions?.directives as [], typeDirectives),
+        directives: mergeDirectives(
+          this.builder,
+          typeConfig.extensions?.directives as DirectiveOption,
+          typeDirectives,
+        ),
       },
     };
   }
@@ -90,7 +100,11 @@ export class PothosFederationPlugin<Types extends SchemaTypes> extends BasePlugi
       fieldDirectives.map((d) => d.name),
     );
 
-    const directives = mergeDirectives(fieldConfig.extensions?.directives as [], fieldDirectives);
+    const directives = mergeDirectives(
+      this.builder,
+      fieldConfig.extensions?.directives as DirectiveOption,
+      fieldDirectives,
+    );
 
     return {
       ...fieldConfig,
@@ -189,7 +203,11 @@ function addCommonDirectives<
     commonDirectives.map((d) => d.name),
   );
 
-  const directives = mergeDirectives(config.extensions?.directives as [], commonDirectives);
+  const directives = mergeDirectives(
+    builder,
+    config.extensions?.directives as DirectiveOption,
+    commonDirectives,
+  );
 
   return {
     ...config,

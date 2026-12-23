@@ -1,29 +1,43 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`federation > accounts schema > generates expected schema 1`] = `
-"extend schema
-  @link(url: "https://specs.apollo.dev/federation/v2.9", import: ["@key", "@shareable", "@inaccessible", "@tag", "@interfaceObject", "@cost", "@listSize"])
+"schema @link(url: "https://specs.apollo.dev/federation/v2.9", import: [
+  "@key"
+  "@shareable"
+  "@inaccessible"
+  "@tag"
+  "@interfaceObject"
+  "@cost"
+  "@listSize"
+]) {
+  query: Query
+}
 
-type Media
-  @key(fields: "id")
-  @interfaceObject
-{
+type Media @key(fields: "id") @interfaceObject {
   id: ID
   test: String @cost(weight: 5)
 }
 
 type Query {
+  _entities(representations: [_Any!]!): [_Entity]!
+  _service: _Service!
   me: User
 }
 
-type User
-  @key(fields: "id", resolvable: true)
-{
+type User @key(fields: "id", resolvable: true) {
+  expensiveField: String @cost(weight: 10)
   id: ID
   name: String
-  username: String @shareable
-  expensiveField: String @cost(weight: 10)
   paginatedItems(first: Int, offset: Int): [String!] @listSize(assumedSize: 100, slicingArguments: ["first", "offset"], requireOneSlicingArgument: true)
+  username: String @shareable
+}
+
+scalar _Any
+
+union _Entity = Media | User
+
+type _Service {
+  sdl: String
 }"
 `;
 
@@ -52,26 +66,34 @@ scalar _Any
 union _Entity = Media | User
 
 type _Service {
-  """
-  The sdl representing the federated service capabilities. Includes federation directives, removes federation types, and includes rest of full schema after schema directives have been applied
-  """
   sdl: String
 }"
 `;
 
 exports[`federation > inventory schema > generates expected schema 1`] = `
-"extend schema
-  @link(url: "https://specs.apollo.dev/federation/v2.6", import: ["@extends", "@external", "@key", "@requires"])
+"schema @link(url: "https://specs.apollo.dev/federation/v2.6", import: ["@extends", "@external", "@key", "@requires"]) {
+  query: Query
+}
 
-type Product
-  @key(fields: "upc")
-  @extends
-{
-  price: Float @external
-  weight: Float @external
-  upc: String
+type Product @key(fields: "upc") @extends {
   inStock: Boolean
+  price: Float @external
   shippingEstimate: Float @requires(fields: "price weight")
+  upc: String
+  weight: Float @external
+}
+
+type Query {
+  _entities(representations: [_Any!]!): [_Entity]!
+  _service: _Service!
+}
+
+scalar _Any
+
+union _Entity = Product
+
+type _Service {
+  sdl: String
 }"
 `;
 
@@ -94,16 +116,14 @@ scalar _Any
 union _Entity = Product
 
 type _Service {
-  """
-  The sdl representing the federated service capabilities. Includes federation directives, removes federation types, and includes rest of full schema after schema directives have been applied
-  """
   sdl: String
 }"
 `;
 
 exports[`federation > media schema > generates expected schema 1`] = `
-"extend schema
-  @link(url: "https://specs.apollo.dev/federation/v2.6", import: ["@extends", "@external", "@key", "@requires"])
+"schema @link(url: "https://specs.apollo.dev/federation/v2.6", import: ["@extends", "@external", "@key", "@requires"]) {
+  query: Query
+}
 
 type Image {
   url: String
@@ -111,18 +131,28 @@ type Image {
 
 union Media = Image | Video
 
-type Post
-  @key(fields: "id")
-  @extends
-{
-  media: [Media!] @external
+type Post @key(fields: "id") @extends {
   id: String
+  media: [Media!] @external
   mediaUrls: [String!] @requires(fields: "media { ... on Image { url } ... on Video { url } }")
 }
 
+type Query {
+  _entities(representations: [_Any!]!): [_Entity]!
+  _service: _Service!
+}
+
 type Video {
-  url: String
   previewUrl: String
+  url: String
+}
+
+scalar _Any
+
+union _Entity = Post
+
+type _Service {
+  sdl: String
 }"
 `;
 
@@ -154,47 +184,46 @@ scalar _Any
 union _Entity = Post
 
 type _Service {
-  """
-  The sdl representing the federated service capabilities. Includes federation directives, removes federation types, and includes rest of full schema after schema directives have been applied
-  """
   sdl: String
 }"
 `;
 
 exports[`federation > products schema > generates expected schema 1`] = `
-"extend schema
-  @link(url: "https://specs.apollo.dev/federation/v2.6", import: ["@key", "@composeDirective"])
-  @link(url: "https://myspecs.dev/myCustomDirective/v1.0", import: ["@custom"])
-  @composeDirective(name: "@custom")
+"schema @link(url: "https://specs.apollo.dev/federation/v2.6", import: ["@key", "@composeDirective"]) @link(url: "https://myspecs.dev/myCustomDirective/v1.0", import: ["@custom"]) @composeDirective(name: "@custom") {
+  query: Query
+}
 
 directive @custom on INTERFACE | OBJECT
 
-interface Media
-  @key(fields: "id")
-{
+interface Media @key(fields: "id") {
   id: ID
 }
 
-type Post implements Media
-  @key(fields: "id")
-{
+type Post implements Media @key(fields: "id") {
   id: ID
   title: String
 }
 
-type Product
-  @key(fields: "upc")
-  @custom
-{
-  upc: String
+type Product @key(fields: "upc") @custom {
   name: String
   price: Float
+  upc: String
   weight: Float
 }
 
 type Query {
+  _entities(representations: [_Any!]!): [_Entity]!
+  _service: _Service!
   post: Post
-  topProducts(first: Int = 5): [Product!]
+  topProducts(first: Int): [Product!]
+}
+
+scalar _Any
+
+union _Entity = Post | Product
+
+type _Service {
+  sdl: String
 }"
 `;
 
@@ -229,41 +258,44 @@ scalar _Any
 union _Entity = Post | Product
 
 type _Service {
-  """
-  The sdl representing the federated service capabilities. Includes federation directives, removes federation types, and includes rest of full schema after schema directives have been applied
-  """
   sdl: String
 }"
 `;
 
 exports[`federation > reviews schema > generates expected schema 1`] = `
-"extend schema
-  @link(url: "https://specs.apollo.dev/federation/v2.6", import: ["@extends", "@external", "@key", "@provides", "@tag"])
-
-type Product
-  @key(fields: "upc")
-  @extends
-{
-  upc: String
-  reviews: [Review!] @deprecated(reason: "test") @tag(name: "test")
+"schema @link(url: "https://specs.apollo.dev/federation/v2.6", import: ["@extends", "@external", "@key", "@provides", "@tag"]) {
+  query: Query
 }
 
-type Review
-  @key(fields: "id")
-{
-  id: ID
-  body: String
+type Product @key(fields: "upc") @extends {
+  reviews: [Review!] @tag(name: "test") @deprecated(reason: "test")
+  upc: String
+}
+
+type Query {
+  _entities(representations: [_Any!]!): [_Entity]!
+  _service: _Service!
+}
+
+type Review @key(fields: "id") {
   author: User @provides(fields: "username")
+  body: String
+  id: ID
   product: Product
 }
 
-type User
-  @key(fields: "id")
-  @extends
-{
-  username: String @external
+type User @key(fields: "id") @extends {
   id: ID
   reviews: [Review!]
+  username: String @external
+}
+
+scalar _Any
+
+union _Entity = Product | Review | User
+
+type _Service {
+  sdl: String
 }"
 `;
 
@@ -296,9 +328,6 @@ scalar _Any
 union _Entity = Product | Review | User
 
 type _Service {
-  """
-  The sdl representing the federated service capabilities. Includes federation directives, removes federation types, and includes rest of full schema after schema directives have been applied
-  """
   sdl: String
 }"
 `;

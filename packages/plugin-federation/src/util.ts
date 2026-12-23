@@ -3,7 +3,7 @@ import type { GraphQLResolveInfo } from 'graphql';
 import type { KeyDirective, Selection } from './types.js';
 
 type DirectiveList = { name: string; args?: object }[];
-type DirectiveOption = DirectiveList | Record<string, object>;
+export type DirectiveOption = DirectiveList | Record<string, object>;
 
 export function keyDirective(key: KeyDirective<object> | KeyDirective<object>[]): {
   name: string;
@@ -27,26 +27,37 @@ export function keyDirective(key: KeyDirective<object> | KeyDirective<object>[])
   ];
 }
 
-export function mergeDirectives(
+export function usesDirectivesByName<Types extends SchemaTypes>(
+  builder: PothosSchemaTypes.SchemaBuilder<Types>,
+) {
+  return !!builder.options.directives?.useGraphQLToolsUnorderedDirectives;
+}
+
+// Returns the format selected by `useGraphQLToolsUnorderedDirectives`
+export function mergeDirectives<Types extends SchemaTypes>(
+  builder: PothosSchemaTypes.SchemaBuilder<Types>,
   existing: DirectiveOption | undefined,
   add: DirectiveList,
-): DirectiveList {
-  if (!existing) {
-    return [...add];
+): DirectiveList | Record<string, object[]> {
+  const existingList = Array.isArray(existing)
+    ? existing
+    : Object.entries(existing ?? {}).flatMap(([name, args]) =>
+        [args].flat().map((entry) => ({ name, args: entry as object })),
+      );
+  const directives = [...existingList, ...add];
+
+  if (!usesDirectivesByName(builder)) {
+    return directives;
   }
 
-  if (Array.isArray(existing)) {
-    return [...existing, ...add];
+  const byName: Record<string, object[]> = {};
+
+  for (const { name, args } of directives) {
+    byName[name] ??= [];
+    byName[name].push(args ?? {});
   }
 
-  return [
-    ...Object.entries(existing).flatMap(([name, args]) =>
-      Array.isArray(args)
-        ? (args as object[]).map((entry) => ({ name, args: entry }))
-        : [{ name, args }],
-    ),
-    ...add,
-  ];
+  return byName;
 }
 
 export const entityMapping = new WeakMap<

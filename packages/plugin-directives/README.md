@@ -28,6 +28,11 @@ const builder = new SchemaBuilder<{
   };
 }>({
   plugins: [DirectivesPlugin],
+  directives: {
+    // Needed by most tools that use @graphql-tools/utils 10.4 or later
+    // This will be the default in the next major version of Pothos
+    useGraphQLToolsUnorderedDirectives: true,
+  },
 });
 
 builder.queryType({
@@ -45,7 +50,7 @@ The generic checks your Pothos definitions; it does not register a GraphQL direc
 
 ## Directive formats
 
-An array preserves order and allows a directive to occur more than once:
+Pass an array of directives. A directive can appear more than once:
 
 ```typescript
 builder.queryField('greeting', (t) =>
@@ -68,9 +73,13 @@ builder.queryField('greeting', (t) =>
 );
 ```
 
-By default, extensions contain an array of `{ name, args }` entries. Set
-`directives: { useGraphQLToolsUnorderedDirectives: true }` on the builder when a consumer requires
-an object keyed by directive name. That output format does not preserve order across directive names.
+With `useGraphQLToolsUnorderedDirectives: true`, `extensions.directives` is an object keyed by
+directive name. `@graphql-tools/utils` 10.4 and later expect this format, and so does
+`@apollo/subgraph` 2.15 and later. With a list, they print extra directives named `@0`, `@1` and so on.
+Repeated directives are grouped by name, so `@b @a @b` becomes `@b @b @a`.
+
+Without the option, `extensions.directives` is an array of `{ name, args }` entries in their original
+order. The object format will be the default in the next major version of Pothos.
 
 ## Locations
 
