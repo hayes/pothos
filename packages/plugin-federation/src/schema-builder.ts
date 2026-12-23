@@ -1,6 +1,10 @@
-import { printSubgraphSchema } from '@apollo/subgraph';
+import * as apolloSubgraph from '@apollo/subgraph';
 import { entitiesResolver } from '@apollo/subgraph/dist/types.js';
-import SchemaBuilder, { type MaybePromise, type SchemaTypes } from '@pothos/core';
+import SchemaBuilder, {
+  type MaybePromise,
+  PothosSchemaError,
+  type SchemaTypes,
+} from '@pothos/core';
 import {
   extendSchema,
   type GraphQLNamedType,
@@ -18,9 +22,12 @@ import {
   type SelectionFromShape,
   selectionShapeKey,
 } from './types.js';
-import { entityMapping, getUsedDirectives, mergeDirectives } from './util.js';
+import { entityMapping, getUsedDirectives, mergeDirectives, usesDirectivesByName } from './util.js';
 
 const schemaBuilderProto = SchemaBuilder.prototype as PothosSchemaTypes.SchemaBuilder<SchemaTypes>;
+
+// 2.15 added this export, and started reading directives from extensions
+const readsDirectiveExtensions = 'entitiesResolver' in apolloSubgraph;
 
 export function hasResolvableKey(type: GraphQLNamedType) {
   if (Array.isArray(type.extensions?.directives)) {
@@ -92,11 +99,17 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
     ...options
   },
 ) {
+  if (readsDirectiveExtensions && !usesDirectivesByName(this)) {
+    throw new PothosSchemaError(
+      '@apollo/subgraph 2.15 and later require `directives: { useGraphQLToolsUnorderedDirectives: true }` in the SchemaBuilder options',
+    );
+  }
+
   const schema = this.toSchema({
     ...options,
     extensions: {
       ...options.extensions,
-      directives: mergeDirectives(options?.extensions?.directives as {}, [
+      directives: mergeDirectives(this, options?.extensions?.directives as {}, [
         {
           name: 'link',
           args: {
@@ -117,7 +130,7 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
     },
   });
 
-  const sdl = printSubgraphSchema(lexicographicSortSchema(schema));
+  const sdl = apolloSubgraph.printSubgraphSchema(lexicographicSortSchema(schema));
 
   const schemaWithQuery = schema.getQueryType()
     ? schema

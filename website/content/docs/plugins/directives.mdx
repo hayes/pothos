@@ -51,6 +51,7 @@ builder.queryField('greeting', (t) =>
 By default, extensions contain an array of `{ name, args }` entries. Set
 `directives: { useGraphQLToolsUnorderedDirectives: true }` on the builder when a consumer requires
 an object keyed by directive name. That output format does not preserve order across directive names.
+The federation plugin needs this option with `@apollo/subgraph` 2.15 and later.
 
 ## Locations
 

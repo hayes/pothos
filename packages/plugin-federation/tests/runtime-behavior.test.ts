@@ -6,6 +6,7 @@ import FederationPlugin from '../src';
 it('keeps enum values, scalars, defaults and subscriptions when adding federation fields', async () => {
   const builder = new SchemaBuilder<{ Scalars: { Upper: { Input: string; Output: string } } }>({
     plugins: [DirectivesPlugin, FederationPlugin],
+    directives: { useGraphQLToolsUnorderedDirectives: true },
   });
   builder.scalarType('Upper', {
     serialize: (value) => String(value).toUpperCase(),

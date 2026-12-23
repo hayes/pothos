@@ -23,14 +23,6 @@ const pluginName = 'federation';
 export default pluginName;
 
 export class PothosFederationPlugin<Types extends SchemaTypes> extends BasePlugin<Types> {
-  constructor(...args: ConstructorParameters<typeof BasePlugin<Types>>) {
-    super(...args);
-
-    // `@apollo/subgraph` 2.15+ can only read directives that are keyed by name
-    const options = this.builder.options as { directives?: object };
-    options.directives = { ...options.directives, useGraphQLToolsUnorderedDirectives: true };
-  }
-
   override onTypeConfig(typeConfig: PothosTypeConfig) {
     const entityConfig = entityMapping.get(this.builder)?.get(typeConfig.name);
 
@@ -60,7 +52,11 @@ export class PothosFederationPlugin<Types extends SchemaTypes> extends BasePlugi
       extensions: {
         ...typeConfig.extensions,
         apollo,
-        directives: mergeDirectives(typeConfig.extensions?.directives as [], typeDirectives),
+        directives: mergeDirectives(
+          this.builder,
+          typeConfig.extensions?.directives as [],
+          typeDirectives,
+        ),
       },
     };
   }
@@ -98,7 +94,11 @@ export class PothosFederationPlugin<Types extends SchemaTypes> extends BasePlugi
       fieldDirectives.map((d) => d.name),
     );
 
-    const directives = mergeDirectives(fieldConfig.extensions?.directives as [], fieldDirectives);
+    const directives = mergeDirectives(
+      this.builder,
+      fieldConfig.extensions?.directives as [],
+      fieldDirectives,
+    );
 
     return {
       ...fieldConfig,
@@ -197,7 +197,11 @@ function addCommonDirectives<
     commonDirectives.map((d) => d.name),
   );
 
-  const directives = mergeDirectives(config.extensions?.directives as [], commonDirectives);
+  const directives = mergeDirectives(
+    builder,
+    config.extensions?.directives as [],
+    commonDirectives,
+  );
 
   return {
     ...config,

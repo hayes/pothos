@@ -67,7 +67,7 @@ export class ExternalEntityRef<
     this.builder.objectType(this as unknown as ObjectRef<Types, unknown>, {
       ...(options as {} as PothosSchemaTypes.ObjectTypeOptions<Types, Shape>),
       name: this.name,
-      directives: mergeDirectives(directives as [], [
+      directives: mergeDirectives(this.builder, directives as [], [
         ...(this.key ? keyDirective(this.key) : []),
         { name: 'extends', args: {} },
       ]) as never,

@@ -4,7 +4,10 @@ import { graphql } from 'graphql';
 import FederationPlugin from '../src';
 
 it('publishes provides selections through array, ListRef, and nested ListRef fields', async () => {
-  const builder = new SchemaBuilder({ plugins: [DirectivesPlugin, FederationPlugin] });
+  const builder = new SchemaBuilder({
+    plugins: [DirectivesPlugin, FederationPlugin],
+    directives: { useGraphQLToolsUnorderedDirectives: true },
+  });
   const User = builder.externalRef('User', builder.selection<{ id: string }>('id')).implement({
     externalFields: (t) => ({ id: t.id(), name: t.string() }),
   });

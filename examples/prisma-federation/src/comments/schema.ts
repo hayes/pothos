@@ -13,6 +13,7 @@ export const builder = new SchemaBuilder<{
   };
 }>({
   plugins: [DirectivesPlugin, PrismaPlugin, FederationPlugin],
+  directives: { useGraphQLToolsUnorderedDirectives: true },
   prisma: {
     client: db,
     dmmf: getDatamodel(),

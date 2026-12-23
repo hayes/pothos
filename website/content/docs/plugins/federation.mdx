@@ -39,8 +39,16 @@ import FederationPlugin from '@pothos/plugin-federation';
 const builder = new SchemaBuilder({
   // If you are using other plugins, the federation plugin should be listed after plugins like auth that wrap resolvers
   plugins: [DirectivePlugin, FederationPlugin],
+  directives: {
+    // Required by @apollo/subgraph 2.15 and later
+    useGraphQLToolsUnorderedDirectives: true,
+  },
 });
 ```
+
+`useGraphQLToolsUnorderedDirectives` stores directives in `extensions.directives` as an object keyed by
+directive name, which is the format `@apollo/subgraph` 2.15 and later read. With those versions,
+`toSubGraphSchema` throws an error if it isn't set.
 
 ### Run the local examples
 
@@ -202,6 +210,8 @@ If you are printing the schema as a string for any reason, and then using the pr
 Apollo Federation(submitting if using Managed Federation, or composing manually with `rover`), you
 must use `printSubgraphSchema`(from `@apollo/subgraph`) or another compatible way of printing the
 schema(that includes directives) in order for it to work.
+
+You can also query `{ _service { sdl } }`, which returns the SDL your subgraph gives to the router.
 
 ### Field directives
 

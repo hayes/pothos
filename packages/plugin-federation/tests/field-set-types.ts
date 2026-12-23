@@ -5,6 +5,7 @@ import FederationPlugin, { type FieldSet, type Selection } from '../src';
 
 const builder = new SchemaBuilder({
   plugins: [DirectivesPlugin, FederationPlugin],
+  directives: { useGraphQLToolsUnorderedDirectives: true },
 });
 
 type Media = { __typename: 'Image'; url: string } | { __typename: 'Video'; url: string };

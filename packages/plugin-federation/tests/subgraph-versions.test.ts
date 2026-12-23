@@ -46,7 +46,7 @@ describe.each(['@apollo/subgraph', 'apollo-subgraph-2.13'])('%s', (subgraph) => 
     });
     const Status = builder.enumType('Status', {
       values: {
-        ON: { extensions: { directives: [{ name: 'tag', args: { name: 'value' } }] } },
+        ON: { extensions: { directives: { tag: [{ name: 'value' }] } } },
       },
     });
     const Filter = builder.inputType('Filter', {
@@ -81,9 +81,14 @@ describe.each(['@apollo/subgraph', 'apollo-subgraph-2.13'])('%s', (subgraph) => 
   }
 
   it.each([
-    { unordered: false, plugins: ['directives', 'federation'] as const },
     { unordered: true, plugins: ['directives', 'federation'] as const },
-    { unordered: false, plugins: ['federation', 'directives'] as const },
+    { unordered: true, plugins: ['federation', 'directives'] as const },
+    ...(subgraph === '@apollo/subgraph'
+      ? []
+      : [
+          { unordered: false, plugins: ['directives', 'federation'] as const },
+          { unordered: false, plugins: ['federation', 'directives'] as const },
+        ]),
   ])('builds a subgraph with $plugins and unordered: $unordered', async ({
     unordered,
     plugins,
@@ -117,9 +122,21 @@ describe.each(['@apollo/subgraph', 'apollo-subgraph-2.13'])('%s', (subgraph) => 
     }
   });
 
+  if (subgraph === '@apollo/subgraph') {
+    it('requires directives to be keyed by name', async () => {
+      const modules = await load();
+      expect(() => createSchema(modules, false, ['directives', 'federation'])).toThrow(
+        'require `directives: { useGraphQLToolsUnorderedDirectives: true }`',
+      );
+    });
+  }
+
   it('prints a subgraph without a query type', async () => {
     const { SchemaBuilder, printSubgraphSchema } = await load();
-    const builder = new SchemaBuilder({ plugins: ['directives', 'federation'] });
+    const builder = new SchemaBuilder({
+      plugins: ['directives', 'federation'],
+      directives: { useGraphQLToolsUnorderedDirectives: true },
+    });
     const User = builder.objectRef<{ id: string }>('User').implement({
       fields: (t) => ({ id: t.exposeID('id') }),
     });

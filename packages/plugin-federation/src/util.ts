@@ -27,19 +27,31 @@ export function keyDirective(key: KeyDirective<object> | KeyDirective<object>[])
   ];
 }
 
-// Keyed by name, because `@apollo/subgraph` 2.15+ can't read directives stored as a list
-export function mergeDirectives(
+export function usesDirectivesByName<Types extends SchemaTypes>(
+  builder: PothosSchemaTypes.SchemaBuilder<Types>,
+) {
+  return !!builder.options.directives?.useGraphQLToolsUnorderedDirectives;
+}
+
+export function mergeDirectives<Types extends SchemaTypes>(
+  builder: PothosSchemaTypes.SchemaBuilder<Types>,
   existing: DirectiveOption | undefined,
   add: DirectiveList,
-): Record<string, object[]> {
+): DirectiveList | Record<string, object[]> {
   const existingList = Array.isArray(existing)
     ? existing
     : Object.entries(existing ?? {}).flatMap(([name, args]) =>
         [args].flat().map((entry) => ({ name, args: entry as object })),
       );
+  const directives = [...existingList, ...add];
+
+  if (!usesDirectivesByName(builder)) {
+    return directives;
+  }
+
   const byName: Record<string, object[]> = {};
 
-  for (const { name, args } of [...existingList, ...add]) {
+  for (const { name, args } of directives) {
     byName[name] ??= [];
     byName[name].push(args ?? {});
   }

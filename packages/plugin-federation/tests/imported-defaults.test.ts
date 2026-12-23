@@ -33,6 +33,7 @@ it.skipIf(versionInfo.major < 17)(
     });
     const builder = new SchemaBuilder({
       plugins: [AddGraphQLPlugin, DirectivesPlugin, FederationPlugin],
+      directives: { useGraphQLToolsUnorderedDirectives: true },
       add: { schema: original },
     });
     const schema = builder.toSubGraphSchema({});
