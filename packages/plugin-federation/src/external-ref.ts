@@ -25,7 +25,7 @@ export class ExternalEntityRef<
 > extends ObjectRef<Types, Shape> {
   override kind = 'Object' as const;
 
-  builder: PothosSchemaTypes.SchemaBuilder<Types>;
+  builder!: PothosSchemaTypes.SchemaBuilder<Types>;
 
   private key?: Key | Key[];
 
@@ -52,7 +52,13 @@ export class ExternalEntityRef<
   ) {
     super(name);
 
-    this.builder = builder;
+    // Non-enumerable so deep merging schema extensions doesn't recurse through the builder
+    Object.defineProperty(this, 'builder', {
+      value: builder,
+      enumerable: false,
+      writable: true,
+      configurable: true,
+    });
     this.key = key;
     this.resolveReference = resolveReference;
   }

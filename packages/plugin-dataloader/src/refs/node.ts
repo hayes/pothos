@@ -13,7 +13,7 @@ export class LoadableNodeRef<
 > extends LoadableObjectRef<Types, RefShape, Shape, Key, CacheKey> {
   parseId: ((id: string, ctx: object) => IDShape) | undefined;
 
-  builder: PothosSchemaTypes.SchemaBuilder<Types>;
+  builder!: PothosSchemaTypes.SchemaBuilder<Types>;
 
   constructor(
     builder: PothosSchemaTypes.SchemaBuilder<Types>,
@@ -29,7 +29,13 @@ export class LoadableNodeRef<
   ) {
     super(name, dataloaderGetter<Key, Shape, CacheKey>(loaderOptions, load, toKey, sort));
 
-    this.builder = builder;
+    // Non-enumerable so deep merging schema extensions doesn't recurse through the builder
+    Object.defineProperty(this, 'builder', {
+      value: builder,
+      enumerable: false,
+      writable: true,
+      configurable: true,
+    });
 
     this.parseId = id.parse;
   }
