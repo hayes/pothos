@@ -6,6 +6,7 @@ import {
   GraphQLDirective,
   GraphQLEnumType,
   GraphQLID,
+  GraphQLInputObjectType,
   GraphQLInt,
   GraphQLScalarType,
   GraphQLString,
@@ -106,6 +107,36 @@ describe('reading directives with graphql-tools', () => {
     expect(getDirectives(schema, omitted)).toEqual([
       { name: 'limit', args: { max: 1, window: 5 } },
     ]);
+  });
+
+  it('prints a directive once when input object fields are not defined alphabetically', () => {
+    const builder = createBuilder();
+    builder.queryType({
+      fields: (t) => ({
+        hello: t.string({
+          extensions: { directives: { limit: { value: { b: 'x', a: 1 } } } },
+          resolve: () => '',
+        }),
+      }),
+    });
+    const directive = new GraphQLDirective({
+      name: 'limit',
+      locations: [DirectiveLocation.FIELD_DEFINITION],
+      args: {
+        value: {
+          type: new GraphQLInputObjectType({
+            name: 'Value',
+            fields: { b: { type: GraphQLString }, a: { type: GraphQLInt } },
+          }),
+        },
+      },
+    });
+
+    expect(
+      printSchemaWithDirectives(builder.toSchema({ directives: [directive] })).match(
+        /@limit\(value: \{/g,
+      ),
+    ).toHaveLength(1);
   });
 
   it('fills in defaults for directives defined in SDL', () => {
