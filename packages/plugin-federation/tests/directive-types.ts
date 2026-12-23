@@ -13,10 +13,17 @@ builder.queryField('contextArgs', (t) =>
     args: {
       nullable: t.arg.string({ fromContext: '$user { id }' }),
       optional: t.arg.string({ required: false, fromContext: '$user { id }' }),
-      list: t.arg.stringList({ fromContext: '$user { ids }' }),
-      listItems: t.arg({
+      list: t.arg({
+        type: ['String'],
+        required: { list: false, items: false },
+        fromContext: '$user { ids }',
+      }),
+      // @ts-expect-error list items are required by default
+      defaultItems: t.arg.stringList({ fromContext: '$user { ids }' }),
+      requiredItems: t.arg({
         type: ['String'],
         required: { list: false, items: true },
+        // @ts-expect-error list items must be nullable
         fromContext: '$user { ids }',
       }),
       // @ts-expect-error the context name needs a $ prefix
@@ -32,9 +39,9 @@ builder.queryField('contextArgs', (t) =>
         fromContext: '$user { ids }',
       }),
     },
-    resolve: (_root, { nullable, listItems }) => {
+    resolve: (_root, { nullable, list }) => {
       const value: string | null | undefined = nullable;
-      const items: string[] | null | undefined = listItems;
+      const items: (string | null | undefined)[] | null | undefined = list;
       // @ts-expect-error the value may be missing
       const required: string = nullable;
       return `${value} ${items} ${required}`;
@@ -67,8 +74,13 @@ builder.inputType('Input', {
 });
 
 builder.enumType('Enum', {
-  // @ts-expect-error @cost is not allowed on enum values
-  values: { A: { tag: 'a', inaccessible: true }, B: { cost: 1 } },
+  values: {
+    A: { tag: 'a', inaccessible: true },
+    // @ts-expect-error @cost is not allowed on enum values
+    B: { cost: 1 },
+    // @ts-expect-error @cost is not allowed on enum values
+    C: { value: 1, cost: 1 },
+  },
 });
 
 builder.interfaceRef<{ id: string }>('Interface').implement({
@@ -79,8 +91,21 @@ builder.interfaceRef<{ id: string }>('Interface').implement({
 
 builder.objectRef<{ id: string }>('Object').implement({
   external: true,
+  extends: true,
   // @ts-expect-error entity is only allowed on fields
   connect: { selection: 'id', entity: true },
+});
+
+const entityConnect = { selection: 'id', entity: true };
+
+builder.objectRef<{ id: string }>('OutsideOptions').implement({
+  // @ts-expect-error entity is only allowed on fields
+  connect: entityConnect,
+});
+
+builder.externalRef('External', builder.selection<{ id: string }>('id')).implement({
+  // @ts-expect-error external refs always add @extends
+  extends: true,
 });
 
 export const connectors: ConnectDirective[] = [

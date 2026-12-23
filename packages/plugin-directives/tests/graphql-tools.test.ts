@@ -62,6 +62,20 @@ describe('reading directives with graphql-tools', () => {
     expect(printSchemaWithDirectives(schema).match(/@limit\(/g)).toHaveLength(3);
   });
 
+  it('omits undefined values nested in args', () => {
+    const builder = createBuilder();
+    const directives = {
+      custom: { a: { b: 1, c: undefined, d: null }, e: [{ f: 2, g: undefined }] },
+    };
+    builder.queryType({
+      extensions: { directives },
+      fields: (t) => ({ a: t.string({ resolve: () => '' }) }),
+    });
+
+    const { astNode } = builder.toSchema().getQueryType()!;
+    expect(print(astNode!.directives![0])).toBe('@custom(a: { b: 1, d: null }, e: [{ f: 2 }])');
+  });
+
   it('keeps repeated directives and leaves the provided options unchanged', () => {
     const builder = createBuilder();
     const directives = Object.freeze({ limit: Object.freeze([{ max: 1 }, { max: 2 }]) });

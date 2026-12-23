@@ -18,7 +18,9 @@ import type { ExternalEntityRef } from './external-ref.js';
 import type {
   ConnectDirective,
   ConnectSource,
+  ConnectTypeDirective,
   FieldSet,
+  FromContextOption,
   KeyDirective,
   PothosFederationPlugin,
   Selection,
@@ -175,12 +177,14 @@ declare global {
       cost?: number;
       /** Marks every field of this type as `@external` */
       external?: boolean;
+      /** Adds `@extends`, which Federation 2 does not need */
+      extends?: boolean;
       /** Names of the contexts this type provides (federation v2.8) */
       context?: string[] | string;
       /** Cache tag formats for this entity (federation v2.12) */
       cacheTag?: string[] | string;
       /** Resolves this type with a connector (connect v0.2) */
-      connect?: Omit<ConnectDirective, 'entity'> | Omit<ConnectDirective, 'entity'>[];
+      connect?: ConnectTypeDirective | ConnectTypeDirective[];
     }
 
     export interface RootTypeOptions<Types extends SchemaTypes, Type extends RootName> {
@@ -230,6 +234,8 @@ declare global {
     export interface EnumValueConfig<Types extends SchemaTypes> {
       inaccessible?: boolean;
       tag?: string[] | string;
+      /** `@cost` is not allowed on enum values, set it on the enum instead */
+      cost?: undefined;
     }
 
     export interface FieldOptions<
@@ -273,11 +279,9 @@ declare global {
     > {
       /**
        * A context and selection, like `$user { id }`, the router uses to set this argument (federation v2.8).
-       * The argument must be nullable, and can not have a default value.
+       * The argument and any list items must be nullable, and it can not have a default value.
        */
-      fromContext?: null extends InputShapeFromTypeParam<Types, Type, Req>
-        ? `$${string}`
-        : 'fromContext arguments must be nullable';
+      fromContext?: FromContextOption<Type, InputShapeFromTypeParam<Types, Type, Req>>;
     }
 
     export interface InputFieldOptions<

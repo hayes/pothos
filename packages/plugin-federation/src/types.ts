@@ -42,7 +42,7 @@ export type ExternalEntityOptions<
 > = Omit<
   | PothosSchemaTypes.ObjectTypeOptions<Types, Shape>
   | PothosSchemaTypes.ObjectTypeWithInterfaceOptions<Types, Shape, Interfaces>,
-  'fields'
+  'extends' | 'fields'
 > & {
   externalFields?: ExternalFieldsShape<Types, {}>;
   fields?: ExtendedEntityFieldsShape<Types, Shape>;
@@ -88,6 +88,14 @@ export interface KeyDirective<Shape extends object, Resolvable extends boolean =
   resolvable?: Resolvable;
 }
 
+export type FromContextOption<Type, Shape> = null extends Shape
+  ? Type extends [unknown]
+    ? null extends NonNullable<Shape>[number & keyof NonNullable<Shape>]
+      ? `$${string}`
+      : 'fromContext list items must be nullable'
+    : `$${string}`
+  : 'fromContext arguments must be nullable';
+
 type ConnectMethod = 'DELETE' | 'GET' | 'PATCH' | 'POST' | 'PUT';
 
 export type ConnectHeader = { name: string } & (
@@ -125,6 +133,9 @@ export interface ConnectDirective {
   errors?: ConnectErrors;
   isSuccess?: string;
 }
+
+/** Arguments for `@connect` on types, which are always resolved as entities */
+export type ConnectTypeDirective = ConnectDirective & { entity?: undefined };
 
 /** Arguments for the `@source` directive */
 export interface ConnectSource {

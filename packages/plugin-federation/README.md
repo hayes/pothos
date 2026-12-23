@@ -284,25 +284,25 @@ argument like `first: Int! = 5` is printed as the required `first: Int!`. graphq
 
 ### Directive options
 
-These options add federation directives to your types, fields, arguments, and schema. Options that can be
-repeated accept a single value or an array.
+These options add federation directives to your types, fields, arguments, and schema. `tag`, `context`,
+`cacheTag`, and `connect` accept a single value or an array.
 
 | Directive             | Federation | Option                                                                                   |
 | --------------------- | ---------- | ---------------------------------------------------------------------------------------- |
 | `@key`                | v2.0       | `builder.asEntity`, `builder.externalRef`, and `builder.keyDirective` for `resolvable`   |
-| `@extends`            | v2.0       | Added by `builder.externalRef`, or `extends` on interfaces                               |
+| `@extends`            | v2.0       | Added by `builder.externalRef`, or `extends` on objects and interfaces                   |
 | `@external`           | v2.0       | `externalFields` on external refs, or `external` on objects                              |
 | `@requires`           | v2.0       | `requires` on fields of external refs                                                    |
 | `@provides`           | v2.0       | `ref.provides`, or `provides` on fields that return interfaces and unions                |
 | `@shareable`          | v2.0       | `shareable` on objects and fields                                                        |
 | `@inaccessible`       | v2.0       | `inaccessible` on types, fields, arguments, input fields, and enum values                |
 | `@override`           | v2.0       | `override` on fields (`label` needs v2.7)                                                |
-| `@tag`                | v2.0       | `tag` on types, fields, arguments, input fields, enum values, and `toSubGraphSchema` (v2.3) |
+| `@tag`                | v2.0       | `tag` on any type, field, argument, or enum value, and the schema (schema tags need v2.3) |
 | `@composeDirective`   | v2.1       | `composeDirectives` in `toSubGraphSchema`                                                |
 | `@interfaceObject`    | v2.3       | `interfaceObject` in `builder.asEntity`                                                  |
-| `@authenticated`      | v2.5       | `authenticated` on objects, interfaces, fields, scalars, and enums                       |
-| `@requiresScopes`     | v2.5       | `requiresScopes` on objects, interfaces, fields, scalars, and enums                      |
-| `@policy`             | v2.6       | `policy` on objects, interfaces, fields, scalars, and enums                              |
+| `@authenticated`      | v2.5       | `authenticated` on objects, fields, scalars, and enums                                   |
+| `@requiresScopes`     | v2.5       | `requiresScopes` on objects, fields, scalars, and enums                                  |
+| `@policy`             | v2.6       | `policy` on objects, fields, scalars, and enums                                          |
 | `@context`            | v2.8       | `context` on objects, interfaces, and unions                                             |
 | `@fromContext`        | v2.8       | `fromContext` on arguments                                                               |
 | `@cost`               | v2.9       | `cost` on objects, fields, arguments, input fields, scalars, and enums                   |
@@ -310,6 +310,9 @@ repeated accept a single value or an array.
 | `@connect`            | v2.10      | `connect` on fields and objects (objects need connect v0.2)                              |
 | `@source`             | v2.10      | `connectors.sources` in `toSubGraphSchema`                                               |
 | `@cacheTag`           | v2.12      | `cacheTag` on entities and query fields                                                  |
+
+Access control, demand control, and response caching need a router that is
+[connected to GraphOS](https://www.apollographql.com/docs/graphos/routing/graphos-features).
 
 `toSubGraphSchema` links federation v2.6, or the lowest later version that supports the directives you
 use. Set `linkUrl` to link a specific version. Your router and composition need to support that version.
@@ -325,8 +328,8 @@ t.field({
 });
 ```
 
-`provides` selects fields from the members of an interface or union. The resolver needs to return those
-fields, which isn't type checked:
+`provides` selects fields from the members of an interface or union. The fields must be `externalFields`
+on the member types, and the resolver needs to return them, which isn't type checked:
 
 ```ts
 import { type FieldSet } from '@pothos/plugin-federation';
@@ -368,6 +371,9 @@ The router enforces these directives, not the subgraph. Composition no longer ac
 interfaces or interface fields.
 
 ### Demand control
+
+The router uses `cost` and `listSize` to estimate how expensive a query is, and can reject queries that
+cost too much. Composition rejects `cost` on interface fields.
 
 ```ts
 t.field({
@@ -413,10 +419,18 @@ builder.objectRef<{ currency: string; payments: { id: string; amount: number }[]
 });
 ```
 
-The router sets the argument and hides it from clients. It must be nullable and can't have a default
-value, and the type with the argument must be an entity.
+The router sets the argument and hides it from clients. Composition has a few requirements:
+
+- The argument and any list items must be nullable. For lists, use `required: { list: false, items: false }`.
+- The argument can't have a default value.
+- The type with the argument must be an entity with a resolvable key.
+- The field can't implement an interface field.
+- The context must be set in the same subgraph, and its name can't contain underscores.
+- Current versions reject selections from a context that is set on a union.
 
 ### Cache tags
+
+`cacheTag` labels cached responses, so you can invalidate them by tag:
 
 ```ts
 const Product = builder.objectRef<{ id: string }>('Product').implement({
@@ -434,7 +448,8 @@ builder.queryField('product', (t) =>
 );
 ```
 
-`Product` also needs a key, defined with `builder.asEntity`.
+Types with a `cacheTag` must be entities with a resolvable key, defined with `builder.asEntity`. Their tags
+can only use `$key` fields that are part of every key.
 
 ### Connectors
 
@@ -473,7 +488,7 @@ builder.queryType({
 
 const schema = builder.toSubGraphSchema({
   connectors: {
-    // defaults to v0.4
+    // defaults to v0.4, which needs router v2.16 or later
     linkUrl: 'https://specs.apollo.dev/connect/v0.3',
     sources: [{ name: 'api', http: { baseURL: 'https://api.example.com' } }],
   },
@@ -481,7 +496,7 @@ const schema = builder.toSubGraphSchema({
 ```
 
 The link for the connect spec is added when you use `connect` or `sources`, so remove any link you added
-yourself. Every query and mutation field in a subgraph that uses connectors needs one.
+yourself. In a subgraph that uses connectors, every query and mutation field needs `connect`.
 
 ### interface entities and @interfaceObject
 

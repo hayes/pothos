@@ -26,7 +26,7 @@ import {
   type DirectiveOption,
   defaultLinkUrl,
   entityMapping,
-  getObjectDirectives,
+  getAppliedDirectives,
   getUsedDirectives,
   mergeDirectives,
   usesDirectivesByName,
@@ -110,18 +110,14 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
   }
 
   // The links depend on the directives in the schema, so it is built once without them
-  const objectDirectives = getObjectDirectives(this.toSchema(options));
-  const used = getUsedDirectives(this);
-  const usesConnect =
-    used.includes('@connect') && objectDirectives.some(({ name }) => name === 'connect');
-  const usesOverrideLabel = objectDirectives.some(
-    ({ name, args }) =>
-      name === 'override' && used.includes('@override') && (args as { label?: string }).label,
+  const applied = getAppliedDirectives(this.toSchema(options));
+  const used = getUsedDirectives(this).filter((directive) =>
+    applied.some(({ name }) => directive === `@${name}`),
   );
   const tags = [tag].flat();
   const sources = connectors?.sources ?? [];
   const connectDirectives = [
-    ...(usesConnect ? ['@connect'] : []),
+    ...(used.includes('@connect') ? ['@connect'] : []),
     ...(sources.length > 0 ? ['@source'] : []),
   ];
   const connectLinkUrl =
@@ -135,6 +131,9 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
       ...(options.composeDirectives ? ['@composeDirective'] : []),
     ]),
   ];
+  const usesOverrideLabel =
+    imports.includes('@override') &&
+    applied.some(({ name, args }) => name === 'override' && (args as { label?: string }).label);
 
   const schema = this.toSchema({
     ...options,

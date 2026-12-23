@@ -5,6 +5,7 @@ import SchemaBuilder, {
   type PothosEnumValueConfig,
   type PothosInputFieldConfig,
   type PothosOutputFieldConfig,
+  PothosSchemaError,
   type PothosTypeConfig,
   type SchemaTypes,
   type TypeParam,
@@ -113,6 +114,15 @@ export class PothosFederationPlugin<Types extends SchemaTypes> extends BasePlugi
   }
 
   override onInputFieldConfig(fieldConfig: PothosInputFieldConfig<Types>) {
+    if (
+      (fieldConfig.pothosOptions as { fromContext?: string }).fromContext &&
+      fieldConfig.defaultValue !== undefined
+    ) {
+      throw new PothosSchemaError(
+        `Argument ${fieldConfig.name} of ${fieldConfig.parentType}.${fieldConfig.parentField} can not have a default value because it uses fromContext`,
+      );
+    }
+
     return addCommonDirectives(this.builder, fieldConfig);
   }
 

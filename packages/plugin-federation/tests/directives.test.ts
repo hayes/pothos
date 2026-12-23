@@ -64,17 +64,67 @@ it('composes', async () => {
   }
 });
 
+it('adds directives to root types and objects', async () => {
+  const builder = createBuilder();
+  builder.queryType({
+    shareable: true,
+    authenticated: true,
+    requiresScopes: [['a']],
+    policy: [['b']],
+    cost: 1,
+    fields: (t) => ({
+      a: t.field({
+        type: builder.objectRef<{}>('A').implement({
+          extends: true,
+          fields: (f) => ({ b: f.string({ resolve: () => '' }) }),
+        }),
+        resolve: () => ({}),
+      }),
+    }),
+  });
+  const sdl = await getSDL(builder.toSubGraphSchema({}));
+
+  expect(sdl).toContain('type A @extends {');
+  const query = sdl.match(/type Query ([^{]*){/)![1];
+  for (const directive of [
+    '@shareable',
+    '@authenticated',
+    '@requiresScopes(scopes: [["a"]])',
+    '@policy(policies: [["b"]])',
+    '@cost(weight: 1)',
+  ]) {
+    expect(query).toContain(directive);
+  }
+});
+
+it('rejects default values for context arguments', () => {
+  const builder = createBuilder();
+  builder.queryType({
+    fields: (t) => ({
+      a: t.string({
+        args: { b: t.arg.string({ fromContext: '$c { d }', defaultValue: 'e' }) },
+        resolve: () => '',
+      }),
+    }),
+  });
+
+  expect(() => builder.toSubGraphSchema({})).toThrow(
+    'Argument b of Query.a can not have a default value because it uses fromContext',
+  );
+});
+
 describe('links', () => {
   type Builder = ReturnType<typeof createBuilder>;
   type QueryFields = NonNullable<NonNullable<Parameters<Builder['queryType']>[0]>['fields']>;
 
-  async function getLinks(
-    fields: QueryFields,
-    options: Parameters<Builder['toSubGraphSchema']>[0] = {},
-  ) {
+  function getLinks(fields: QueryFields, options: Parameters<Builder['toSubGraphSchema']>[0] = {}) {
     const builder = createBuilder();
     builder.queryType({ fields });
-    const sdl = await getSDL(builder.toSubGraphSchema(options));
+    return readLinks(builder.toSubGraphSchema(options));
+  }
+
+  async function readLinks(schema: GraphQLSchema) {
+    const sdl = await getSDL(schema);
     return [...sdl.matchAll(/@link\(url: "https:\/\/([^"]+)", import: \[([^\]]*)\]/g)].map(
       ([, url, imports]) => [
         url.replace('specs.apollo.dev/', ''),
@@ -128,11 +178,72 @@ describe('links', () => {
     ]);
   });
 
-  it('ignores labels and connectors outside of the current sub-graph', async () => {
-    const builder = new SchemaBuilder<{ SubGraphs: 'a' | 'b' }>({
+  it('finds directives on every kind of type, field, and value', async () => {
+    const builder = createBuilder();
+    const Input = builder.inputType('Input', {
+      fields: (t) => ({ a: t.string({ cost: 1 }) }),
+    });
+    const Enum = builder.enumType('Enum', { values: { A: { inaccessible: true } } });
+    builder.queryType({
+      fields: (t) => ({
+        a: t.string({
+          args: { input: t.arg({ type: Input }), b: t.arg.string({ tag: 'a' }) },
+          resolve,
+        }),
+        b: t.field({ type: Enum, shareable: true, resolve: () => 'A' as const }),
+      }),
+    });
+
+    expect(await readLinks(builder.toSubGraphSchema({}))).toEqual([
+      ['federation/v2.9', '@cost', '@inaccessible', '@shareable', '@tag'],
+    ]);
+  });
+
+  it('links v2.7 for labels on entity fields', async () => {
+    const builder = createBuilder();
+    const User = builder.objectRef<{ id: string }>('User').implement({
+      fields: (t) => ({
+        id: t.exposeID('id', { override: { from: 'other', label: 'percent(5)' } }),
+      }),
+    });
+    builder.asEntity(User, {
+      key: builder.selection<{ id: string }>('id'),
+      resolveReference: (user) => user,
+    });
+    builder.queryType({ fields: (t) => ({ a: t.string({ resolve }) }) });
+
+    expect(await readLinks(builder.toSubGraphSchema({}))).toEqual([
+      ['federation/v2.7', '@key', '@override'],
+    ]);
+  });
+
+  it('only links manually applied directives when they are imported', async () => {
+    const override: QueryFields = (t) => ({
+      a: t.string({ directives: { override: { from: 'other', label: 'percent(5)' } }, resolve }),
+    });
+    expect(await getLinks(override)).toEqual([['federation/v2.6']]);
+    expect(await getLinks(override, { federationDirectives: ['@override'] })).toEqual([
+      ['federation/v2.7', '@override'],
+    ]);
+
+    expect(
+      await getLinks(
+        (t) => ({ a: t.string({ directives: { connect: { selection: '$("a")' } }, resolve }) }),
+        {
+          linkUrl: 'https://specs.apollo.dev/federation/v2.13',
+          schemaDirectives: {
+            link: { url: 'https://specs.apollo.dev/connect/v0.4', import: ['@connect'] },
+          },
+        },
+      ),
+    ).toEqual([['federation/v2.13'], ['connect/v0.4', '@connect']]);
+  });
+
+  it('ignores directives outside of the current sub-graph', async () => {
+    const builder = new SchemaBuilder<{ SubGraphs: 'a' | 'b' | 'c' }>({
       plugins: [DirectivesPlugin, SubGraphPlugin, FederationPlugin],
       directives: { useGraphQLToolsUnorderedDirectives: true },
-      subGraphs: { defaultForTypes: ['a', 'b'] },
+      subGraphs: { defaultForTypes: ['a', 'b', 'c'] },
     });
     builder.queryType({
       fields: (t) => ({
@@ -143,16 +254,20 @@ describe('links', () => {
           connect: { selection: '$("b")' },
           resolve,
         }),
+        c: t.string({ subGraphs: ['c'], cost: 1, cacheTag: 'c', resolve }),
       }),
     });
 
-    const a = await getSDL(builder.toSubGraphSchema({ subGraph: 'a' }));
-    expect(a).toContain('federation/v2.6');
-    expect(a).not.toContain('connect');
-
-    const b = await getSDL(builder.toSubGraphSchema({ subGraph: 'b' }));
-    expect(b).toContain('federation/v2.13');
-    expect(b).toContain('connect/v0.4');
+    expect(await readLinks(builder.toSubGraphSchema({ subGraph: 'a' }))).toEqual([
+      ['federation/v2.6', '@override'],
+    ]);
+    expect(await readLinks(builder.toSubGraphSchema({ subGraph: 'b' }))).toEqual([
+      ['federation/v2.13', '@override'],
+      ['connect/v0.4', '@connect'],
+    ]);
+    expect(await readLinks(builder.toSubGraphSchema({ subGraph: 'c' }))).toEqual([
+      ['federation/v2.12', '@cacheTag', '@cost'],
+    ]);
   });
 
   it('imports @tag for schema tags', async () => {

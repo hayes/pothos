@@ -1,5 +1,5 @@
 import type { SchemaTypes } from '@pothos/core';
-import { type GraphQLResolveInfo, type GraphQLSchema, isObjectType } from 'graphql';
+import type { GraphQLResolveInfo, GraphQLSchema } from 'graphql';
 import type { KeyDirective, Selection } from './types.js';
 
 export type DirectiveOption = DirectiveList | Record<string, object>;
@@ -99,11 +99,15 @@ export function addUsedDirectives<Types extends SchemaTypes>(
   }
 }
 
-/** Lists the directives applied to object types and their fields */
-export function getObjectDirectives(schema: GraphQLSchema) {
+/** Lists the directives applied to types, fields, arguments, input fields, and enum values */
+export function getAppliedDirectives(schema: GraphQLSchema) {
   return Object.values(schema.getTypeMap())
-    .filter(isObjectType)
-    .flatMap((type) => [type, ...Object.values(type.getFields())])
+    .flatMap((type) => [
+      type,
+      ...('getValues' in type ? type.getValues() : []),
+      ...('getFields' in type ? Object.values(type.getFields()) : []),
+    ])
+    .flatMap((node) => [node, ...('args' in node ? node.args : [])])
     .flatMap(({ extensions }) => toDirectiveList(extensions.directives as DirectiveOption));
 }
 
@@ -121,7 +125,7 @@ export function defaultLinkUrl(
   usesOverrideLabel: boolean,
   connectLinkUrl: string | null,
 ) {
-  // connect v0.1 needs federation v2.10, v0.2 needs v2.11, and so on
+  // connect v0.1 needs federation v2.10, v0.2 needs v2.11, v0.3 needs v2.12, and v0.4 needs v2.13
   const connectVersion = Number(connectLinkUrl?.match(/\/v0\.(\d+)$/)?.[1] ?? 0);
   const version = Math.max(
     usesOverrideLabel ? 7 : 6,
