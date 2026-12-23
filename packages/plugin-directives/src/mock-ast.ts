@@ -9,6 +9,7 @@ import {
   type EnumValueDefinitionNode,
   type FieldDefinitionNode,
   type GraphQLArgument,
+  type GraphQLDirective,
   GraphQLEnumType,
   type GraphQLEnumValue,
   type GraphQLField,
@@ -169,6 +170,34 @@ function valueNode(value: unknown, arg?: GraphQLArgument): ValueNode {
   }
 }
 
+// graphql-tools reads directives from both extensions and AST nodes. It only recognizes duplicates when
+// the args have the same order, and it only fills in defaults for some of its comparisons, so both
+// copies need complete args
+function completeArgs(args: object | undefined, directive: GraphQLDirective): object {
+  const provided = Object.entries(args ?? {}).filter(([, value]) => value !== undefined);
+  const defaults = directive.args
+    .filter((arg) => arg.defaultValue !== undefined)
+    .map((arg) => [arg.name, arg.defaultValue]);
+  const completed = new Map<string, unknown>([...defaults, ...provided] as [string, unknown][]);
+  const names = new Set([...directive.args.map((arg) => arg.name), ...completed.keys()]);
+
+  return Object.fromEntries(
+    [...names].filter((name) => completed.has(name)).map((name) => [name, completed.get(name)]),
+  );
+}
+
+function completeDirectives(directives: Record<string, object>, schema: GraphQLSchema) {
+  for (const [name, args] of Object.entries(directives)) {
+    const directive = schema.getDirective(name);
+
+    if (directive) {
+      directives[name] = Array.isArray(args)
+        ? args.map((entry) => completeArgs(entry, directive))
+        : completeArgs(args, directive);
+    }
+  }
+}
+
 function directiveNodes(
   rawDirectives: DirectiveList | Record<string, object> | undefined,
   deprecationReason: string | null,
@@ -179,6 +208,11 @@ function directiveNodes(
   }
 
   const directives = rawDirectives ?? [];
+
+  if (!Array.isArray(directives)) {
+    completeDirectives(directives, schema);
+  }
+
   const directiveList = Array.isArray(directives)
     ? [...directives]
     : Object.keys(directives).flatMap((name) =>
@@ -211,7 +245,6 @@ function directiveNodes(
 
   return directiveList.map((directive): DirectiveNode => {
     const directiveDef = schema.getDirective(directive.name);
-    directiveDef?.args.find((arg) => arg.name);
     return {
       kind: Kind.DIRECTIVE,
       name: { kind: Kind.NAME, value: directive.name },

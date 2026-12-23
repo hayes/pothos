@@ -11,6 +11,10 @@ const builder = new SchemaBuilder<{
   };
 }>({
   plugins: [DirectivesPlugin],
+  directives: {
+    // Required by tools built on @graphql-tools/utils 10.4 and later. This will be the default in the next major version of Pothos
+    useGraphQLToolsUnorderedDirectives: true,
+  },
 });
 
 builder.queryType({

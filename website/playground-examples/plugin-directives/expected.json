@@ -3,7 +3,7 @@
     "data": {
       "first": "world",
       "second": "world",
-      "recordedDirectives": "[{\"name\":\"rateLimit\",\"args\":{\"limit\":5,\"duration\":60}}]"
+      "recordedDirectives": "{\"rateLimit\":[{\"limit\":5,\"duration\":60}]}"
     }
   }
 }

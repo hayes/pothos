@@ -145,7 +145,7 @@ export class PothosDirectivesPlugin<Types extends SchemaTypes> extends BasePlugi
   normalizeDirectives(directives: DirectiveList | Record<string, object>) {
     if (this.builder.options.directives?.useGraphQLToolsUnorderedDirectives) {
       if (!Array.isArray(directives)) {
-        return directives;
+        return { ...directives };
       }
 
       const byName = new Map<string, {}[]>();

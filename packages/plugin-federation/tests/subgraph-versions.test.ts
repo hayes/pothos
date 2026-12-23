@@ -108,7 +108,9 @@ describe.each(['@apollo/subgraph', 'apollo-subgraph-2.13'])('%s', (subgraph) => 
     const { sdl } = data!._service as { sdl: string };
     const compact = sdl.replace(/\s+/g, ' ');
 
-    expect(compact).toMatch(/scalar Token @limit\(max: 1\)/);
+    expect(compact).toMatch(
+      unordered ? /scalar Token @limit\(max: 1, unit: "second"\)/ : /scalar Token @limit\(max: 1\)/,
+    );
     expect(compact).toMatch(/type User @key\(fields: "id"\) @key\(fields: "id name"\)/);
     expect(compact).not.toMatch(/_service|_entities|_Any|_Entity|_Service/);
 
