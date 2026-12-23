@@ -16,11 +16,12 @@ npm install --save @pothos/core @pothos/plugin-prisma-next graphql @prisma/orm-f
 The plugin targets Prisma ORM 8.0, from `8.0.1`. Install every `@prisma/orm-*` package, including
 the one for your database (such as `@prisma/orm-postgres`), from one Prisma release, with the
 version ranges [Prisma's release notes](https://github.com/prisma/orm/releases/tag/v8.0.1) give for
-your database. Two copies of the same package won't work together. The database packages need `temporal-polyfill`. npm and
-pnpm install it automatically, but with Yarn you have to add it yourself.
+your database. Two copies of the same package won't work together. The database packages need
+`temporal-polyfill`. npm and pnpm install it automatically, but with Yarn you have to add it
+yourself.
 
-Requires Node.js 22.20+ or 24.7+. This plugin and
-`@pothos/plugin-prisma` can't be used in the same program.
+Requires Node.js 22.20+ or 24.7+. This plugin and `@pothos/plugin-prisma` can't be used in the same
+program.
 If you use [`@pothos/plugin-scope-auth`](/docs/plugins/scope-auth), it needs to be 4.3.0 or newer.
 
 ## Configure the builder
@@ -76,8 +77,8 @@ This example uses PostgreSQL:
 
 - The client groups models by schema (`db.orm.public.Post`). The plugin chooses that Collection
   automatically for the field above.
-- SQLite and MySQL work the same way with their own Prisma packages. Their clients don't group
-  models, and the rest of these docs use that shorter form, `db.orm.Post`.
+- SQLite, MySQL and MariaDB work the same way with their own Prisma packages. Their clients don't
+  group models, and the rest of these docs use that shorter form, `db.orm.Post`.
 
 Pass a context object, such as `contextValue: {}`, when you execute an operation. The plugin keeps
 per-request state on it.
@@ -137,9 +138,10 @@ This only adds types. You still need Temporal at runtime, natively or from a pol
 
 ## Limitations
 
-- Prisma's MySQL and SQLite packages are in Early Access, so a later Prisma release may change them.
-  On MySQL, Prisma can't create or upsert a variant stored in its own table. MongoDB isn't
-  supported.
+- Prisma's PostgreSQL packages are stable. Its MySQL, MariaDB and SQLite packages are in Early
+  Access, so a later Prisma release may change them.
+- On MySQL and MariaDB, Prisma can't create or upsert a variant stored in its own table. MongoDB
+  isn't supported.
 - Clients see `Invalid ID.` or `Invalid cursor.` for a malformed ID or cursor, and the Relay
   plugin's `Invalid global ID: …` for an ID that isn't a global ID. If the plugin finds a problem
   in your configuration while running a request, the field fails with `Unexpected error.`. The

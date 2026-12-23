@@ -270,7 +270,7 @@ function withTotalCount(connectionOptions: object): object {
   };
 }
 
-/** The types reject counts on a target without aggregates, such as MySQL. */
+/** The types reject counts when the contract has no aggregates. */
 export function countOf(collection: object): unknown {
   return (collection as { count(): unknown }).count();
 }

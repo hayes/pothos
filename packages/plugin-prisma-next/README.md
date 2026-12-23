@@ -8,6 +8,7 @@ have different names and shapes from the underlying models.
 Each field declares the columns and relations it needs, and the plugin loads what the incoming
 GraphQL query uses. Relations, counts and connection pages load with their parent, usually in one
 SQL statement per root field, so you don't need a resolver or database call for every relation.
+On MariaDB, Prisma loads each relation with its own query.
 Field types are inferred from your Prisma contract.
 
 > [!WARNING]
@@ -30,8 +31,9 @@ npm install --save @pothos/core @pothos/plugin-prisma-next @pothos/plugin-relay 
 Install every `@prisma/orm-*` package, including the one for your database (such as
 `@prisma/orm-postgres`), from one Prisma release, with the version ranges
 [Prisma's release notes](https://github.com/prisma/orm/releases/tag/v8.0.1) give for your database.
-Two copies of the same package won't work together. The database packages need `temporal-polyfill`. npm and pnpm install it automatically, but with Yarn
-you have to add it yourself. Requires Node.js 22.20+ or 24.7+.
+Two copies of the same package won't work together. The database packages need `temporal-polyfill`.
+npm and pnpm install it automatically, but with Yarn you have to add it yourself. Requires Node.js
+22.20+ or 24.7+.
 
 ```ts
 import SchemaBuilder from '@pothos/core';

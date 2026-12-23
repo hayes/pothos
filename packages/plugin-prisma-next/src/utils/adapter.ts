@@ -47,7 +47,7 @@ export interface MapperCollection {
   limit(n: number): MapperCollection;
   offset(n: number): MapperCollection;
   variant(value: string): MapperCollection;
-  /** Targets without aggregates, such as MySQL, lack it. */
+  /** Comes from the contract's aggregates, which every SQL target now has. */
   count(): unknown;
 }
 

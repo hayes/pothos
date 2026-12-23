@@ -180,7 +180,7 @@ export function defaultTypeName(modelKey: string): string {
   return modelKey.slice(modelKey.indexOf('.') + 1);
 }
 
-/** SQLite and MySQL clients are the facet of their one namespace: `orm.<Model>`. */
+/** SQLite, MySQL and MariaDB clients are the facet of their one namespace: `orm.<Model>`. */
 export function collectionForModel(
   contract: AnyContract,
   collections: object,

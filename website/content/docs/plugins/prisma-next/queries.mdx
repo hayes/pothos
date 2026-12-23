@@ -52,6 +52,12 @@ For this query:
 The plugin filters published posts by author, orders them by creation date, and loads `content`
 for `preview` and the author's `email`.
 
+### Optional filters
+
+Leave out a filter when its argument isn't set, as above. A `where` with an `undefined` value throws,
+and `null` matches rows without a value. In a `collection`, you can also use Prisma's
+`optionalFilters()`, which skips `undefined` values.
+
 | Piece | What it is | In this example |
 | --- | --- | --- |
 | `collection` | An optional `(parent, args, ctx, info) => Collection` callback supplying the starting ORM query | Omitted: the default Post Collection |
