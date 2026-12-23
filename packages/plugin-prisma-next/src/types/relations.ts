@@ -23,6 +23,7 @@ import type {
   ObjectBaseShape,
   RelationKeys,
   RelationsOfModel,
+  Row,
   VariantModelKeys,
   VariantValue,
 } from './models.js';
@@ -268,7 +269,7 @@ export type RelationFieldArgs<
 
 /**
  * `Query` is inferred from the literal rather than checked, and a callback's result gets no excess
- * property check, so unknown keys and `orderBy` columns need rejecting in both. While `Query` is
+ * property check, so unknown keys and what `where` and `orderBy` can't take need rejecting in both. While `Query` is
  * still uninferred it is its constraint, which includes `undefined`, and a check then would hide
  * the option's contextual types.
  */
@@ -293,7 +294,7 @@ type UnknownQueryKeys<Literal, Known extends PropertyKey> = Exclude<
 /**
  * A `query` of a root field or connection: a literal, or a callback of the args and context
  * returning one. `Literal` is inferred, which leaves the callback's `args` typed, and checked for
- * unknown keys and `orderBy` columns, which a callback's result gets no excess property check for.
+ * unknown keys and what `where` and `orderBy` can't take, which a callback's result gets no excess property check for.
  * The check sits beside the whole option, since beside `Literal` it stops TS 5.9 and 6 inferring
  * it, and takes the option's form, so a callback's error names the key rather than the callback.
  */
@@ -312,7 +313,53 @@ type QueryLiteralCheck<
   M extends ModelKey<Types>,
   Literal,
   Known extends PropertyKey,
-> = ExactQueryLiteral<Literal, Known> & OrderByColumnsCheck<Types, M, Literal>;
+> = ExactQueryLiteral<Literal, Known> &
+  WhereColumnsCheck<Types, M, Literal> &
+  OrderByColumnsCheck<Types, M, Literal>;
+
+/** A literal's `where` in its shorthand form. */
+type WhereShorthand<Literal> = Literal extends { readonly where?: infer Where }
+  ? Exclude<Where, ((...args: never[]) => unknown) | null | undefined>
+  : never;
+
+/** Whether `Where` always has key `K`, with a value that can be undefined. */
+export type MayBeUndefined<Where, K extends keyof Where> =
+  {} extends Pick<Where, K> ? false : [Where[K]] extends [{} | null] ? false : true;
+
+export type UndefinedFilterHint =
+  "A filter's value can't be undefined. Leave the filter out, or pass null to match rows without a value";
+
+type UndefinedFilters<Where> = Where extends unknown
+  ? { [K in keyof Where]-?: MayBeUndefined<Where, K> extends true ? K : never }[keyof Where]
+  : never;
+
+type UnknownFilters<Types extends SchemaTypes, M extends ModelKey<Types>, Where> = Exclude<
+  Where extends unknown ? keyof Where : never,
+  keyof Row<Types, M>
+>;
+
+/**
+ * Rejects what the ORM throws for in a `query` literal's shorthand `where`: a column `M` doesn't
+ * have, and a value that can be undefined. A computed key widens to `string` and is checked when
+ * the request runs.
+ */
+type WhereColumnsCheck<
+  Types extends SchemaTypes,
+  M extends ModelKey<Types>,
+  Literal,
+  Unknown = UnknownFilters<Types, M, WhereShorthand<Literal>>,
+  Undefined = UndefinedFilters<WhereShorthand<Literal>>,
+> = [Unknown | Undefined] extends [never]
+  ? unknown
+  : string extends Unknown
+    ? unknown
+    : {
+        readonly where: {
+          readonly [K in (Unknown | Undefined) & string]: K extends Unknown
+            ? never
+            : UndefinedFilterHint;
+        };
+      };
 
 /** A `prismaField`'s `query`, which takes the same options as a to-many relation's. */
 // An alias rather than an interface, for the same reason as `ConnectionQueryLiteral`.

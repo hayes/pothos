@@ -32,11 +32,13 @@ import type { RelationOrderBy, RelationOrderSelector } from './order-by.js';
 import type {
   DefaultRelationNullable,
   IsToMany,
+  MayBeUndefined,
   QueryKeys,
   RelatedModel,
   RelationQueryLiteral,
   RelationTypeModel,
   RelationWhere,
+  UndefinedFilterHint,
 } from './relations.js';
 
 /**
@@ -799,10 +801,19 @@ type EntryOptionsMirror<
       : never;
 };
 
-/** A `where`: the ORM's predicate, or a literal with the columns outside `Columns` as `never`. */
+/**
+ * A `where`: the ORM's predicate, or a literal with the columns outside `Columns` as `never` and
+ * the hint for a value that can be undefined.
+ */
 type ColumnsMirror<V, Columns, Where> = V extends (...args: never[]) => unknown
   ? Extract<Where, (...args: never[]) => unknown>
-  : { readonly [C in keyof V]: C extends Columns ? unknown : never };
+  : {
+      readonly [C in keyof V]: C extends Columns
+        ? MayBeUndefined<V, C> extends true
+          ? UndefinedFilterHint
+          : unknown
+        : never;
+    };
 
 /**
  * An `orderBy`: the ORM's selectors, or a declaration with each column it can't order by, or whose
