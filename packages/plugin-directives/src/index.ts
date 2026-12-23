@@ -126,7 +126,7 @@ export class PothosDirectivesPlugin<Types extends SchemaTypes> extends BasePlugi
       ),
     };
 
-    mockAst(schema);
+    mockAst(schema, this.options.sortSchema !== false);
 
     return schema;
   }

@@ -279,8 +279,8 @@ schema(that includes directives) in order for it to work.
 You can also query `{ _service { sdl } }`. With `@apollo/subgraph` 2.15 and later, `printSubgraphSchema`
 also prints the `_service` and `_entities` fields, but this query leaves them out.
 
-With graphql 17, `@apollo/subgraph` 2.17 leaves default values out of the printed schema, so an argument
-like `first: Int! = 5` is printed as the required `first: Int!`. graphql 16 is not affected.
+With graphql 17, `@apollo/subgraph` 2.17 leaves out default values that are set in code, so an
+argument like `first: Int! = 5` is printed as the required `first: Int!`. graphql 16 is not affected.
 
 ### Field directives
 

@@ -172,7 +172,7 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
 
   _service.resolve = () => ({ sdl });
 
-  if (_entities) {
+  if (entities.length > 0) {
     _entities.resolve = (_source, { representations }, context, info) =>
       entitiesResolver({ representations, context, info });
   }

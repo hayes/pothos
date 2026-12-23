@@ -7,6 +7,7 @@ import {
   GraphQLEnumType,
   GraphQLID,
   GraphQLInt,
+  GraphQLScalarType,
   GraphQLString,
   print,
 } from 'graphql';
@@ -78,6 +79,35 @@ describe('reading directives with graphql-tools', () => {
     expect(directives).toEqual({ limit: [{ max: 1 }, { max: 2 }] });
   });
 
+  it.each([
+    true,
+    false,
+  ])('returns a directive once when args are not defined alphabetically (sortSchema: %s)', (sortSchema) => {
+    const builder = createBuilder();
+    builder.queryType({
+      fields: (t) => ({
+        sorted: t.string({ directives: { limit: { max: 1, window: 2 } }, resolve: () => '' }),
+        unsorted: t.string({ directives: { limit: { window: 2, max: 1 } }, resolve: () => '' }),
+        omitted: t.string({ directives: { limit: { max: 1 } }, resolve: () => '' }),
+      }),
+    });
+    const directive = new GraphQLDirective({
+      name: 'limit',
+      locations: [DirectiveLocation.FIELD_DEFINITION],
+      args: { window: { type: GraphQLInt, defaultValue: 5 }, max: { type: GraphQLInt } },
+    });
+    const schema = builder.toSchema({ directives: [directive], sortSchema });
+    const { sorted, unsorted, omitted } = schema.getQueryType()!.getFields();
+
+    expect(getDirectives(schema, sorted)).toEqual([{ name: 'limit', args: { max: 1, window: 2 } }]);
+    expect(getDirectives(schema, unsorted)).toEqual([
+      { name: 'limit', args: { max: 1, window: 2 } },
+    ]);
+    expect(getDirectives(schema, omitted)).toEqual([
+      { name: 'limit', args: { max: 1, window: 5 } },
+    ]);
+  });
+
   it('fills in defaults for directives defined in SDL', () => {
     const builder = createBuilder();
     builder.queryType({
@@ -104,6 +134,9 @@ describe('reading directives with graphql-tools', () => {
       },
     ],
     ['numeric IDs', { type: GraphQLID, defaultValue: '1' }],
+    ['dates', { type: new GraphQLScalarType({ name: 'Date' }), defaultValue: new Date(0) }],
+    ['bigints', { type: new GraphQLScalarType({ name: 'BigInt' }), defaultValue: BigInt(10) }],
+    ['JSON arrays', { type: new GraphQLScalarType({ name: 'JSON' }), defaultValue: [1, 2] }],
   ])('prints a directive once when a default has %s', (_, arg) => {
     const builder = createBuilder();
     builder.queryType({
