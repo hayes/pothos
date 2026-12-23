@@ -786,6 +786,9 @@ importers:
       '@pothos/plugin-directives':
         specifier: workspace:*
         version: link:../plugin-directives
+      '@pothos/plugin-sub-graph':
+        specifier: workspace:*
+        version: link:../plugin-sub-graph
       '@pothos/test-utils':
         specifier: workspace:*
         version: link:../test-utils

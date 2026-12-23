@@ -1,0 +1,334 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`directives with @apollo/subgraph > prints the accounts subgraph 1`] = `
+"schema @link(url: "https://specs.apollo.dev/federation/v2.6", import: ["@key", "@shareable"]) {
+  query: Query
+}
+
+scalar Currency
+
+type Query {
+  me: User
+}
+
+type Region {
+  code: String
+}
+
+type Shop @key(fields: "id") {
+  id: ID!
+  name: String @shareable
+}
+
+type User @key(fields: "id") {
+  currency: Currency
+  id: ID!
+  nickname: String
+  region: Region
+}"
+`;
+
+exports[`directives with @apollo/subgraph > prints the connectors subgraph 1`] = `
+"schema @link(url: "https://specs.apollo.dev/federation/v2.13", import: ["@extends", "@key"]) @link(url: "https://specs.apollo.dev/connect/v0.4", import: ["@connect", "@source"]) @source(name: "api", http: {
+  baseURL: "http://localhost:4810/v1"
+  headers: [{ name: "x-api-key", from: "x-api-key" }]
+}, errors: { message: "$.error.message" }, isSuccess: "$status->eq(200)") {
+  query: Query
+}
+
+type Product @connect(source: "api", http: { GET: "/products/{$this.id}" }, selection: "id name") @key(fields: "id") @extends {
+  id: ID!
+  name: String
+  reviews: [String!] @connect(source: "api", http: { POST: "/reviews", body: "product: $this.id" }, selection: "$.reviews.text")
+}
+
+type Query {
+  product(id: ID!): Product @connect(id: "product", source: "api", http: {
+    GET: "/products/{$args.id}"
+    headers: [{ name: "x-from", from: "x-client" }, { name: "x-value", value: "10" }]
+    queryParams: "locale: $config.locale"
+  }, selection: "id\\nname", entity: true, errors: { message: "$.error.message", extensions: "code: $status" }, isSuccess: "$status->eq(200)")
+}"
+`;
+
+exports[`directives with @apollo/subgraph > prints the orders subgraph 1`] = `
+"schema @link(url: "https://specs.apollo.dev/federation/v2.12", import: [
+  "@authenticated"
+  "@cacheTag"
+  "@context"
+  "@cost"
+  "@extends"
+  "@external"
+  "@fromContext"
+  "@inaccessible"
+  "@key"
+  "@listSize"
+  "@override"
+  "@policy"
+  "@provides"
+  "@requiresScopes"
+  "@tag"
+]) @tag(name: "public") @tag(name: "orders") {
+  query: Query
+}
+
+scalar Currency @cost(weight: 1) @tag(name: "public")
+
+type Invoice @policy(policies: [["support"]]) {
+  amount: Int @requiresScopes(scopes: [["orders:read"], ["orders:admin"]])
+  note: Note @authenticated
+}
+
+interface Node @tag(name: "public") @extends @context(name: "node") {
+  id: ID!
+}
+
+scalar Note @authenticated
+
+type Order @key(fields: "id") @cost(weight: 5) @tag(name: "public") @cacheTag(format: "orders") @cacheTag(format: "order-{$key.id}") {
+  id: ID!
+  invoice: Invoice
+  status: Status
+}
+
+input OrderFilter @tag(name: "public") {
+  internal: Boolean @inaccessible
+  status: Status @cost(weight: 2) @tag(name: "public")
+}
+
+type Payment @key(fields: "id") {
+  amount(currency: Currency @fromContext(field: "$customer { currency }"), region: String @fromContext(field: "$customer { region { code } }")): String
+  id: ID!
+}
+
+type Query @tag(name: "public") @context(name: "root") {
+  node: Node @provides(fields: "... on Shop { name }")
+  order(id: ID!): Order @cacheTag(format: "order-{$args.id}")
+  orders(filter: OrderFilter): [Order!]
+  search: [SearchResult!] @provides(fields: "... on Shop { name }")
+}
+
+type Region @external {
+  code: String
+}
+
+union SearchResult @tag(name: "public") @context(name: "result") = Shop
+
+type Shop implements Node @key(fields: "id") @extends {
+  id: ID!
+  name: String @external
+}
+
+enum Status @requiresScopes(scopes: [["orders:read"]]) @cost(weight: 1) @tag(name: "public") {
+  LOST @inaccessible
+  OPEN @tag(name: "public") @tag(name: "beta")
+}
+
+type User @context(name: "customer") @context(name: "user") @key(fields: "id") @extends {
+  currency: Currency @external
+  id: ID! @external
+  nickname: String @override(from: "accounts", label: "percent(100)")
+  payments(first: Int @cost(weight: 1)): [Payment!] @listSize(assumedSize: 10, slicingArguments: ["first"], requireOneSlicingArgument: false)
+  region: Region @external
+}"
+`;
+
+exports[`directives with apollo-subgraph-2.13 > prints the accounts subgraph 1`] = `
+"extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.6", import: ["@key", "@shareable"])
+
+scalar Currency
+
+type Query {
+  me: User
+}
+
+type Region {
+  code: String
+}
+
+type Shop
+  @key(fields: "id")
+{
+  id: ID!
+  name: String @shareable
+}
+
+type User
+  @key(fields: "id")
+{
+  id: ID!
+  currency: Currency
+  region: Region
+  nickname: String
+}"
+`;
+
+exports[`directives with apollo-subgraph-2.13 > prints the connectors subgraph 1`] = `
+"extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.13", import: ["@extends", "@key"])
+  @link(url: "https://specs.apollo.dev/connect/v0.4", import: ["@connect", "@source"])
+  @source(name: "api", http: {baseURL: "http://localhost:4810/v1", headers: [{name: "x-api-key", from: "x-api-key"}]}, errors: {message: "$.error.message"}, isSuccess: "$status->eq(200)")
+
+directive @connect(source: String, id: String, http: connect__ConnectHTTP!, batch: connect__ConnectBatch, errors: connect__ConnectorErrors, selection: connect__JSONSelection!, entity: Boolean = false, isSuccess: connect__JSONSelection) repeatable on FIELD_DEFINITION | OBJECT
+
+directive @source(name: String!, http: connect__SourceHTTP!, errors: connect__ConnectorErrors, isSuccess: connect__JSONSelection) repeatable on SCHEMA
+
+type Product
+  @connect(source: "api", http: {GET: "/products/{$this.id}"}, selection: "id name")
+  @key(fields: "id")
+  @extends
+{
+  id: ID!
+  name: String
+  reviews: [String!] @connect(source: "api", http: {POST: "/reviews", body: "product: $this.id"}, selection: "$.reviews.text")
+}
+
+type Query {
+  product(id: ID!): Product @connect(id: "product", source: "api", http: {GET: "/products/{$args.id}", headers: [{name: "x-from", from: "x-client"}, {name: "x-value", value: "10"}], queryParams: "locale: $config.locale"}, selection: "id\\nname", entity: true, errors: {message: "$.error.message", extensions: "code: $status"}, isSuccess: "$status->eq(200)")
+}
+
+scalar connect__URLPathTemplate
+
+scalar connect__JSONSelection
+
+input connect__ConnectorErrors {
+  message: connect__JSONSelection
+  extensions: connect__JSONSelection
+}
+
+input connect__HTTPHeaderMapping {
+  name: String!
+  from: String
+  value: String
+}
+
+input connect__ConnectBatch {
+  maxSize: Int
+}
+
+input connect__SourceHTTP {
+  baseURL: String!
+  headers: [connect__HTTPHeaderMapping!]
+  path: connect__JSONSelection
+  queryParams: connect__JSONSelection
+}
+
+input connect__ConnectHTTP {
+  GET: connect__URLPathTemplate
+  POST: connect__URLPathTemplate
+  PUT: connect__URLPathTemplate
+  PATCH: connect__URLPathTemplate
+  DELETE: connect__URLPathTemplate
+  body: connect__JSONSelection
+  headers: [connect__HTTPHeaderMapping!]
+  path: connect__JSONSelection
+  queryParams: connect__JSONSelection
+}"
+`;
+
+exports[`directives with apollo-subgraph-2.13 > prints the orders subgraph 1`] = `
+"extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.12", import: ["@authenticated", "@cacheTag", "@context", "@cost", "@extends", "@external", "@fromContext", "@inaccessible", "@key", "@listSize", "@override", "@policy", "@provides", "@requiresScopes", "@tag"])
+  @tag(name: "public")
+  @tag(name: "orders")
+
+scalar Currency
+  @cost(weight: 1)
+  @tag(name: "public")
+
+type Invoice
+  @policy(policies: [["support"]])
+{
+  amount: Int @requiresScopes(scopes: [["orders:read"], ["orders:admin"]])
+  note: Note @authenticated
+}
+
+interface Node
+  @tag(name: "public")
+  @extends
+  @context(name: "node")
+{
+  id: ID!
+}
+
+scalar Note
+  @authenticated
+
+type Order
+  @key(fields: "id")
+  @cost(weight: 5)
+  @tag(name: "public")
+  @cacheTag(format: "orders")
+  @cacheTag(format: "order-{$key.id}")
+{
+  id: ID!
+  status: Status
+  invoice: Invoice
+}
+
+input OrderFilter
+  @tag(name: "public")
+{
+  status: Status @cost(weight: 2) @tag(name: "public")
+  internal: Boolean @inaccessible
+}
+
+type Payment
+  @key(fields: "id")
+{
+  id: ID!
+  amount(currency: Currency @fromContext(field: "$customer { currency }"), region: String @fromContext(field: "$customer { region { code } }")): String
+}
+
+type Query
+  @tag(name: "public")
+  @context(name: "root")
+{
+  order(id: ID!): Order @cacheTag(format: "order-{$args.id}")
+  orders(filter: OrderFilter): [Order!]
+  node: Node @provides(fields: "... on Shop { name }")
+  search: [SearchResult!] @provides(fields: "... on Shop { name }")
+}
+
+type Region
+  @external
+{
+  code: String
+}
+
+union SearchResult
+  @tag(name: "public")
+  @context(name: "result")
+ = Shop
+
+type Shop implements Node
+  @key(fields: "id")
+  @extends
+{
+  id: ID!
+  name: String @external
+}
+
+enum Status
+  @requiresScopes(scopes: [["orders:read"]])
+  @cost(weight: 1)
+  @tag(name: "public")
+{
+  OPEN @tag(name: "public") @tag(name: "beta")
+  LOST @inaccessible
+}
+
+type User
+  @context(name: "customer")
+  @context(name: "user")
+  @key(fields: "id")
+  @extends
+{
+  id: ID! @external
+  currency: Currency @external
+  region: Region @external
+  payments(first: Int @cost(weight: 1)): [Payment!] @listSize(assumedSize: 10, slicingArguments: ["first"], requireOneSlicingArgument: false)
+  nickname: String @override(from: "accounts", label: "percent(100)")
+}"
+`;

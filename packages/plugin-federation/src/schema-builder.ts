@@ -24,7 +24,9 @@ import {
 } from './types.js';
 import {
   type DirectiveOption,
+  defaultLinkUrl,
   entityMapping,
+  getObjectDirectives,
   getUsedDirectives,
   mergeDirectives,
   usesDirectivesByName,
@@ -99,11 +101,7 @@ schemaBuilderProto.externalRef = function externalRef<
 
 schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
   this: PothosSchemaTypes.SchemaBuilder<SchemaTypes>,
-  {
-    linkUrl = 'https://specs.apollo.dev/federation/v2.6',
-    federationDirectives: requestedDirectives,
-    ...options
-  },
+  { linkUrl, federationDirectives, tag = [], connectors, ...options },
 ) {
   if (readsDirectiveExtensions && !usesDirectivesByName(this)) {
     throw new PothosSchemaError(
@@ -111,7 +109,32 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
     );
   }
 
-  const federationDirectives = requestedDirectives ?? getUsedDirectives(this);
+  // The links depend on the directives in the schema, so it is built once without them
+  const objectDirectives = getObjectDirectives(this.toSchema(options));
+  const used = getUsedDirectives(this);
+  const usesConnect =
+    used.includes('@connect') && objectDirectives.some(({ name }) => name === 'connect');
+  const usesOverrideLabel = objectDirectives.some(
+    ({ name, args }) =>
+      name === 'override' && used.includes('@override') && (args as { label?: string }).label,
+  );
+  const tags = [tag].flat();
+  const sources = connectors?.sources ?? [];
+  const connectDirectives = [
+    ...(usesConnect ? ['@connect'] : []),
+    ...(sources.length > 0 ? ['@source'] : []),
+  ];
+  const connectLinkUrl =
+    connectDirectives.length > 0
+      ? (connectors?.linkUrl ?? 'https://specs.apollo.dev/connect/v0.4')
+      : null;
+  const imports = [
+    ...new Set([
+      ...(federationDirectives ?? used.filter((name) => name !== '@connect')),
+      ...(tags.length > 0 ? ['@tag'] : []),
+      ...(options.composeDirectives ? ['@composeDirective'] : []),
+    ]),
+  ];
 
   const schema = this.toSchema({
     ...options,
@@ -121,13 +144,15 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
         {
           name: 'link',
           args: {
-            url: linkUrl,
-            import: [
-              ...federationDirectives,
-              options.composeDirectives ? '@composeDirective' : null,
-            ].filter(Boolean),
+            url: linkUrl ?? defaultLinkUrl(imports, usesOverrideLabel, connectLinkUrl),
+            import: imports,
           },
         },
+        ...(connectLinkUrl
+          ? [{ name: 'link', args: { url: connectLinkUrl, import: connectDirectives } }]
+          : []),
+        ...sources.map((source) => ({ name: 'source', args: source })),
+        ...tags.map((name) => ({ name: 'tag', args: { name } })),
         ...(options.composeDirectives?.map((name) => ({
           name: 'composeDirective',
           args: {

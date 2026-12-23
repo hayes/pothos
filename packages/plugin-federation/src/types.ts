@@ -87,3 +87,54 @@ export interface KeyDirective<Shape extends object, Resolvable extends boolean =
   extends Selection<Shape> {
   resolvable?: Resolvable;
 }
+
+type ConnectMethod = 'DELETE' | 'GET' | 'PATCH' | 'POST' | 'PUT';
+
+export type ConnectHeader = { name: string } & (
+  | { from: string; value?: undefined }
+  | { from?: undefined; value: string }
+);
+
+export type ConnectHTTP = {
+  [Method in ConnectMethod]: { [K in Method]: string } & {
+    [K in Exclude<ConnectMethod, Method>]?: undefined;
+  };
+}[ConnectMethod] & {
+  body?: string;
+  headers?: ConnectHeader[];
+  path?: string;
+  queryParams?: string;
+};
+
+export interface ConnectErrors {
+  message?: string;
+  extensions?: string;
+}
+
+/** Arguments for the `@connect` directive */
+export interface ConnectDirective {
+  /** The name of one of the `connectors.sources` passed to `toSubGraphSchema` */
+  source?: string;
+  id?: string;
+  /** Can only be omitted with connect v0.4 or later */
+  http?: ConnectHTTP;
+  selection: string;
+  /** Only allowed for fields of the Query type */
+  entity?: boolean;
+  batch?: { maxSize?: number };
+  errors?: ConnectErrors;
+  isSuccess?: string;
+}
+
+/** Arguments for the `@source` directive */
+export interface ConnectSource {
+  name: string;
+  http: {
+    baseURL: string;
+    headers?: ConnectHeader[];
+    path?: string;
+    queryParams?: string;
+  };
+  errors?: ConnectErrors;
+  isSuccess?: string;
+}

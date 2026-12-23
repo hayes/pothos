@@ -69,7 +69,7 @@ export class ExternalEntityRef<
     directives,
     ...options
   }: ExternalEntityOptions<Types, Shape, Interfaces>) {
-    addUsedDirectives(this.builder, ['extends', 'key']);
+    addUsedDirectives(this.builder, [{ name: 'extends' }, { name: 'key' }]);
     this.builder.objectType(this as unknown as ObjectRef<Types, unknown>, {
       ...(options as {} as PothosSchemaTypes.ObjectTypeOptions<Types, Shape>),
       name: this.name,

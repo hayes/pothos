@@ -4,9 +4,11 @@ import type {
   FieldRequiredness,
   InferredFieldOptionsByKind,
   InputFieldMap,
+  InputShapeFromTypeParam,
   InputType,
   MaybePromise,
   Resolver,
+  RootName,
   SchemaTypes,
   ShapeFromTypeParam,
   TypeParam,
@@ -14,6 +16,8 @@ import type {
 import type { GraphQLResolveInfo, GraphQLSchema } from 'graphql';
 import type { ExternalEntityRef } from './external-ref.js';
 import type {
+  ConnectDirective,
+  ConnectSource,
   FieldSet,
   KeyDirective,
   PothosFederationPlugin,
@@ -51,6 +55,7 @@ declare global {
         Args,
         ResolveReturnShape
       > & {
+        /** Adds `@requires` with a selection of external fields, which are added to the resolver's parent */
         requires?: Selection<ResolveShape & object>;
       } & InferredFieldOptionsByKind<
           Types,
@@ -115,9 +120,19 @@ declare global {
 
       toSubGraphSchema: (
         options: BuildSchemaOptions<Types> & {
+          /** The federation version to link. Defaults to v2.6, or the lowest later version that supports the directives in your schema */
           linkUrl?: string;
           composeDirectives?: `@${string}`[];
+          /** The federation directives to import. Defaults to the directives used in your schema */
           federationDirectives?: string[];
+          /** Adds `@tag` to the schema (federation v2.3) */
+          tag?: string[] | string;
+          connectors?: {
+            /** The connect version to link. Defaults to v0.4 */
+            linkUrl?: string;
+            /** Adds a `@source` for each entry */
+            sources?: ConnectSource[];
+          };
         },
       ) => GraphQLSchema;
 
@@ -154,14 +169,40 @@ declare global {
 
     export interface ObjectTypeOptions<Types extends SchemaTypes, Shape> {
       shareable?: boolean;
-      tag?: string[] | string;
       authenticated?: boolean;
       requiresScopes?: Types['FederationScopes'][][];
       policy?: Types['FederationPolicies'][][];
       cost?: number;
+      /** Marks every field of this type as `@external` */
+      external?: boolean;
+      /** Names of the contexts this type provides (federation v2.8) */
+      context?: string[] | string;
+      /** Cache tag formats for this entity (federation v2.12) */
+      cacheTag?: string[] | string;
+      /** Resolves this type with a connector (connect v0.2) */
+      connect?: Omit<ConnectDirective, 'entity'> | Omit<ConnectDirective, 'entity'>[];
+    }
+
+    export interface RootTypeOptions<Types extends SchemaTypes, Type extends RootName> {
+      shareable?: boolean;
+      authenticated?: boolean;
+      requiresScopes?: Types['FederationScopes'][][];
+      policy?: Types['FederationPolicies'][][];
+      cost?: number;
+      /** Names of the contexts this type provides (federation v2.8) */
+      context?: string[] | string;
+    }
+
+    export interface UnionTypeOptions<Types extends SchemaTypes> {
+      /** Names of the contexts this type provides (federation v2.8) */
+      context?: string[] | string;
     }
 
     export interface InterfaceTypeOptions<Types extends SchemaTypes, Shape> {
+      /** Adds `@extends`, which Federation 2 does not need */
+      extends?: boolean;
+      /** Names of the contexts this type provides (federation v2.8) */
+      context?: string[] | string;
       authenticated?: boolean;
       requiresScopes?: Types['FederationScopes'][][];
       policy?: Types['FederationPolicies'][][];
@@ -183,11 +224,12 @@ declare global {
 
     export interface BaseTypeOptions<Types extends SchemaTypes = SchemaTypes> {
       inaccessible?: boolean;
+      tag?: string[] | string;
     }
 
     export interface EnumValueConfig<Types extends SchemaTypes> {
       inaccessible?: boolean;
-      cost?: number;
+      tag?: string[] | string;
     }
 
     export interface FieldOptions<
@@ -213,6 +255,29 @@ declare global {
         sizedFields?: string[];
         requireOneSlicingArgument?: boolean;
       };
+      /**
+       * Adds `@provides` to a field that returns an interface or union. Use `ref.provides` for external entities.
+       * The resolver must return the provided fields, which is not type checked.
+       */
+      provides?: Selection<object>;
+      /** Cache tag formats for this root query field (federation v2.12) */
+      cacheTag?: string[] | string;
+      /** Resolves this field with a connector (connect v0.1) */
+      connect?: ConnectDirective | ConnectDirective[];
+    }
+
+    export interface ArgFieldOptions<
+      Types extends SchemaTypes = SchemaTypes,
+      Type extends InputType<Types> | [InputType<Types>] = InputType<Types> | [InputType<Types>],
+      Req extends FieldRequiredness<Type> = FieldRequiredness<Type>,
+    > {
+      /**
+       * A context and selection, like `$user { id }`, the router uses to set this argument (federation v2.8).
+       * The argument must be nullable, and can not have a default value.
+       */
+      fromContext?: null extends InputShapeFromTypeParam<Types, Type, Req>
+        ? `$${string}`
+        : 'fromContext arguments must be nullable';
     }
 
     export interface InputFieldOptions<

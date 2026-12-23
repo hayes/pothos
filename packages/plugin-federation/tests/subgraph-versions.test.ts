@@ -1,28 +1,15 @@
 import { DirectiveLocation, GraphQLDirective, GraphQLInt, GraphQLString, graphql } from 'graphql';
-import { vi } from 'vitest';
+import { loadWithSubgraph, subgraphVersions, unmockSubgraph } from './load-subgraph';
 
 // 2.15 rewrote `@apollo/subgraph`: it stopped exporting the federation types, and prints
 // directives from extensions as well as AST nodes.
-describe.each(['@apollo/subgraph', 'apollo-subgraph-2.13'])('%s', (subgraph) => {
-  async function load() {
-    vi.resetModules();
-    vi.doMock('@apollo/subgraph', () => vi.importActual(subgraph));
-    vi.doMock('@apollo/subgraph/dist/types.js', () => vi.importActual(`${subgraph}/dist/types.js`));
-    // Loaded after the reset, so the plugin registers itself on the same builder class
-    const { default: SchemaBuilder } = await import('@pothos/core');
-    await import('@pothos/plugin-directives');
-    await import('../src');
-    const { printSubgraphSchema } = await import('@apollo/subgraph');
-    return { SchemaBuilder, printSubgraphSchema };
-  }
+describe.each(subgraphVersions)('%s', (subgraph) => {
+  const load = () => loadWithSubgraph(subgraph);
 
-  afterEach(() => {
-    vi.doUnmock('@apollo/subgraph');
-    vi.doUnmock('@apollo/subgraph/dist/types.js');
-  });
+  afterEach(unmockSubgraph);
 
   function createSchema(
-    { SchemaBuilder }: Awaited<ReturnType<typeof load>>,
+    { SchemaBuilder }: Awaited<ReturnType<typeof loadWithSubgraph>>,
     unordered: boolean,
     plugins: ('directives' | 'federation')[],
   ) {

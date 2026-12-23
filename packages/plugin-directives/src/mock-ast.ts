@@ -184,11 +184,13 @@ function valueNode(value: unknown, arg?: GraphQLArgument): ValueNode {
     case 'object':
       return {
         kind: Kind.OBJECT,
-        fields: Object.keys(value!).map((key) => ({
-          kind: Kind.OBJECT_FIELD,
-          name: { kind: Kind.NAME, value: key },
-          value: valueNode((value as Record<string, unknown>)[key]),
-        })),
+        fields: Object.entries(value!)
+          .filter(([, fieldValue]) => fieldValue !== undefined)
+          .map(([key, fieldValue]) => ({
+            kind: Kind.OBJECT_FIELD,
+            name: { kind: Kind.NAME, value: key },
+            value: valueNode(fieldValue),
+          })),
       };
     default:
       return parseValue(JSON.stringify(value));
