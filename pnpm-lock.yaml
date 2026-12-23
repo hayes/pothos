@@ -952,6 +952,9 @@ importers:
       '@prisma/orm-framework':
         specifier: ~8.0.1
         version: 8.0.1(typescript@7.0.2)
+      '@prisma/orm-mariadb':
+        specifier: ~8.0.1-ea.0
+        version: 8.0.1-ea.0(968e4cd80fa5bb1d7fe4d47715b884be)
       '@prisma/orm-mysql':
         specifier: ~8.0.1-ea.0
         version: 8.0.1-ea.0(2aafb953f3ff7a3c9957d9e7e66db012)
@@ -961,6 +964,9 @@ importers:
       '@prisma/orm-sqlite':
         specifier: ~8.0.1-ea.0
         version: 8.0.1-ea.0(1ac4c8e2b9fe4d589a92050babd22c5d)
+      '@prisma/orm-target-mariadb':
+        specifier: ~8.0.1-ea.0
+        version: 8.0.1-ea.0(@prisma/orm-family-sql@8.0.1(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(typescript@7.0.2))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-target-mysql@8.0.1-ea.0(@prisma/orm-family-sql@8.0.1(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(typescript@7.0.2))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(temporal-polyfill@1.0.9)(typescript@7.0.2))(temporal-polyfill@1.0.9)(typescript@7.0.2)
       '@prisma/orm-target-mysql':
         specifier: ~8.0.1-ea.0
         version: 8.0.1-ea.0(@prisma/orm-family-sql@8.0.1(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(typescript@7.0.2))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(temporal-polyfill@1.0.9)(typescript@7.0.2)
@@ -4394,6 +4400,21 @@ packages:
       typescript:
         optional: true
 
+  '@prisma/orm-mariadb@8.0.1-ea.0':
+    resolution: {integrity: sha512-ouPU3dlzi92IpVa1h5NqJ03tteRVVbVTK+3KkRo0hsXzd2jhj247MLRtCyOgrv86FXdM3njodkkDwREeNUQWAA==}
+    peerDependencies:
+      '@prisma/orm-family-sql': ~8.0.1
+      '@prisma/orm-framework': ~8.0.1
+      '@prisma/orm-mysql': ~8.0.1-ea.0
+      '@prisma/orm-target-mariadb': ~8.0.1-ea.0
+      '@prisma/orm-target-mysql': ~8.0.1-ea.0
+      '@prisma/orm-toolchain': ~8.0.1
+      temporal-polyfill: ^1.0.8
+      typescript: '>=5.9'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
   '@prisma/orm-mysql@8.0.1-ea.0':
     resolution: {integrity: sha512-bngo/Ph5NVHal2pmO3qh8iHEJHsZ/PUwrjsCc1mRGQyieNgnSD0x8lC5oCvWFagsuZNjEK78Rw988zN1Rc4E9Q==}
     peerDependencies:
@@ -4429,6 +4450,18 @@ packages:
       '@prisma/orm-framework': ~8.0.1
       '@prisma/orm-target-sqlite': ~8.0.1-ea.0
       '@prisma/orm-toolchain': ~8.0.1
+      temporal-polyfill: ^1.0.8
+      typescript: '>=5.9'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  '@prisma/orm-target-mariadb@8.0.1-ea.0':
+    resolution: {integrity: sha512-aEUYQCyymUS9j/QIloEigND+Dkbai/lbO56dwCJhK4M78V3kp2Au4WsMzzbZ7YIxkSEN3FVMaIdgo5G/7FBDPw==}
+    peerDependencies:
+      '@prisma/orm-family-sql': ~8.0.1
+      '@prisma/orm-framework': ~8.0.1
+      '@prisma/orm-target-mysql': ~8.0.1-ea.0
       temporal-polyfill: ^1.0.8
       typescript: '>=5.9'
     peerDependenciesMeta:
@@ -15331,6 +15364,19 @@ snapshots:
     optionalDependencies:
       typescript: 7.0.2
 
+  '@prisma/orm-mariadb@8.0.1-ea.0(968e4cd80fa5bb1d7fe4d47715b884be)':
+    dependencies:
+      '@prisma/orm-family-sql': 8.0.1(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(typescript@7.0.2)
+      '@prisma/orm-framework': 8.0.1(typescript@7.0.2)
+      '@prisma/orm-mysql': 8.0.1-ea.0(2aafb953f3ff7a3c9957d9e7e66db012)
+      '@prisma/orm-target-mariadb': 8.0.1-ea.0(@prisma/orm-family-sql@8.0.1(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(typescript@7.0.2))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-target-mysql@8.0.1-ea.0(@prisma/orm-family-sql@8.0.1(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(typescript@7.0.2))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(temporal-polyfill@1.0.9)(typescript@7.0.2))(temporal-polyfill@1.0.9)(typescript@7.0.2)
+      '@prisma/orm-target-mysql': 8.0.1-ea.0(@prisma/orm-family-sql@8.0.1(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(typescript@7.0.2))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(temporal-polyfill@1.0.9)(typescript@7.0.2)
+      '@prisma/orm-toolchain': 8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2)
+      pathe: 2.0.3
+      temporal-polyfill: 1.0.9
+    optionalDependencies:
+      typescript: 7.0.2
+
   '@prisma/orm-mysql@8.0.1-ea.0(2aafb953f3ff7a3c9957d9e7e66db012)':
     dependencies:
       '@prisma/orm-family-sql': 8.0.1(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(typescript@7.0.2)
@@ -15391,6 +15437,15 @@ snapshots:
       tinyglobby: 0.2.17
     optionalDependencies:
       typescript: 6.0.2
+
+  '@prisma/orm-target-mariadb@8.0.1-ea.0(@prisma/orm-family-sql@8.0.1(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(typescript@7.0.2))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-target-mysql@8.0.1-ea.0(@prisma/orm-family-sql@8.0.1(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(typescript@7.0.2))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(temporal-polyfill@1.0.9)(typescript@7.0.2))(temporal-polyfill@1.0.9)(typescript@7.0.2)':
+    dependencies:
+      '@prisma/orm-family-sql': 8.0.1(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(typescript@7.0.2)
+      '@prisma/orm-framework': 8.0.1(typescript@7.0.2)
+      '@prisma/orm-target-mysql': 8.0.1-ea.0(@prisma/orm-family-sql@8.0.1(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(typescript@7.0.2))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(temporal-polyfill@1.0.9)(typescript@7.0.2)
+      temporal-polyfill: 1.0.9
+    optionalDependencies:
+      typescript: 7.0.2
 
   '@prisma/orm-target-mysql@8.0.1-ea.0(@prisma/orm-family-sql@8.0.1(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(typescript@7.0.2))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.72.0))(@prisma/orm-framework@8.0.1(typescript@7.0.2))(typescript@7.0.2))(temporal-polyfill@1.0.9)(typescript@7.0.2)':
     dependencies:
