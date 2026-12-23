@@ -110,8 +110,10 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
     );
   }
 
-  // The link depends on the directives in the schema, so it is built once without them
-  const applied = getAppliedDirectives(this.toSchema(options));
+  // The link can depend on the directives in the schema, so it is built once without the link
+  const linkDependsOnSchema =
+    !federationDirectives || (!linkUrl && federationDirectives.includes('@override'));
+  const applied = linkDependsOnSchema ? getAppliedDirectives(this.toSchema(options)) : [];
   // Other sub-graphs should not affect the link, but AST nodes may still use any other import
   const used = getUsedDirectives(this).filter(
     (directive) =>

@@ -11,7 +11,7 @@ import type {
   TypeParam,
 } from '@pothos/core';
 import type { PothosDirectivesPlugin } from './index.js';
-import type { DirectiveLocation, Directives } from './types.js';
+import type { DirectiveLocation, DirectivesOption } from './types.js';
 
 declare global {
   export namespace PothosSchemaTypes {
@@ -55,24 +55,24 @@ declare global {
       Types extends SchemaTypes = SchemaTypes,
       Values extends EnumValues<Types> = EnumValues<Types>,
     > extends BaseTypeOptions<Types> {
-      directives?: Directives<Types, 'ENUM'>;
+      directives?: DirectivesOption<Types, 'ENUM'>;
     }
 
     export interface ObjectTypeOptions<Types extends SchemaTypes = SchemaTypes, Shape = unknown>
       extends BaseTypeOptions<Types> {
-      directives?: Directives<Types, 'OBJECT'>;
+      directives?: DirectivesOption<Types, 'OBJECT'>;
     }
 
     export interface RootTypeOptions<Types extends SchemaTypes, Type extends RootName>
       extends BaseTypeOptions<Types> {
-      directives?: Directives<Types, 'OBJECT'>;
+      directives?: DirectivesOption<Types, 'OBJECT'>;
     }
 
     export interface InputObjectTypeOptions<
       Types extends SchemaTypes = SchemaTypes,
       Fields extends InputFieldMap = InputFieldMap,
     > extends BaseTypeOptions<Types> {
-      directives?: Directives<Types, 'INPUT_OBJECT'>;
+      directives?: DirectivesOption<Types, 'INPUT_OBJECT'>;
     }
 
     export interface InterfaceTypeOptions<
@@ -80,14 +80,14 @@ declare global {
       Shape = unknown,
       Interfaces extends InterfaceParam<Types>[] = InterfaceParam<Types>[],
     > extends BaseTypeOptions<Types> {
-      directives?: Directives<Types, 'INTERFACE'>;
+      directives?: DirectivesOption<Types, 'INTERFACE'>;
     }
 
     export interface UnionTypeOptions<
       Types extends SchemaTypes = SchemaTypes,
       Member extends ObjectParam<Types> = ObjectParam<Types>,
     > extends BaseTypeOptions<Types> {
-      directives?: Directives<Types, 'UNION'>;
+      directives?: DirectivesOption<Types, 'UNION'>;
     }
 
     export interface ScalarTypeOptions<
@@ -95,7 +95,7 @@ declare global {
       ScalarInputShape = unknown,
       ScalarOutputShape = unknown,
     > extends BaseTypeOptions<Types> {
-      directives?: Directives<Types, 'SCALAR'>;
+      directives?: DirectivesOption<Types, 'SCALAR'>;
     }
 
     export interface FieldOptions<
@@ -107,7 +107,7 @@ declare global {
       ResolveShape = unknown,
       ResolveReturnShape = unknown,
     > {
-      directives?: Directives<Types, 'FIELD_DEFINITION'>;
+      directives?: DirectivesOption<Types, 'FIELD_DEFINITION'>;
     }
 
     export interface InputObjectFieldOptions<
@@ -115,7 +115,7 @@ declare global {
       Type extends InputType<Types> | [InputType<Types>] = InputType<Types> | [InputType<Types>],
       Req extends FieldRequiredness<Type> = FieldRequiredness<Type>,
     > {
-      directives?: Directives<Types, 'INPUT_FIELD_DEFINITION'>;
+      directives?: DirectivesOption<Types, 'INPUT_FIELD_DEFINITION'>;
     }
 
     export interface ArgFieldOptions<
@@ -123,15 +123,15 @@ declare global {
       Type extends InputType<Types> | [InputType<Types>] = InputType<Types> | [InputType<Types>],
       Req extends FieldRequiredness<Type> = FieldRequiredness<Type>,
     > {
-      directives?: Directives<Types, 'ARGUMENT_DEFINITION'>;
+      directives?: DirectivesOption<Types, 'ARGUMENT_DEFINITION'>;
     }
 
     export interface EnumValueConfig<Types extends SchemaTypes = SchemaTypes> {
-      directives?: Directives<Types, 'ENUM_VALUE'>;
+      directives?: DirectivesOption<Types, 'ENUM_VALUE'>;
     }
 
     export interface BuildSchemaOptions<Types extends SchemaTypes> {
-      schemaDirectives?: Directives<Types, 'SCHEMA'>;
+      schemaDirectives?: DirectivesOption<Types, 'SCHEMA'>;
     }
   }
 }

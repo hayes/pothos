@@ -154,7 +154,7 @@ function getCommonDirectives<
     };
   },
 >(config: T) {
-  const { tag = [], federationContext = [], fromContext, cacheTag = [] } = config.pothosOptions;
+  const { tag, federationContext = [], fromContext, cacheTag = [] } = config.pothosOptions;
   const requiresScopes = config.pothosOptions.requiresScopes
     ? {
         name: 'requiresScopes',
@@ -185,7 +185,7 @@ function getCommonDirectives<
     policy,
     cost,
     listSize,
-    ...[tag].flat().map((name) => ({ name: 'tag', args: { name } })),
+    ...[tag ?? []].flat().map((name) => ({ name: 'tag', args: { name } })),
     ...[federationContext].flat().map((name) => ({ name: 'context', args: { name } })),
     fromContext ? { name: 'fromContext', args: { field: fromContext } } : null,
     ...[cacheTag].flat().map((format) => ({ name: 'cacheTag', args: { format } })),

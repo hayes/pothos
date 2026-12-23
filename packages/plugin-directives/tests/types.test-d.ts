@@ -1,7 +1,7 @@
 import SchemaBuilder from '@pothos/core';
 import type { GraphQLSchema } from 'graphql';
 import { expectTypeOf } from 'vitest';
-import DirectivesPlugin from '../src';
+import DirectivesPlugin, { type Directives, type DirectivesOption } from '../src';
 
 describe('directive types', () => {
   it('accepts directives with multiple locations in the ordered (array) format', () => {
@@ -57,5 +57,16 @@ describe('directive types', () => {
     });
 
     builder.toSchema({ schemaDirectives: { schema: [{ name: 'a' }, { name: 'b' }] } });
+  });
+
+  it('keeps single args in the exported Directives type', () => {
+    type Types = PothosSchemaTypes.ExtendDefaultTypes<{
+      Directives: { once: { locations: 'OBJECT'; args: { name: string } } };
+    }>;
+
+    expectTypeOf<
+      NonNullable<Exclude<Directives<Types, 'OBJECT'>, unknown[]>['once']>['name']
+    >().toEqualTypeOf<string>();
+    expectTypeOf<Directives<Types, 'OBJECT'>>().toExtend<DirectivesOption<Types, 'OBJECT'>>();
   });
 });

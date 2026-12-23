@@ -4,6 +4,7 @@ import type {} from '@pothos/plugin-add-graphql';
 import DirectivesPlugin from '@pothos/plugin-directives';
 import SubGraphPlugin from '@pothos/plugin-sub-graph';
 import { buildSchema, type GraphQLSchema, graphql } from 'graphql';
+import { vi } from 'vitest';
 import FederationPlugin from '../src';
 import {
   createAccountsSchema,
@@ -364,4 +365,66 @@ describe('links', () => {
     expect(sdl).toContain('@source(name: "a"');
     expect(sdl).toContain('@source(name: "b"');
   });
+
+  it('links v2.8 for contexts on types', async () => {
+    const builder = createBuilder();
+    builder.queryType({
+      federationContext: 'root',
+      fields: (t) => ({ a: t.string({ resolve }) }),
+    });
+
+    expect(await readLinks(builder.toSubGraphSchema({}))).toEqual([
+      ['federation/v2.8', '@context'],
+    ]);
+  });
+
+  it('keeps imports from other sub-graphs with an explicit link url', async () => {
+    const builder = new SchemaBuilder<{ SubGraphs: 'a' | 'b' }>({
+      plugins: [DirectivesPlugin, SubGraphPlugin, FederationPlugin],
+      directives: { useGraphQLToolsUnorderedDirectives: true },
+      subGraphs: { defaultForTypes: ['a', 'b'] },
+    });
+    builder.queryType({
+      fields: (t) => ({
+        a: t.string({ subGraphs: ['a'], resolve }),
+        b: t.string({ subGraphs: ['b'], cost: 1, resolve }),
+      }),
+    });
+
+    expect(
+      await readLinks(
+        builder.toSubGraphSchema({
+          subGraph: 'a',
+          linkUrl: 'https://specs.apollo.dev/federation/v2.9',
+        }),
+      ),
+    ).toEqual([['federation/v2.9', '@cost']]);
+  });
+
+  it('only builds the schema twice when the link depends on it', () => {
+    const linkUrl = 'https://specs.apollo.dev/federation/v2.7';
+
+    for (const [options, builds] of [
+      [{}, 2],
+      [{ linkUrl }, 2],
+      [{ federationDirectives: ['@key'] }, 1],
+      [{ federationDirectives: ['@override'] }, 2],
+      [{ federationDirectives: ['@override'], linkUrl }, 1],
+    ] as const) {
+      const builder = createBuilder();
+      builder.queryType({ fields: (t) => ({ a: t.string({ resolve }) }) });
+      const toSchema = vi.spyOn(builder, 'toSchema');
+      builder.toSubGraphSchema(options as Parameters<Builder['toSubGraphSchema']>[0]);
+      expect(toSchema).toHaveBeenCalledTimes(builds);
+    }
+  });
+});
+
+it('ignores null tags', async () => {
+  const builder = createBuilder();
+  builder.queryType({
+    fields: (t) => ({ a: t.string({ tag: null as never, resolve: () => '' }) }),
+  });
+
+  expect(await getSDL(builder.toSubGraphSchema({}))).not.toContain('@tag');
 });

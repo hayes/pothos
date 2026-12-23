@@ -10,4 +10,3 @@ Add options for the remaining Apollo Federation directives
 - Link a later federation version by default when a directive needs one. Schemas that compose with v2.6 still link v2.6
 - Sub-graphs only link the federation version needed for their own directives
 - Deprecate the `cost` option for enum values, which composition always rejects
-- `toSubGraphSchema` now always builds the schema twice. Previously, setting `federationDirectives` skipped the first build

@@ -316,6 +316,8 @@ Access control, demand control, and response caching need a router that is
 
 `toSubGraphSchema` links federation v2.6, or the lowest later version that supports the directives you
 use. Set `linkUrl` to link a specific version. Your router and composition need to support that version.
+With `linkUrl`, directives from all of your [sub-graphs](https://pothos-graphql.dev/docs/plugins/sub-graph) are
+imported. If one is newer than the linked version, list the directives to import in `federationDirectives`.
 
 Directives you add with the `directives` option instead, like `directives: { external: {} }` on an object, are not
 imported automatically. List every federation directive your schema uses in `federationDirectives`.
@@ -438,7 +440,12 @@ The router sets the argument and hides it from clients. Composition has a few re
 ```ts
 const Product = builder.objectRef<{ id: string }>('Product').implement({
   cacheTag: ['products', 'product-{$key.id}'],
-  fields: (t) => ({ id: t.exposeID('id') }),
+  fields: (t) => ({ id: t.exposeID('id', { nullable: false }) }),
+});
+
+builder.asEntity(Product, {
+  key: builder.selection<{ id: string }>('id'),
+  resolveReference: ({ id }) => ({ id }),
 });
 
 builder.queryField('product', (t) =>
@@ -451,8 +458,7 @@ builder.queryField('product', (t) =>
 );
 ```
 
-Types with a `cacheTag` must be entities with a resolvable key, defined with `builder.asEntity`. Their tags
-can only use `$key` fields that are part of every key.
+Types with a `cacheTag` must be entities with a resolvable key. Their tags can only use `$key` fields that are part of every key.
 
 ### Connectors
 
@@ -473,7 +479,7 @@ const builder = new SchemaBuilder<{
     source: { locations: 'SCHEMA'; args: { name: string; http: { baseURL: string } } };
   };
 }>({
-  plugins: [DirectivesPlugin, FederationPlugin],
+  plugins: [DirectivePlugin, FederationPlugin],
   directives: { useGraphQLToolsUnorderedDirectives: true },
 });
 
@@ -506,6 +512,9 @@ const schema = builder.toSubGraphSchema({
   },
 });
 ```
+
+connect v0.4 also needs router v2.16 and composition v2.14.1 or later. For connect v0.1, v0.2, or v0.3, link
+federation v2.10, v2.11, or v2.12.
 
 To add a directive more than once, use an array: `source: [{ ... }, { ... }]`.
 
