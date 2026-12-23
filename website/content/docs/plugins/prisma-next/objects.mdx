@@ -26,12 +26,6 @@ model as another GraphQL type, define a [`variant`](/docs/plugins/prisma-next/va
 To return these objects from a query field, use `t.prismaField`; see
 [Queries and selections](/docs/plugins/prisma-next/queries).
 
-### Decimal columns
-
-`Decimal` columns read as a `BigNumber`, which `t.exposeString` and `t.exposeFloat` don't accept. Use
-a field with a `select` that returns `toFixed()`, or declare the column as `Decimal(as: string)` to
-read text. On SQLite they always read as text.
-
 ## Selections
 
 Use `select` when a resolver needs columns or relations that the field doesn't expose. The plugin
@@ -68,8 +62,7 @@ A `select` accepts:
   `where` and `orderBy` take the same values as in `t.relation`'s `query`.
 - A nested `select` for the relation's rows: `{ comments: { limit: 5, select: { post: true } } }`.
 - `type`: a ref or model name for a [variant](/docs/plugins/prisma-next/inheritance) of the related model. Only that
-  variant's rows are loaded: `{ tasks: { type: Bug } }`. To filter or sort by the variant's own
-  fields, use an object, such as `where: { severity: 'high' }`, instead of a function.
+  variant's rows are loaded: `{ tasks: { type: Bug } }`.
 - Counts and aggregates of a to-many relation, in a field's `select` only:
   `{ posts: (posts) => ({ postCount: posts.count() }) }`. Each key (`postCount`) is added to the
   row, so don't use the name of a column or relation.

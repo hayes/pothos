@@ -111,7 +111,7 @@ export async function checkPrismaNextDocExamples(root, tsc) {
     // Inside the plugin, so the fixture resolves the ORM packages and contracts the plugin's tests use.
     fixtureIn: plugin,
     blocks: await readDocBlocks(root, [...pages, readme]),
-    expected: 62,
+    expected: 61,
     build: async (blocks, fixture) => {
       const files = [];
       const pageNames = [...new Set(blocks.map((block) => block.page))];

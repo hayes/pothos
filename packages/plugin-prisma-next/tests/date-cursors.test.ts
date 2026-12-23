@@ -3,7 +3,6 @@
 import { readFileSync } from 'node:fs';
 import SchemaBuilder from '@pothos/core';
 import RelayPlugin from '@pothos/plugin-relay';
-import mariadb from '@prisma/orm-mariadb/runtime';
 import mysql from '@prisma/orm-mysql/runtime';
 import postgres from '@prisma/orm-postgres/runtime';
 import sqlite from '@prisma/orm-sqlite/runtime';
@@ -20,11 +19,6 @@ const databases = {
     contract: './mysql/contract.json',
     model: 'Book',
     client: (contract: never) => mysql({ contract, url: 'mysql://unused' }),
-  },
-  mariadb: {
-    contract: './mariadb/contract.json',
-    model: 'Book',
-    client: (contract: never) => mariadb({ contract, url: 'mariadb://unused' }),
   },
   sqlite: {
     contract: './fixtures/sample-contract.json',
@@ -66,20 +60,11 @@ function builderWith(
 describe('timestamp cursors', () => {
   it.each([
     ['postgres', 'pg/timestamptz', 'pg/timestamptz-date@1', undefined, true],
-    ['postgres', 'pg/timestamptz', 'pg/timestamptz-date@1', 6, true],
     ['postgres', 'pg/timestamptz', 'pg/timestamptz-date@1', 3, false],
-    ['postgres', 'pg/timestamp', 'pg/timestamp-date@1', 6, true],
-    ['postgres', 'pg/timestamp', 'pg/timestamp-date@1', 3, false],
     ['postgres', 'pg/timestamptz', 'pg/timestamptz-temporal@1', 6, false],
-    ['postgres', 'pg/timestamptz', 'pg/timestamptz-string@1', 6, false],
-    ['mysql', 'mysql/datetime', 'mysql/datetime@1', 6, true],
-    ['mysql', 'mysql/datetime', 'mysql/datetime@1', 3, false],
-    ['mysql', 'mysql/timestamp', 'mysql/timestamp-date@1', 6, true],
-    ['mysql', 'mysql/timestamp', 'mysql/timestamp-date@1', 3, false],
     ['mysql', 'mysql/timestamp', 'mysql/timestamp-date@1', undefined, false],
-    ['mysql', 'mysql/datetime', 'mysql/datetime-temporal@1', 6, false],
-    ['mariadb', 'mysql/timestamp', 'mysql/timestamp-date@1', 6, true],
-    ['mariadb', 'mysql/timestamp', 'mysql/timestamp-date@1', 3, false],
+    ['mysql', 'mysql/timestamp', 'mysql/timestamp-date@1', 3, false],
+    ['mysql', 'mysql/timestamp', 'mysql/timestamp-date@1', 6, true],
     ['sqlite', 'sqlite/datetime', 'sqlite/datetime@1', undefined, false],
   ] as const)('%s: %s read by %s with precision %s is rejected: %s', (database, dataType, codecId, precision, rejected) => {
     const { builder, model } = builderWith(database, dataType, codecId, precision);

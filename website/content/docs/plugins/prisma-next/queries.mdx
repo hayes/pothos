@@ -64,25 +64,6 @@ On a connection, `args` also includes the pagination arguments. `nestedSelection
 
 `collection` may return a promise. On a nullable field it may return `null` to skip the query.
 
-### Optional filters
-
-Leave out a filter when its argument isn't set. A filter whose value can be `undefined` is a type
-error, because Prisma throws for it. `null` matches rows without a value:
-
-```ts
-builder.queryField('postsByAuthor', (t) =>
-  t.prismaField({
-    type: ['Post'],
-    args: { authorId: t.arg.string() },
-    query: (args) => ({
-      where: { published: 1, ...(args.authorId ? { authorId: args.authorId } : {}) },
-    }),
-  }),
-);
-```
-
-In a `collection`, you can also use Prisma's `optionalFilters()`, which skips `undefined` values.
-
 ## Query fields
 
 `t.prismaField` returns a model's objects and loads the data requested beneath the field. Use

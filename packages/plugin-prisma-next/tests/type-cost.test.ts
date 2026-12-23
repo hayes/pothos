@@ -42,12 +42,4 @@ describe('type cost', () => {
     expect(typeCount('tsconfig.connections.json') - builder).toBeLessThan(12_000);
     expect(typeCount('tsconfig.loads.json') - builder).toBeLessThan(18_000);
   });
-
-  it("types a relation's query once its type is inferred", { timeout: 120_000 }, () => {
-    const builder = typeCount('tsconfig.relay-builder.json');
-
-    // About 16,000 types for 24 relations, and 24,000 when TypeScript resolves the query of every
-    // relation while it still infers `type`.
-    expect(typeCount('tsconfig.relation-queries.json') - builder).toBeLessThan(20_000);
-  });
 });

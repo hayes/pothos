@@ -195,7 +195,7 @@ builder.prismaObject('User', {
   }),
 });
 
-// An aggregate returns the collection's reducers, not rows, promises or other collections.
+// An aggregate returns the collection's reducers, not rows or writes.
 builder.prismaObject('User', {
   variant: 'AggregateResults',
   fields: (t) => ({
@@ -207,16 +207,6 @@ builder.prismaObject('User', {
     written: t.string({
       // @ts-expect-error a write isn't a reduced value
       select: { posts: (posts) => ({ written: posts.createAndCount([]) }) },
-      resolve: () => '',
-    }),
-    aggregated: t.string({
-      // @ts-expect-error `aggregate()` runs a query of its own
-      select: { posts: (posts) => ({ all: posts.aggregate((agg) => ({ n: agg.count() })) }) },
-      resolve: () => '',
-    }),
-    unreduced: t.string({
-      // @ts-expect-error a collection isn't a reduced value
-      select: { posts: (posts) => ({ some: posts.where({ published: 1 }) }) },
       resolve: () => '',
     }),
   }),

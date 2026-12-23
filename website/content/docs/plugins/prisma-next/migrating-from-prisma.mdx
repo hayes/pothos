@@ -17,10 +17,8 @@ Pothos generator output used by `@pothos/plugin-prisma`. Use one plugin per prog
 
 - `take` and `skip` are now `limit` and `offset`.
 - `where` and `orderBy` use Prisma ORM 8's shapes, not Prisma Client's.
-- An `undefined` value in a `where` throws. Prisma ORM 7 ignored it. See
-  [optional filters](/docs/plugins/prisma-next/queries#optional-filters).
-- `Decimal` columns read as a `BigNumber`. See
-  [Decimal columns](/docs/plugins/prisma-next/objects#decimal-columns).
+- An `undefined` value in a `where` throws instead of being ignored.
+- `Decimal` columns read as a `BigNumber`, so `t.exposeString` doesn't accept them.
 - The `dmmf`, `exposeDescriptions` and `onUnusedQuery` plugin options are gone.
 - A `client` function also needs the base client's `context`. See
   [Plugin options](/docs/plugins/prisma-next/setup#plugin-options).

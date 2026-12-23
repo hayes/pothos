@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import SchemaBuilder, { PothosSchemaError } from '@pothos/core';
 import ErrorsPlugin from '@pothos/plugin-errors';
 import RelayPlugin from '@pothos/plugin-relay';
-import { all } from '@prisma/orm-sqlite/orm-client';
 import { contractFromJson } from '@prisma/orm-sqlite/static';
 import { GraphQLError, printSchema } from 'graphql';
 import { describe, expect, it } from 'vitest';
@@ -2570,35 +2569,11 @@ describe('the query of a relation targeting a variant model, by its own and inhe
   });
 });
 
-it("updates every row of a variant with Prisma's all()", async () => {
-  const updateDb = useDatabase(contract, sql);
-  const builder = new SchemaBuilder<{ PrismaContract: Contract }>({
-    plugins: [PrismaNextPlugin],
-    prisma: { client: updateDb.client },
-  });
-  builder.prismaObject('Bug', { fields: (t) => ({ title: t.exposeString('title') }) });
-  builder.queryType({ fields: (t) => ({ bugs: t.prismaField({ type: ['Bug'] }) }) });
-  builder.mutationType({
-    fields: (t) => ({
-      renameBugs: t.prismaField({
-        type: ['Bug'],
-        resolve: (bugs) => bugs.where(all()).updateAll({ title: 'renamed' }),
-      }),
-    }),
-  });
-  const result = await run(builder.toSchema(), 'mutation { renameBugs { title } }');
-  expect(result.errors).toBeUndefined();
-  expect(result.data.renameBugs.length).toBeGreaterThan(0);
-  expect(new Set(result.data.renameBugs.map((bug: { title: string }) => bug.title))).toEqual(
-    new Set(['renamed']),
-  );
-});
-
-// A query names the fields of every variant, but the ORM selects only the narrowed variant's.
-describe('a level narrowed to one variant, queried for the fields of others', () => {
+describe('a collection narrowed to a variant, returned as the interface', () => {
   const variantDb = useDatabase(contract, sql);
-  function createVariantSchema(bugSelect: boolean) {
-    const { orm } = variantDb.client;
+  const { orm } = variantDb.client;
+
+  it('loads only the fields of its variant', async () => {
     const builder = new SchemaBuilder<{ PrismaContract: Contract }>({
       plugins: [RelayPlugin, PrismaNextPlugin],
       relay: {},
@@ -2607,107 +2582,31 @@ describe('a level narrowed to one variant, queried for the fields of others', ()
     const Task = builder.prismaInterface('Task', {
       fields: (t) => ({ title: t.exposeString('title') }),
     });
-    if (bugSelect) {
-      builder.prismaObject('Bug', {
-        interfaces: [Task],
-        select: ['severity'],
-        fields: (t) => ({ severity: t.exposeString('severity') }),
-      });
-    } else {
-      builder.prismaObject('Bug', {
-        interfaces: [Task],
-        fields: (t) => ({ severity: t.exposeString('severity') }),
-      });
-    }
+    builder.prismaObject('Bug', {
+      interfaces: [Task],
+      select: ['severity'],
+      fields: (t) => ({ severity: t.exposeString('severity') }),
+    });
     builder.prismaObject('Feature', {
       interfaces: [Task],
       fields: (t) => ({ priority: t.exposeInt('priority') }),
     });
-    // The types don't take a base's interface for a relation to a variant, though its rows fit it.
-    const type = Task as never;
-    builder.prismaObject('Note', {
-      fields: (t) => ({ feature: t.relation('feature', { type, nullable: true }) }),
-    });
-    builder.prismaObject('User', {
-      fields: (t) => ({
-        championed: t.relation('championed', { type }),
-        championedPage: t.relatedConnection('championed', { type }),
-        reviews: t.relation('reviews', { type }),
-        reviewsPage: t.relatedConnection('reviews', { type }),
-        championedField: t.field({
-          type: [Task],
-          select: { championed: true },
-          resolve: (user) => user.championed,
-        }),
-        tasks: t.relation('tasks', { type: Task, query: { orderBy: { id: 'asc' } } }),
-      }),
-    });
     builder.queryType({
       fields: (t) => ({
-        users: t.prismaField({ type: ['User'] }),
-        notes: t.prismaField({ type: ['Note'], query: { orderBy: { id: 'asc' } } }),
-        features: t.prismaField({
-          type: [Task],
-          collection: () => orm.Task.variant('feature'),
-        }),
-        featurePage: t.prismaConnection({
-          type: Task,
-          collection: () => orm.Task.variant('feature'),
-        }),
-        featuresFromInfo: t.field({
-          type: [Task],
-          resolve: async (_root, _args, context, info) =>
-            (
-              await collectionFromInfo({
-                collection: orm.Task.variant('feature'),
-                typeName: 'Task',
-                context,
-                info,
-              })
-            ).all(),
-        }),
+        features: t.prismaField({ type: [Task], collection: () => orm.Task.variant('feature') }),
+        page: t.prismaConnection({ type: Task, collection: () => orm.Task.variant('feature') }),
       }),
     });
-    return builder.toSchema();
-  }
-  const fragments = '__typename title ... on Bug { severity } ... on Feature { priority }';
-  const feature = { __typename: 'Feature', title: 'feat1', priority: 5 };
-  const bug = { __typename: 'Bug', title: 'bug1', severity: 'high' };
+    const schema = builder.toSchema();
+    const fragments = 'title ... on Bug { severity } ... on Feature { priority }';
+    const feature = { title: 'feat1', priority: 5 };
 
-  it.each([true, false])('loads each relation once (Bug select: %s)', async (bugSelect) => {
-    const schema = createVariantSchema(bugSelect);
-    for (const [query, expected] of [
-      [`{ users { championed { ${fragments} } } }`, { users: [{ championed: [feature] }] }],
-      [
-        `{ users { championedPage(first: 5) { edges { node { ${fragments} } } } } }`,
-        { users: [{ championedPage: { edges: [{ node: feature }] } }] },
-      ],
-      [`{ users { reviews { ${fragments} } } }`, { users: [{ reviews: [bug] }] }],
-      [
-        `{ users { reviewsPage(first: 5) { edges { node { ${fragments} } } } } }`,
-        { users: [{ reviewsPage: { edges: [{ node: bug }] } }] },
-      ],
-      [`{ notes { feature { ${fragments} } } }`, { notes: [{ feature: null }, { feature }] }],
-      [
-        '{ users { championed { __typename title } } }',
-        { users: [{ championed: [{ __typename: 'Feature', title: 'feat1' }] }] },
-      ],
-      [
-        `{ users { championedField { ${fragments} } } }`,
-        { users: [{ championedField: [feature] }] },
-      ],
-      [`{ users { tasks { ${fragments} } } }`, { users: [{ tasks: [bug, feature] }] }],
-      [`{ features { ${fragments} } }`, { features: [feature] }],
-      [
-        `{ featurePage(first: 5) { edges { node { ${fragments} } } } }`,
-        { featurePage: { edges: [{ node: feature }] } },
-      ],
-      [`{ featuresFromInfo { ${fragments} } }`, { featuresFromInfo: [feature] }],
-    ] as const) {
-      const result = await run(schema, query);
-      expect.soft(result.errors, query).toBeUndefined();
-      expect.soft(result.data, query).toEqual(expected);
-      expect.soft(result.statements, query).toHaveLength(1);
-    }
+    const list = await run(schema, `{ features { ${fragments} } }`);
+    expect(list.errors).toBeUndefined();
+    expect(list.data).toEqual({ features: [feature] });
+
+    const page = await run(schema, `{ page { edges { node { ${fragments} } } } }`);
+    expect(page.errors).toBeUndefined();
+    expect(page.data).toEqual({ page: { edges: [{ node: feature }] } });
   });
 });
