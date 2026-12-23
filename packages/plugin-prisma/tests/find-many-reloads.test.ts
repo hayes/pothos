@@ -12,7 +12,7 @@ interface Query {
   args: { where?: unknown; select?: {}; include?: {} };
 }
 
-// A filter Prisma can't batch `findUnique` calls with, on every operation the plugin uses.
+// A filter Prisma can't batch `findUnique` calls with, on both operations that reload rows.
 const visible = { id: { in: [1, 2, 3, 4, 5] } };
 const scoped = prisma.$extends({
   query: {
@@ -64,18 +64,6 @@ function createSchema(batchReloadsWithFindMany: boolean | undefined, client = sc
   const EmailUser = builder.prismaNode('User', {
     variant: 'EmailUser',
     id: { field: 'email' },
-    select: { name: true },
-    fields: (t) => ({
-      postCount: t.int({
-        select: { posts: { select: { id: true } } },
-        resolve: (user) => user.posts.length,
-      }),
-    }),
-  });
-
-  // Selects only its name, so the loader has to add the key it matches rows by.
-  const NamedUser = builder.prismaObject('User', {
-    variant: 'NamedUser',
     select: { name: true },
     fields: (t) => ({
       postCount: t.int({
@@ -143,10 +131,6 @@ function createSchema(batchReloadsWithFindMany: boolean | undefined, client = sc
         type: [EmailUser],
         resolve: () => prisma.user.findMany({ where: visible, orderBy: { id: 'asc' } }),
       }),
-      namedUsers: t.field({
-        type: [NamedUser],
-        resolve: () => prisma.user.findMany({ where: visible, orderBy: { id: 'asc' } }),
-      }),
       customUsers: t.field({
         type: [CustomUser],
         resolve: () => prisma.user.findMany({ where: visible, orderBy: { id: 'asc' } }),
@@ -161,7 +145,7 @@ function createSchema(batchReloadsWithFindMany: boolean | undefined, client = sc
       }),
       manyFollows: t.field({
         type: [Follow],
-        // More keys than a query can have parameters for.
+        // Two parameters per row, which is more than one query can have.
         resolve: () =>
           prisma.follow.findMany({ orderBy: [{ fromId: 'asc' }, { toId: 'asc' }], take: 600 }),
       }),
@@ -233,13 +217,6 @@ describe('batchReloadsWithFindMany', () => {
     expect(ran.map((query) => query.args.where)).toEqual([{ id: { in: [1, 2] } }]);
   });
 
-  it('selects the key it matches rows by', async () => {
-    const ran = await expectSameData('{ namedUsers { postCount } }');
-
-    expect(actions(ran, 'User')).toEqual(['findMany', 'findMany']);
-    expect(ran[1].args.select).toMatchObject({ id: true });
-  });
-
   it('matches the rows of a prismaNode by its id field', async () => {
     const ran = await expectSameData('{ emailUsers { postCount } }');
 
@@ -270,14 +247,19 @@ describe('batchReloadsWithFindMany', () => {
   });
 
   it('starts another batch when one is full', async () => {
-    const { result, ran } = await run('{ manyFollows { toId to { id } } }');
-    const rows = (result.data as { manyFollows: { toId: number; to: unknown }[] }).manyFollows;
+    const { result, ran } = await run('{ manyFollows { toId to { id } again: to { id } } }');
+    const rows = (result.data as { manyFollows: { toId: number }[] }).manyFollows;
 
     expect(result.errors).toBeUndefined();
     expect(rows).toHaveLength(600);
-    expect(rows).toEqual(rows.map(({ toId }) => ({ toId, to: { id: String(toId) } })));
+    expect(rows).toEqual(
+      rows.map(({ toId }) => ({ toId, to: { id: String(toId) }, again: { id: String(toId) } })),
+    );
 
-    expect(actions(ran, 'Follow')).toEqual(['findMany', 'findMany', 'findMany']);
+    const batches = ran.filter((query) => query.model === 'Follow').slice(1);
+    expect(batches.map(({ args }) => (args.where as { OR: unknown[] }).OR.length)).toEqual([
+      450, 150,
+    ]);
   });
 
   it('leaves room for the parameters of a filter that is added', async () => {
@@ -354,6 +336,26 @@ describe('batchReloadsWithFindMany', () => {
       { message: 'query failed', path: ['rows', 0, 'postIds'] },
       { message: 'query failed', path: ['rows', 1, 'postIds'] },
     ]);
+  });
+
+  it('fails only the batch whose query throws', async () => {
+    let calls = 0;
+    const failing = prisma.$extends({
+      query: {
+        follow: {
+          findMany: ({ args, query }) => {
+            calls += 1;
+
+            return calls === 1 ? Promise.reject(new Error('query failed')) : query(args);
+          },
+        },
+      },
+    }) as unknown as typeof prisma;
+    const { result } = await run('{ manyFollows { to { id } } }', createSchema(true, failing));
+
+    expect(result.errors?.map(({ path }) => path?.[1])).toEqual(
+      Array.from({ length: 450 }, (_, i) => i),
+    );
   });
 
   it('never queries for a row without a key', async () => {

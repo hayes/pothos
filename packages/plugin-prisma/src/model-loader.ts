@@ -297,11 +297,16 @@ export class ModelLoader {
   }
 
   /** The filtered count of `relation` for `model`, batched like any other reload. */
-  loadCount(fieldMap: FieldMap, relation: string, count: unknown, model: object): Promise<number> {
+  loadCount(
+    fieldMap: FieldMap,
+    relation: string,
+    count: true | SelectionMap,
+    model: object,
+  ): Promise<number> {
     const root = prismaAdapter.createNode(fieldMap);
     prismaAdapter.mergeQuery(root, {
       select: { _count: { select: { [relation]: count } } },
-    } as SelectionMap);
+    });
 
     return this.stageQuery({ root }, model).then(
       (row) => (row as { _count: Record<string, number> })._count[relation],
