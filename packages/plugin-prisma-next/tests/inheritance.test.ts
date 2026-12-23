@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import SchemaBuilder, { PothosSchemaError } from '@pothos/core';
 import ErrorsPlugin from '@pothos/plugin-errors';
 import RelayPlugin from '@pothos/plugin-relay';
+import { all } from '@prisma/orm-sqlite/orm-client';
 import { contractFromJson } from '@prisma/orm-sqlite/static';
 import { GraphQLError, printSchema } from 'graphql';
 import { describe, expect, it } from 'vitest';
@@ -2566,4 +2567,28 @@ describe('the query of a relation targeting a variant model, by its own and inhe
     const result = await run(schema, '{ users { page(first: 1) { totalCount } } }');
     expect(result.data.users).toEqual([{ page: { totalCount: 3 } }]);
   });
+});
+
+it("updates every row of a variant with Prisma's all()", async () => {
+  const updateDb = useDatabase(contract, sql);
+  const builder = new SchemaBuilder<{ PrismaContract: Contract }>({
+    plugins: [PrismaNextPlugin],
+    prisma: { client: updateDb.client },
+  });
+  builder.prismaObject('Bug', { fields: (t) => ({ title: t.exposeString('title') }) });
+  builder.queryType({ fields: (t) => ({ bugs: t.prismaField({ type: ['Bug'] }) }) });
+  builder.mutationType({
+    fields: (t) => ({
+      renameBugs: t.prismaField({
+        type: ['Bug'],
+        resolve: (bugs) => bugs.where(all()).updateAll({ title: 'renamed' }),
+      }),
+    }),
+  });
+  const result = await run(builder.toSchema(), 'mutation { renameBugs { title } }');
+  expect(result.errors).toBeUndefined();
+  expect(result.data.renameBugs.length).toBeGreaterThan(0);
+  expect(new Set(result.data.renameBugs.map((bug: { title: string }) => bug.title))).toEqual(
+    new Set(['renamed']),
+  );
 });

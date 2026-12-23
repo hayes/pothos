@@ -4,6 +4,7 @@
 import SchemaBuilder from '@pothos/core';
 import RelayPlugin from '@pothos/plugin-relay';
 import WithInputPlugin from '@pothos/plugin-with-input';
+import { all } from '@prisma/orm-sqlite/orm-client';
 import type { SqliteClient } from '@prisma/orm-sqlite/runtime';
 import type { GraphQLResolveInfo } from 'graphql';
 import { expectTypeOf } from 'vitest';
@@ -363,6 +364,10 @@ inheritance.mutationType({
     updateFiltered: t.prismaField({
       type: ['Bug'],
       resolve: (bugs) => bugs.where({ id: 't1' }).updateAll({ title: 'x' }),
+    }),
+    updateEvery: t.prismaField({
+      type: ['Bug'],
+      resolve: (bugs) => bugs.where(all()).updateAll({ title: 'x' }),
     }),
     updateFirstFiltered: t.prismaField({
       type: 'Bug',
