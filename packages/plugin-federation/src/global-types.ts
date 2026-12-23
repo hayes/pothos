@@ -4,9 +4,11 @@ import type {
   FieldRequiredness,
   InferredFieldOptionsByKind,
   InputFieldMap,
+  InputShapeFromTypeParam,
   InputType,
   MaybePromise,
   Resolver,
+  RootName,
   SchemaTypes,
   ShapeFromTypeParam,
   TypeParam,
@@ -15,6 +17,7 @@ import type { GraphQLResolveInfo, GraphQLSchema } from 'graphql';
 import type { ExternalEntityRef } from './external-ref.js';
 import type {
   FieldSet,
+  FromContextOption,
   KeyDirective,
   PothosFederationPlugin,
   Selection,
@@ -51,6 +54,7 @@ declare global {
         Args,
         ResolveReturnShape
       > & {
+        /** Adds `@requires` with a selection of external fields, which are added to the resolver's parent */
         requires?: Selection<ResolveShape & object>;
       } & InferredFieldOptionsByKind<
           Types,
@@ -115,9 +119,13 @@ declare global {
 
       toSubGraphSchema: (
         options: BuildSchemaOptions<Types> & {
+          /** The federation version to link. Defaults to v2.6, or the lowest later version that supports the directives in your schema */
           linkUrl?: string;
           composeDirectives?: `@${string}`[];
+          /** The federation directives to import. Defaults to the directives used in your schema */
           federationDirectives?: string[];
+          /** Adds `@tag` to the schema (federation v2.3) */
+          tag?: string[] | string;
         },
       ) => GraphQLSchema;
 
@@ -154,14 +162,34 @@ declare global {
 
     export interface ObjectTypeOptions<Types extends SchemaTypes, Shape> {
       shareable?: boolean;
-      tag?: string[] | string;
       authenticated?: boolean;
       requiresScopes?: Types['FederationScopes'][][];
       policy?: Types['FederationPolicies'][][];
       cost?: number;
+      /** Adds `@context` with the names of the contexts this type provides (federation v2.8) */
+      federationContext?: string[] | string;
+      /** Cache tag formats for this entity (federation v2.12) */
+      cacheTag?: string[] | string;
+    }
+
+    export interface RootTypeOptions<Types extends SchemaTypes, Type extends RootName> {
+      shareable?: boolean;
+      authenticated?: boolean;
+      requiresScopes?: Types['FederationScopes'][][];
+      policy?: Types['FederationPolicies'][][];
+      cost?: number;
+      /** Adds `@context` with the names of the contexts this type provides (federation v2.8) */
+      federationContext?: string[] | string;
+    }
+
+    export interface UnionTypeOptions<Types extends SchemaTypes> {
+      /** Adds `@context` with the names of the contexts this type provides (federation v2.8) */
+      federationContext?: string[] | string;
     }
 
     export interface InterfaceTypeOptions<Types extends SchemaTypes, Shape> {
+      /** Adds `@context` with the names of the contexts this type provides (federation v2.8) */
+      federationContext?: string[] | string;
       authenticated?: boolean;
       requiresScopes?: Types['FederationScopes'][][];
       policy?: Types['FederationPolicies'][][];
@@ -183,10 +211,13 @@ declare global {
 
     export interface BaseTypeOptions<Types extends SchemaTypes = SchemaTypes> {
       inaccessible?: boolean;
+      tag?: string[] | string;
     }
 
     export interface EnumValueConfig<Types extends SchemaTypes> {
       inaccessible?: boolean;
+      tag?: string[] | string;
+      /** @deprecated `@cost` is not allowed on enum values, set it on the enum instead */
       cost?: number;
     }
 
@@ -213,6 +244,25 @@ declare global {
         sizedFields?: string[];
         requireOneSlicingArgument?: boolean;
       };
+      /**
+       * Adds `@provides` to a field that returns an interface or union. Use `ref.provides` for external entities.
+       * The resolver must return the provided fields, which is not type checked.
+       */
+      provides?: Selection<object>;
+      /** Cache tag formats for this root query field (federation v2.12) */
+      cacheTag?: string[] | string;
+    }
+
+    export interface ArgFieldOptions<
+      Types extends SchemaTypes = SchemaTypes,
+      Type extends InputType<Types> | [InputType<Types>] = InputType<Types> | [InputType<Types>],
+      Req extends FieldRequiredness<Type> = FieldRequiredness<Type>,
+    > {
+      /**
+       * A context and selection, like `$user { id }`, the router uses to set this argument (federation v2.8).
+       * The argument and any list items must be nullable, and it can not have a default value.
+       */
+      fromContext?: FromContextOption<Type, InputShapeFromTypeParam<Types, Type, Req>>;
     }
 
     export interface InputFieldOptions<

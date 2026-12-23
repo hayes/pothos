@@ -250,7 +250,7 @@ import { startStandaloneServer } from '@apollo/server/standalone';
 
 // Use `toSubGraphSchema` method to add subGraph specific types and queries to the schema
 const schema = builder.toSubGraphSchema({
-  // defaults to v2.6
+  // defaults to v2.6, or a later version if your directives need it
   linkUrl: 'https://specs.apollo.dev/federation/v2.3',
   // defaults to the list of directives used in your schema
   federationDirectives: ['@key', '@external', '@requires', '@provides'],
@@ -282,10 +282,45 @@ also prints the `_service` and `_entities` fields, but this query leaves them ou
 With graphql 17, `@apollo/subgraph` 2.17 leaves out default values that are set in code, so an
 argument like `first: Int! = 5` is printed as the required `first: Int!`. graphql 16 is not affected.
 
-### Field directives
+### Directive options
 
-Several federation directives can be configured directly when defining a field includes
-`@shareable`, `@tag`, `@inaccessible`, and `@override`.
+These options add federation directives to your types, fields, arguments, and schema. `tag`,
+`federationContext`, and `cacheTag` accept a single value or an array.
+
+| Directive             | Federation | Option                                                                                   |
+| --------------------- | ---------- | ---------------------------------------------------------------------------------------- |
+| `@key`                | v2.0       | `builder.asEntity`, `builder.externalRef`, and `builder.keyDirective` for `resolvable`   |
+| `@extends`            | v2.0       | Added by `builder.externalRef`                                                           |
+| `@external`           | v2.0       | `externalFields` on external refs                                                        |
+| `@requires`           | v2.0       | `requires` on fields of external refs                                                    |
+| `@provides`           | v2.0       | `ref.provides`, or `provides` on fields that return interfaces and unions                |
+| `@shareable`          | v2.0       | `shareable` on objects and fields                                                        |
+| `@inaccessible`       | v2.0       | `inaccessible` on types, fields, arguments, input fields, and enum values                |
+| `@override`           | v2.0       | `override` on fields (`label` needs v2.7)                                                |
+| `@tag`                | v2.0       | `tag` on any type, field, argument, or enum value, and the schema (schema tags need v2.3) |
+| `@composeDirective`   | v2.1       | `composeDirectives` in `toSubGraphSchema`                                                |
+| `@interfaceObject`    | v2.3       | `interfaceObject` in `builder.asEntity`                                                  |
+| `@authenticated`      | v2.5       | `authenticated` on objects, fields, scalars, and enums                                   |
+| `@requiresScopes`     | v2.5       | `requiresScopes` on objects, fields, scalars, and enums                                  |
+| `@policy`             | v2.6       | `policy` on objects, fields, scalars, and enums                                          |
+| `@context`            | v2.8       | `federationContext` on objects, interfaces, and unions                                   |
+| `@fromContext`        | v2.8       | `fromContext` on arguments                                                               |
+| `@cost`               | v2.9       | `cost` on objects, fields, arguments, input fields, scalars, and enums                   |
+| `@listSize`           | v2.9       | `listSize` on fields                                                                     |
+| `@connect`            | v2.10      | `directives`, see [Connectors](#connectors)                                              |
+| `@source`             | v2.10      | `schemaDirectives`, see [Connectors](#connectors)                                        |
+| `@cacheTag`           | v2.12      | `cacheTag` on entities and query fields                                                  |
+
+Access control, demand control, and response caching need a router that is
+[connected to GraphOS](https://www.apollographql.com/docs/graphos/routing/graphos-features).
+
+`toSubGraphSchema` links federation v2.6, or the lowest later version that supports the directives you
+use. Set `linkUrl` to link a specific version. Your router and composition need to support that version.
+With `linkUrl`, directives from all of your [sub-graphs](https://pothos-graphql.dev/docs/plugins/sub-graph) are
+imported. If one is newer than the linked version, list the directives to import in `federationDirectives`.
+
+Directives you add with the `directives` option instead, like `directives: { external: {} }` on an object, are not
+imported automatically. List every federation directive your schema uses in `federationDirectives`.
 
 ```ts
 t.field({
@@ -293,12 +328,197 @@ t.field({
   shareable: true,
   tag: ['someTag'],
   inaccessible: true,
-  override: { from: 'users' },
+  override: { from: 'users', label: 'percent(10)' },
   resolve: () => 'example',
 });
 ```
 
-For more details on these directives, see the official Federation documentation.
+`provides` selects fields from the members of an interface or union. The fields must be `externalFields`
+on the member types, and the resolver needs to return them, which isn't type checked:
+
+```ts
+import { type FieldSet } from '@pothos/plugin-federation';
+
+t.field({
+  type: SearchResult,
+  provides: builder.selection('... on Shop { name }' as FieldSet<{ name: string }>),
+  resolve: () => ({ id: '1', name: 'Corner shop' }),
+});
+```
+
+For more details on these directives, see the
+[official Federation documentation](https://www.apollographql.com/docs/graphos/schema-design/federated-schemas/reference/directives).
+
+### Access control
+
+`FederationScopes` and `FederationPolicies` set the types of the scopes and policies you can use:
+
+```ts
+const builder = new SchemaBuilder<{
+  FederationScopes: 'orders:read' | 'admin';
+  FederationPolicies: 'support';
+}>({
+  plugins: [DirectivePlugin, FederationPlugin],
+  directives: { useGraphQLToolsUnorderedDirectives: true },
+});
+
+builder.objectRef<{ total: number; notes: string }>('Order').implement({
+  authenticated: true,
+  fields: (t) => ({
+    // Needs either scope. Scopes in the same inner array are all required
+    total: t.exposeInt('total', { requiresScopes: [['orders:read'], ['admin']] }),
+    notes: t.exposeString('notes', { policy: [['support']] }),
+  }),
+});
+```
+
+The router enforces these directives, not the subgraph. Composition no longer accepts them on
+interfaces or interface fields.
+
+### Demand control
+
+The router uses `cost` and `listSize` to estimate how expensive a query is, and can reject queries that
+cost too much. Composition rejects `cost` on interface fields.
+
+```ts
+t.field({
+  type: [Product],
+  args: {
+    first: t.arg.int({ cost: 1 }),
+  },
+  cost: 5,
+  listSize: { assumedSize: 10, slicingArguments: ['first'], requireOneSlicingArgument: false },
+  resolve: (_root, { first }) => loadProducts(first ?? 10),
+});
+```
+
+### Sharing data with contexts
+
+A type can share its fields with the types nested below it. Name a context with
+`federationContext`, then use `fromContext` on an argument to select a field from it:
+
+```ts
+const Payment = builder.objectRef<{ id: string; amount: number }>('Payment').implement({
+  fields: (t) => ({
+    id: t.exposeID('id', { nullable: false }),
+    total: t.string({
+      args: {
+        currency: t.arg.string({ fromContext: '$customer { currency }' }),
+      },
+      resolve: (payment, { currency }) => `${payment.amount} ${currency ?? 'USD'}`,
+    }),
+  }),
+});
+
+builder.asEntity(Payment, {
+  key: builder.selection<{ id: string }>('id'),
+  resolveReference: ({ id }) => loadPayment(id),
+});
+
+builder.objectRef<{ currency: string; payments: { id: string; amount: number }[] }>('Customer').implement({
+  federationContext: 'customer',
+  fields: (t) => ({
+    currency: t.exposeString('currency'),
+    payments: t.expose('payments', { type: [Payment] }),
+  }),
+});
+```
+
+The router sets the argument and hides it from clients. Composition has a few requirements:
+
+- The argument and any list items must be nullable. For lists, use `required: { list: false, items: false }`.
+- The argument can't have a default value.
+- The type with the argument must be an entity with a resolvable key.
+- The field can't implement an interface field.
+- The context must be set in the same subgraph, and its name can't contain underscores.
+- Composition 2.15 rejects selections from a context that is set on a union.
+
+### Cache tags
+
+`cacheTag` labels cached responses, so you can invalidate them by tag:
+
+```ts
+const Product = builder.objectRef<{ id: string }>('Product').implement({
+  cacheTag: ['products', 'product-{$key.id}'],
+  fields: (t) => ({ id: t.exposeID('id', { nullable: false }) }),
+});
+
+builder.asEntity(Product, {
+  key: builder.selection<{ id: string }>('id'),
+  resolveReference: ({ id }) => ({ id }),
+});
+
+builder.queryField('product', (t) =>
+  t.field({
+    type: Product,
+    args: { id: t.arg.string({ required: true }) },
+    cacheTag: 'product-{$args.id}',
+    resolve: (_root, { id }) => ({ id }),
+  }),
+);
+```
+
+Types with a `cacheTag` must be entities with a resolvable key. Their tags can only use `$key` fields that are part of every key.
+
+### Connectors
+
+[Apollo Connectors](https://www.apollographql.com/docs/graphos/connectors) let the router load data from
+REST APIs. There are no options for them, but you can add `@connect` and `@source` with the
+[directives plugin](https://pothos-graphql.dev/docs/plugins/directives). They need `@apollo/subgraph` 2.15 or later.
+
+Define the directives in the `Directives` type of your builder to have them type checked:
+
+```ts
+const builder = new SchemaBuilder<{
+  Directives: {
+    connect: {
+      locations: 'FIELD_DEFINITION' | 'OBJECT';
+      args: { source?: string; http?: { GET: string }; selection: string; entity?: boolean };
+    };
+    link: { locations: 'SCHEMA'; args: { url: string; import?: string[] } };
+    source: { locations: 'SCHEMA'; args: { name: string; http: { baseURL: string } } };
+  };
+}>({
+  plugins: [DirectivePlugin, FederationPlugin],
+  directives: { useGraphQLToolsUnorderedDirectives: true },
+});
+
+builder.queryType({
+  fields: (t) => ({
+    product: t.field({
+      type: Product,
+      nullable: true,
+      args: { id: t.arg.id({ required: true }) },
+      directives: {
+        connect: {
+          source: 'api',
+          http: { GET: '/products/{$args.id}' },
+          selection: 'id name',
+          entity: true,
+        },
+      },
+      // The router resolves this field, so this is never called
+      resolve: () => null,
+    }),
+  }),
+});
+
+const schema = builder.toSubGraphSchema({
+  // connect v0.4 needs federation v2.13
+  linkUrl: 'https://specs.apollo.dev/federation/v2.13',
+  schemaDirectives: {
+    link: { url: 'https://specs.apollo.dev/connect/v0.4', import: ['@connect', '@source'] },
+    source: { name: 'api', http: { baseURL: 'https://api.example.com' } },
+  },
+});
+```
+
+connect v0.4 also needs router v2.16 and composition v2.14.1 or later. For connect v0.1, v0.2, or v0.3, link
+federation v2.10, v2.11, or v2.12.
+
+To add a directive more than once, use an array: `source: [{ ... }, { ... }]`.
+
+In a subgraph that uses connectors, every query and mutation field needs `@connect`.
 
 ### interface entities and @interfaceObject
 

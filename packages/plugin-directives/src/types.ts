@@ -33,3 +33,12 @@ export type Directives<Types extends SchemaTypes, Location extends DirectiveLoca
   | {
       [K in DirectivesFor<Types, Location>]?: Types['Directives'][K]['args'] & {};
     };
+
+/** `Directives`, or an object with an array of args for directives that are repeated */
+export type DirectivesOption<Types extends SchemaTypes, Location extends DirectiveLocation> =
+  | Directives<Types, Location>
+  | {
+      [K in DirectivesFor<Types, Location>]?:
+        | (Types['Directives'][K]['args'] & {})
+        | (Types['Directives'][K]['args'] & {})[];
+    };

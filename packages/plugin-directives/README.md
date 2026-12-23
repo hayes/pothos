@@ -61,8 +61,8 @@ builder.queryField('greeting', (t) =>
 );
 ```
 
-For a directive that occurs once, an object is also accepted. This is an alternative definition
-of the same field:
+An object keyed by directive name is also accepted. This is an alternative definition of the same
+field:
 
 ```typescript
 builder.queryField('greeting', (t) =>
@@ -72,6 +72,8 @@ builder.queryField('greeting', (t) =>
   }),
 );
 ```
+
+To repeat a directive in this format, use an array of arguments: `{ rateLimit: [{ ... }, { ... }] }`.
 
 With `useGraphQLToolsUnorderedDirectives: true`, `extensions.directives` is an object keyed by
 directive name. `@graphql-tools/utils` 10.4 and later expect this format, and so does

@@ -1,0 +1,124 @@
+// Type-level assertions for the directive options (checked by `pnpm type`).
+import SchemaBuilder from '@pothos/core';
+import DirectivesPlugin from '@pothos/plugin-directives';
+import FederationPlugin from '../src';
+
+const builder = new SchemaBuilder({
+  plugins: [DirectivesPlugin, FederationPlugin],
+  directives: { useGraphQLToolsUnorderedDirectives: true },
+});
+
+builder.queryField('contextArgs', (t) =>
+  t.string({
+    args: {
+      nullable: t.arg.string({ fromContext: '$user { id }' }),
+      optional: t.arg.string({ required: false, fromContext: '$user { id }' }),
+      list: t.arg({
+        type: ['String'],
+        required: { list: false, items: false },
+        fromContext: '$user { ids }',
+      }),
+      // @ts-expect-error list items are required by default
+      defaultItems: t.arg.stringList({ fromContext: '$user { ids }' }),
+      requiredItems: t.arg({
+        type: ['String'],
+        required: { list: false, items: true },
+        // @ts-expect-error list items must be nullable
+        fromContext: '$user { ids }',
+      }),
+      listRef: t.arg({
+        type: t.arg.listRef('String', { required: false }),
+        fromContext: '$user { ids }',
+      }),
+      defaultListRef: t.arg({
+        type: t.arg.listRef('String'),
+        // @ts-expect-error list items are required by default
+        fromContext: '$user { ids }',
+      }),
+      // @ts-expect-error the context name needs a $ prefix
+      prefix: t.arg.string({ fromContext: 'user { id }' }),
+      // @ts-expect-error context arguments must be nullable
+      required: t.arg.string({ required: true, fromContext: '$user { id }' }),
+      // @ts-expect-error context arguments must be nullable
+      requiredList: t.arg.stringList({ required: true, fromContext: '$user { ids }' }),
+      requiredListObject: t.arg({
+        type: ['String'],
+        required: { list: true, items: false },
+        // @ts-expect-error context arguments must be nullable
+        fromContext: '$user { ids }',
+      }),
+    },
+    resolve: (_root, { nullable, list }) => {
+      const value: string | null | undefined = nullable;
+      const items: (string | null | undefined)[] | null | undefined = list;
+      // @ts-expect-error the value may be missing
+      const required: string = nullable;
+      return `${value} ${items} ${required}`;
+    },
+  }),
+);
+
+const requiredBuilder = new SchemaBuilder<{ DefaultInputFieldRequiredness: true }>({
+  plugins: [DirectivesPlugin, FederationPlugin],
+  directives: { useGraphQLToolsUnorderedDirectives: true },
+  defaultInputFieldRequiredness: true,
+});
+
+requiredBuilder.queryField('contextArgs', (t) =>
+  t.string({
+    args: {
+      optional: t.arg.string({ required: false, fromContext: '$user { id }' }),
+      // @ts-expect-error arguments are required by default
+      required: t.arg.string({ fromContext: '$user { id }' }),
+    },
+    resolve: () => '',
+  }),
+);
+
+builder.inputType('Input', {
+  fields: (t) => ({
+    // @ts-expect-error input fields can not be set from context
+    field: t.string({ fromContext: '$user { id }' }),
+  }),
+});
+
+builder.enumType('Enum', {
+  values: {
+    A: { tag: 'a', inaccessible: true },
+    B: { cost: 1 },
+    C: { value: 1, cost: 1 },
+  },
+});
+
+builder.interfaceRef<{ id: string }>('Interface').implement({
+  federationContext: ['a', 'b'],
+  // @ts-expect-error @cost is not allowed on interfaces
+  cost: 1,
+});
+
+const typedBuilder = new SchemaBuilder<{
+  Directives: {
+    connect: {
+      locations: 'FIELD_DEFINITION' | 'OBJECT';
+      args: { selection: string; entity?: boolean };
+    };
+    source: { locations: 'SCHEMA'; args: { name: string } };
+  };
+}>({
+  plugins: [DirectivesPlugin, FederationPlugin],
+  directives: { useGraphQLToolsUnorderedDirectives: true },
+});
+
+typedBuilder.queryType({
+  fields: (t) => ({
+    valid: t.string({ directives: { connect: { selection: 'id' } }, resolve: () => '' }),
+    // @ts-expect-error selection must be a string
+    args: t.string({ directives: { connect: { selection: 1 } }, resolve: () => '' }),
+    // @ts-expect-error @source is only allowed on the schema
+    location: t.string({ directives: { source: { name: 'a' } }, resolve: () => '' }),
+  }),
+});
+
+typedBuilder.toSubGraphSchema({
+  schemaDirectives: { source: [{ name: 'a' }, { name: 'b' }] },
+});

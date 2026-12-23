@@ -3,6 +3,7 @@ import type {
   FieldMap,
   FieldRef,
   GenericFieldRef,
+  InputListRef,
   InterfaceParam,
   SchemaTypes,
 } from '@pothos/core';
@@ -87,3 +88,11 @@ export interface KeyDirective<Shape extends object, Resolvable extends boolean =
   extends Selection<Shape> {
   resolvable?: Resolvable;
 }
+
+export type FromContextOption<Type, Shape> = null extends Shape
+  ? Type extends InputListRef<SchemaTypes, unknown> | [unknown]
+    ? null extends NonNullable<Shape>[number & keyof NonNullable<Shape>]
+      ? `$${string}`
+      : 'fromContext list items must be nullable'
+    : `$${string}`
+  : 'fromContext arguments must be nullable';

@@ -5,6 +5,7 @@ import SchemaBuilder, {
   type PothosEnumValueConfig,
   type PothosInputFieldConfig,
   type PothosOutputFieldConfig,
+  PothosSchemaError,
   type PothosTypeConfig,
   type SchemaTypes,
   type TypeParam,
@@ -14,6 +15,7 @@ import { defaultFieldResolver } from 'graphql';
 import { providesMap } from './external-ref.js';
 import {
   addUsedDirectives,
+  type DirectiveList,
   type DirectiveOption,
   entityMapping,
   keyDirective,
@@ -48,10 +50,7 @@ export class PothosFederationPlugin<Types extends SchemaTypes> extends BasePlugi
       ...getCommonDirectives(typeConfig),
     ];
 
-    addUsedDirectives(
-      this.builder,
-      typeDirectives.map((d) => d.name),
-    );
+    addUsedDirectives(this.builder, typeDirectives);
 
     return {
       ...typeConfig,
@@ -80,7 +79,8 @@ export class PothosFederationPlugin<Types extends SchemaTypes> extends BasePlugi
       {}
     >['ExtendedEntity'];
 
-    const ref = unwrapOutputListParam(options.type);
+    const provides =
+      options.provides?.selection ?? providesMap.get(unwrapOutputListParam(options.type));
     const resolve = (
       fieldConfig.kind === 'ExternalEntity' ? (defaultFieldResolver as never) : fieldConfig.resolve
     )!;
@@ -88,17 +88,14 @@ export class PothosFederationPlugin<Types extends SchemaTypes> extends BasePlugi
     const fieldDirectives = [
       options.requires ? { name: 'requires', args: { fields: options.requires.selection } } : null,
       fieldConfig.kind === 'ExternalEntity' ? { name: 'external' } : null,
-      providesMap.has(ref) ? { name: 'provides', args: { fields: providesMap.get(ref) } } : null,
+      provides ? { name: 'provides', args: { fields: provides } } : null,
       fieldConfig.pothosOptions.override
         ? { name: 'override', args: fieldConfig.pothosOptions.override }
         : null,
       ...getCommonDirectives(fieldConfig),
-    ].filter(Boolean) as { name: string }[];
+    ].filter(Boolean) as DirectiveList;
 
-    addUsedDirectives(
-      this.builder,
-      fieldDirectives.map((d) => d.name),
-    );
+    addUsedDirectives(this.builder, fieldDirectives);
 
     const directives = mergeDirectives(
       this.builder,
@@ -117,6 +114,15 @@ export class PothosFederationPlugin<Types extends SchemaTypes> extends BasePlugi
   }
 
   override onInputFieldConfig(fieldConfig: PothosInputFieldConfig<Types>) {
+    if (
+      (fieldConfig.pothosOptions as { fromContext?: string }).fromContext &&
+      fieldConfig.defaultValue !== undefined
+    ) {
+      throw new PothosSchemaError(
+        `Argument ${fieldConfig.name} of ${fieldConfig.parentType}.${fieldConfig.parentField} can not have a default value because it uses fromContext`,
+      );
+    }
+
     return addCommonDirectives(this.builder, fieldConfig);
   }
 
@@ -142,17 +148,13 @@ function getCommonDirectives<
         sizedFields?: string[];
         requireOneSlicingArgument?: boolean;
       };
+      federationContext?: string[] | string;
+      fromContext?: string;
+      cacheTag?: string[] | string;
     };
   },
 >(config: T) {
-  const tags =
-    typeof config.pothosOptions.tag === 'string'
-      ? [config.pothosOptions.tag]
-      : (config.pothosOptions.tag ?? []);
-  const tagDirectives = tags.map((tag) => ({
-    name: 'tag',
-    args: { name: tag },
-  }));
+  const { tag, federationContext = [], fromContext, cacheTag = [] } = config.pothosOptions;
   const requiresScopes = config.pothosOptions.requiresScopes
     ? {
         name: 'requiresScopes',
@@ -183,8 +185,11 @@ function getCommonDirectives<
     policy,
     cost,
     listSize,
-    ...tagDirectives,
-  ].filter(Boolean) as { name: string }[];
+    ...[tag ?? []].flat().map((name) => ({ name: 'tag', args: { name } })),
+    ...[federationContext].flat().map((name) => ({ name: 'context', args: { name } })),
+    fromContext ? { name: 'fromContext', args: { field: fromContext } } : null,
+    ...[cacheTag].flat().map((format) => ({ name: 'cacheTag', args: { format } })),
+  ].filter(Boolean) as DirectiveList;
 }
 
 function addCommonDirectives<
@@ -198,10 +203,7 @@ function addCommonDirectives<
   },
 >(builder: PothosSchemaTypes.SchemaBuilder<Types>, config: T): T {
   const commonDirectives = getCommonDirectives(config);
-  addUsedDirectives(
-    builder,
-    commonDirectives.map((d) => d.name),
-  );
+  addUsedDirectives(builder, commonDirectives);
 
   const directives = mergeDirectives(
     builder,

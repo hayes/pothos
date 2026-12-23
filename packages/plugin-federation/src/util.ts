@@ -1,9 +1,9 @@
 import type { SchemaTypes } from '@pothos/core';
-import type { GraphQLResolveInfo } from 'graphql';
+import type { GraphQLResolveInfo, GraphQLSchema } from 'graphql';
 import type { KeyDirective, Selection } from './types.js';
 
-type DirectiveList = { name: string; args?: object }[];
 export type DirectiveOption = DirectiveList | Record<string, object>;
+export type DirectiveList = { name: string; args?: object }[];
 
 export function keyDirective(key: KeyDirective<object> | KeyDirective<object>[]): {
   name: string;
@@ -33,18 +33,21 @@ export function usesDirectivesByName<Types extends SchemaTypes>(
   return !!builder.options.directives?.useGraphQLToolsUnorderedDirectives;
 }
 
+function toDirectiveList(directives: DirectiveOption | undefined): DirectiveList {
+  return Array.isArray(directives)
+    ? directives
+    : Object.entries(directives ?? {}).flatMap(([name, args]) =>
+        [args].flat().map((entry) => ({ name, args: entry as object })),
+      );
+}
+
 // Returns the format selected by `useGraphQLToolsUnorderedDirectives`
 export function mergeDirectives<Types extends SchemaTypes>(
   builder: PothosSchemaTypes.SchemaBuilder<Types>,
   existing: DirectiveOption | undefined,
   add: DirectiveList,
 ): DirectiveList | Record<string, object[]> {
-  const existingList = Array.isArray(existing)
-    ? existing
-    : Object.entries(existing ?? {}).flatMap(([name, args]) =>
-        [args].flat().map((entry) => ({ name, args: entry as object })),
-      );
-  const directives = [...existingList, ...add];
+  const directives = [...toDirectiveList(existing), ...add];
 
   if (!usesDirectivesByName(builder)) {
     return directives;
@@ -74,27 +77,54 @@ export const entityMapping = new WeakMap<
 >();
 
 // biome-ignore lint/suspicious/noExplicitAny: this is fine
-export const usedDirectives = new WeakMap<PothosSchemaTypes.SchemaBuilder<any>, Set<string>>();
+const usedDirectives = new WeakMap<PothosSchemaTypes.SchemaBuilder<any>, Set<string>>();
 
 export function getUsedDirectives<Types extends SchemaTypes>(
   builder: PothosSchemaTypes.SchemaBuilder<Types>,
 ) {
-  builder.toSchema();
-  return [...(usedDirectives.get(builder) ?? new Set())]
-    .map((d) => (d.startsWith('@') ? d : `@${d}`))
-    .sort();
+  return [...(usedDirectives.get(builder) ?? [])].map((name) => `@${name}`).sort();
 }
 
 export function addUsedDirectives<Types extends SchemaTypes>(
   builder: PothosSchemaTypes.SchemaBuilder<Types>,
-  directives: string[],
+  directives: DirectiveList,
 ): void {
   if (!usedDirectives.has(builder)) {
     usedDirectives.set(builder, new Set());
   }
 
-  const set = usedDirectives.get(builder)!;
-  for (const directive of directives) {
-    set.add(directive);
+  const used = usedDirectives.get(builder)!;
+  for (const { name } of directives) {
+    used.add(name);
   }
+}
+
+/** Lists the directives applied to types, fields, arguments, input fields, and enum values */
+export function getAppliedDirectives(schema: GraphQLSchema) {
+  return Object.values(schema.getTypeMap())
+    .flatMap((type) => [
+      type,
+      ...('getValues' in type ? type.getValues() : []),
+      ...('getFields' in type ? Object.values(type.getFields()) : []),
+    ])
+    .flatMap((node) => [node, ...('args' in node ? node.args : [])])
+    .flatMap(({ extensions }) => toDirectiveList(extensions.directives as DirectiveOption));
+}
+
+// The federation 2.x versions that added directives after v2.6
+export const directiveVersions: Record<string, number> = {
+  '@context': 8,
+  '@fromContext': 8,
+  '@cost': 9,
+  '@listSize': 9,
+  '@cacheTag': 12,
+};
+
+export function defaultLinkUrl(imports: string[], usesOverrideLabel: boolean) {
+  const version = Math.max(
+    usesOverrideLabel ? 7 : 6,
+    ...imports.map((name) => directiveVersions[name] ?? 0),
+  );
+
+  return `https://specs.apollo.dev/federation/v2.${version}`;
 }

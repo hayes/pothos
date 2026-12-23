@@ -24,7 +24,10 @@ import {
 } from './types.js';
 import {
   type DirectiveOption,
+  defaultLinkUrl,
+  directiveVersions,
   entityMapping,
+  getAppliedDirectives,
   getUsedDirectives,
   mergeDirectives,
   usesDirectivesByName,
@@ -99,11 +102,7 @@ schemaBuilderProto.externalRef = function externalRef<
 
 schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
   this: PothosSchemaTypes.SchemaBuilder<SchemaTypes>,
-  {
-    linkUrl = 'https://specs.apollo.dev/federation/v2.6',
-    federationDirectives: requestedDirectives,
-    ...options
-  },
+  { linkUrl, federationDirectives, tag = [], ...options },
 ) {
   if (readsDirectiveExtensions && !usesDirectivesByName(this)) {
     throw new PothosSchemaError(
@@ -111,7 +110,28 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
     );
   }
 
-  const federationDirectives = requestedDirectives ?? getUsedDirectives(this);
+  // The link can depend on the directives in the schema, so it is built once without the link
+  const linkDependsOnSchema =
+    !federationDirectives || (!linkUrl && federationDirectives.includes('@override'));
+  const applied = linkDependsOnSchema ? getAppliedDirectives(this.toSchema(options)) : [];
+  // Other sub-graphs should not affect the link, but AST nodes may still use any other import
+  const used = getUsedDirectives(this).filter(
+    (directive) =>
+      linkUrl ||
+      !(directive in directiveVersions) ||
+      applied.some(({ name }) => directive === `@${name}`),
+  );
+  const tags = [tag].flat();
+  const imports = [
+    ...new Set([
+      ...(federationDirectives ?? used),
+      ...(tags.length > 0 ? ['@tag'] : []),
+      ...(options.composeDirectives ? ['@composeDirective'] : []),
+    ]),
+  ];
+  const usesOverrideLabel =
+    imports.includes('@override') &&
+    applied.some(({ name, args }) => name === 'override' && (args as { label?: string }).label);
 
   const schema = this.toSchema({
     ...options,
@@ -121,13 +141,11 @@ schemaBuilderProto.toSubGraphSchema = function toSubGraphSchema(
         {
           name: 'link',
           args: {
-            url: linkUrl,
-            import: [
-              ...federationDirectives,
-              options.composeDirectives ? '@composeDirective' : null,
-            ].filter(Boolean),
+            url: linkUrl ?? defaultLinkUrl(imports, usesOverrideLabel),
+            import: imports,
           },
         },
+        ...tags.map((name) => ({ name: 'tag', args: { name } })),
         ...(options.composeDirectives?.map((name) => ({
           name: 'composeDirective',
           args: {
