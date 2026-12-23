@@ -173,9 +173,9 @@ To count the rows yourself, pass the count to `resolve`:
 ### Load a page in your resolver
 
 On a root field, use `load` to page a Collection of the helper's model. It loads the page, along
-with whatever the query selects on the nodes, in one statement, and the count when `totalCount` is
-selected. The Collection has the same restrictions as a `t.prismaConnection`'s `collection`. Pass
-the rows to `resolve`. With `resolveNode`, each edge also has its row, so edge fields can read it:
+with whatever the query selects on the nodes, and the count when `totalCount` is selected. The
+Collection has the same restrictions as a `t.prismaConnection`'s `collection`. Pass the rows to
+`resolve`. With `resolveNode`, each edge also has its row, so edge fields can read it:
 
 ```ts
 builder.queryField('postCommenters', (t) =>

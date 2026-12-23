@@ -58,23 +58,15 @@ export function createSqliteRuntime<C extends SqliteContract>(
   const path = join(dir, 'test.db');
   const db = new DatabaseSync(path);
   db.exec('PRAGMA foreign_keys = ON');
-  // The runtime reads the marker `WHERE space = 'app'`; without that row it fails to initialize.
-  db.exec(`CREATE TABLE _prisma_marker (
-    space TEXT PRIMARY KEY NOT NULL, core_hash TEXT NOT NULL, profile_hash TEXT NOT NULL,
-    contract_json TEXT, canonical_version INTEGER,
-    updated_at TEXT NOT NULL DEFAULT (datetime('now')), app_tag TEXT,
-    meta TEXT NOT NULL DEFAULT '{}', invariants TEXT NOT NULL DEFAULT '[]')`);
-  const hashes = contract as { storage?: { storageHash?: string }; profileHash?: string };
-  const storageHash = hashes.storage?.storageHash ?? '';
-  db.prepare('INSERT INTO _prisma_marker (space, core_hash, profile_hash) VALUES (?, ?, ?)').run(
-    'app',
-    storageHash,
-    hashes.profileHash ?? storageHash,
-  );
   db.exec(ddl);
   db.close();
 
-  const client = sqlite<C>({ contract, path, middleware: [captureMiddleware] });
+  const client = sqlite<C>({
+    contract,
+    path,
+    verifyContractSignature: false,
+    middleware: [captureMiddleware],
+  });
   return {
     client,
     orm: client.orm,
