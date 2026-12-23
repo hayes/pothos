@@ -70,7 +70,7 @@ export function connectionPaging(
   { defaultSize, maxSize, totalCount, query }: ConnectionSettingsOptions,
 ) {
   const model = getModel(config.contract, modelKey);
-  const orderFor = connectionOrder(config.context, modelKey);
+  const orderFor = connectionOrder(config.context, modelKey, config.codecs(modelKey));
   const resolveQuery = (value: ConnectionQuery | undefined) => ({
     where: value?.where,
     order: orderFor(value?.orderBy),

@@ -1,10 +1,6 @@
 import SchemaBuilder from '@pothos/core';
 import RelayPlugin from '@pothos/plugin-relay';
-import type {
-  AggregateBuilder,
-  Collection,
-  DefaultModelRow,
-} from '@prisma/orm-family-sql/orm-client';
+import type { DefaultModelRow } from '@prisma/orm-family-sql/orm-client';
 import { expectTypeOf } from 'vitest';
 import PrismaNextPlugin, {
   type PlannedRowBrand,
@@ -192,34 +188,36 @@ builder.prismaObject('User', {
   fields: (t) => ({
     publishedCount: t.int({
       select: {
-        posts: (posts) => {
-          // @ts-expect-error mutation terminals can't run inside an aggregate
-          posts.createAndCount({});
-          // @ts-expect-error firstOrThrow is a terminal
-          posts.firstOrThrow();
-          // @ts-expect-error whereUnique is unavailable inside an aggregate
-          posts.whereUnique({ id: 'x' });
-          // The aggregate's collection is upstream's include callback parameter, read rather than
-          // restated, so drift in either direction fails here. Upstream's cardinality is an
-          // unresolved generic, which reads as the to-one surface; to-many adds the aggregate
-          // methods and combine().
-          type IncludeOverload<F> = F extends {
-            (...args: never[]): unknown;
-            (this: never, name: never, refine: (collection: infer Refine) => never): unknown;
-          }
-            ? Refine
-            : never;
-          type Upstream = keyof IncludeOverload<Collection<Contract, 'User'>['include']> & string;
-          type ToManyOnly = keyof AggregateBuilder<Contract, 'Post'> | 'combine';
-          type Plugin = keyof typeof posts & string;
-          expectTypeOf<Exclude<Plugin, Upstream | ToManyOnly>>().toEqualTypeOf<never>();
-          expectTypeOf<Exclude<Upstream, Plugin>>().toEqualTypeOf<never>();
-          expectTypeOf<Upstream>().not.toEqualTypeOf<never>();
-          expectTypeOf<Exclude<ToManyOnly, Plugin>>().toEqualTypeOf<never>();
-          return { published: posts.where({ published: 1 }).count() };
-        },
+        posts: (posts) => ({ published: posts.where({ published: 1 }).count() }),
       },
       resolve: (user) => user.published,
+    }),
+  }),
+});
+
+// An aggregate returns the collection's reducers, not rows, promises or other collections.
+builder.prismaObject('User', {
+  variant: 'AggregateResults',
+  fields: (t) => ({
+    first: t.string({
+      // @ts-expect-error a row isn't a reduced value
+      select: { posts: (posts) => ({ first: posts.first() }) },
+      resolve: () => '',
+    }),
+    written: t.string({
+      // @ts-expect-error a write isn't a reduced value
+      select: { posts: (posts) => ({ written: posts.createAndCount([]) }) },
+      resolve: () => '',
+    }),
+    aggregated: t.string({
+      // @ts-expect-error `aggregate()` runs a query of its own
+      select: { posts: (posts) => ({ all: posts.aggregate((agg) => ({ n: agg.count() })) }) },
+      resolve: () => '',
+    }),
+    unreduced: t.string({
+      // @ts-expect-error a collection isn't a reduced value
+      select: { posts: (posts) => ({ some: posts.where({ published: 1 }) }) },
+      resolve: () => '',
     }),
   }),
 });

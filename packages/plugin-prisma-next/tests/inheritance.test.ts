@@ -1132,9 +1132,10 @@ describe('native model inheritance', () => {
       prisma: { client: db.client },
     });
     const config = getPluginConfig(builder);
+    const codecs = config.codecs('Feature');
     const plan = {
-      order: connectionOrder(config.context, 'Feature')({ priority: 'asc' }),
-      codecs: config.codecs('Feature'),
+      order: connectionOrder(config.context, 'Feature', codecs)({ priority: 'asc' }),
+      codecs,
     };
     const wrap = (row: object) => buildConnectionPage([row as Record<string, unknown>], plan, {});
     // The integer codec refuses a value it doesn't hold; without it the value encodes as is.

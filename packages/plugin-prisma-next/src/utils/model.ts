@@ -1,6 +1,7 @@
 import { PothosSchemaError } from '@pothos/core';
 import { resolveStorageTable } from '@prisma/orm-family-sql/contract/resolve-storage-table';
 import type { AnyContract } from '../types/models.js';
+import type { FieldCodecs } from './codecs.js';
 import {
   modelDiscriminator,
   relatedModelKey,
@@ -80,29 +81,14 @@ export function getModelIdentities(
   return identities;
 }
 
-/**
- * Timestamp codecs that read as a `Date`, with their default precision. Codecs don't expose the
- * type they read as, so these are listed by id.
- */
-const DATE_CODEC_DEFAULT_PRECISION = new Map([
-  ['pg/timestamptz-date@1', 6],
-  ['pg/timestamp-date@1', 6],
-  ['mysql/datetime@1', 0],
-  ['mysql/timestamp-date@1', 0],
-]);
-
 /** A timestamp finer than milliseconds comes back from a `Date` changed, so can't be a cursor. */
 export function truncatedDateProblem(
-  contract: AnyContract,
+  codecs: FieldCodecs,
   modelKey: string,
   field: string,
 ): string | undefined {
-  const type = resolveContractModel(contract, modelKey)?.fields[field]?.type as
-    | { codecId?: string; typeParams?: { precision?: number } }
-    | undefined;
-  const defaultPrecision = DATE_CODEC_DEFAULT_PRECISION.get(type?.codecId ?? '');
-  return defaultPrecision !== undefined && (type?.typeParams?.precision ?? defaultPrecision) > 3
-    ? `'${modelKey}.${field}' is a timestamp with more than millisecond precision, but it is read as a JavaScript Date, which only keeps milliseconds. Declare it with a precision of 3 or less, or with a type that reads a Temporal value, such as DateTime(as: temporal)`
+  return codecs(field).truncatesTime
+    ? `'${modelKey}.${field}' is a timestamp that can hold more than milliseconds, but it is read as a JavaScript Date, which can't. Declare it with a precision of 3 or less, or with a type that reads a Temporal value, such as DateTime(as: temporal)`
     : undefined;
 }
 

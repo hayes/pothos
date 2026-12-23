@@ -13,7 +13,7 @@ import type { IncludeScalar } from '@prisma/orm-family-sql/orm-client';
 import type { prismaInterfaceBrand } from '../interface-ref.js';
 import type { prismaModelBrand } from '../object-ref.js';
 import type { CONNECTION_PAGE, NESTED_SELECTION, NODE_SELECTION } from '../utils/compile-select.js';
-import type { AggregateCollection } from './collections.js';
+import type { TypeCollection } from './collections.js';
 import type { ParamToModelKey } from './fields.js';
 import type {
   DiscriminatorField,
@@ -225,7 +225,7 @@ export type AggregateSelect<
   K extends RelationKeys<Types, M>,
 > = (
   // Inferring from the ORM's collection type would measure its variance, which costs a lot.
-  collection: NoInfer<AggregateCollection<Types, RelatedModel<Types, M, K>>>,
+  collection: NoInfer<TypeCollection<Types, RelatedModel<Types, M, K>>>,
 ) => {
   readonly [key: string]: IncludeScalar<unknown>;
 };
@@ -236,7 +236,7 @@ type TypeLevelAggregate<
   M extends ModelKey<Types>,
   K extends RelationKeys<Types, M>,
 > = (
-  collection: NoInfer<AggregateCollection<Types, RelatedModel<Types, M, K>>>,
+  collection: NoInfer<TypeCollection<Types, RelatedModel<Types, M, K>>>,
 ) => 'Aggregates only work in a field-level select';
 
 export type SelectObjectSpec<

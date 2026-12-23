@@ -125,11 +125,12 @@ export function orderCollection<C extends MapperCollection>(
 export function connectionOrder(
   context: PrismaExecutionContext<AnyContract>,
   modelKey: string,
+  codecs: FieldCodecs,
 ): (decl: OrderByDecl | undefined) => CursorOrder {
   const { contract } = context;
   const orderable = orderableProblem(context, modelKey);
   const problem = (field: string) =>
-    orderable(field) ?? truncatedDateProblem(contract, modelKey, field);
+    orderable(field) ?? truncatedDateProblem(codecs, modelKey, field);
   const keys = getModelIdentities(contract, modelKey) ?? [];
   const key = keys.find((columns) => columns.every((field) => !problem(field)));
   if (!key) {

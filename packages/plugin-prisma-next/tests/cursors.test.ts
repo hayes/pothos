@@ -54,9 +54,9 @@ type Args = PothosSchemaTypes.DefaultConnectionArguments;
 /** Pages `Post` rows by `orderBy`, as a connection's paging does. */
 function pages(orderBy: unknown, modelKey = 'Post') {
   const config = getPluginConfig(createBuilder());
-  const order = connectionOrder(config.context, modelKey)(orderBy as {});
-  const planFor = (args: Args) =>
-    withCursorValues({ order, codecs: config.codecs(modelKey) }, args);
+  const codecs = config.codecs(modelKey);
+  const order = connectionOrder(config.context, modelKey, codecs)(orderBy as {});
+  const planFor = (args: Args) => withCursorValues({ order, codecs }, args);
   const wrap = (rows: readonly object[], args: Args) =>
     buildConnectionPage(rows as { id: string }[], planFor(args), args);
   const load = (base: unknown, args: Args) =>

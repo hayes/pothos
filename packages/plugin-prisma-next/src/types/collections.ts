@@ -25,36 +25,6 @@ import type {
   VariantValue,
 } from './models.js';
 
-// orm-client doesn't export `IncludeRefinementCollection`, the collection an include's refine
-// callback gets. It is the model's collection without these terminals and `whereUnique`.
-type IncludeRefinementTerminals =
-  | 'all'
-  | 'first'
-  | 'firstOrThrow'
-  | 'aggregate'
-  | 'groupBy'
-  | 'create'
-  | 'createAll'
-  | 'createAndCount'
-  | 'updateFirst'
-  | 'updateAll'
-  | 'updateAndCount'
-  | 'deleteFirst'
-  | 'deleteAll'
-  | 'deleteAndCount'
-  | 'upsert'
-  | 'whereUnique';
-
-/**
- * The collection of a to-many relation to `M` that an aggregate entry reduces, as an include's
- * refine callback passes it: the model's collection without its terminals, with the aggregate
- * methods.
- */
-export type AggregateCollection<Types extends SchemaTypes, M extends ModelKey<Types>> = Omit<
-  TypeCollection<Types, M>,
-  IncludeRefinementTerminals
->;
-
 /** The collection `orm.Task.variant('bug')` returns, as does the variant's own `orm.Bug`. */
 type VariantCollection<Types extends SchemaTypes, M extends ModelKey<Types>> = HasTypeState<{
   readonly variantValue: VariantValue<Types['PrismaContract'], M>;
