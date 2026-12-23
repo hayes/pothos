@@ -22,18 +22,14 @@ With `@pothos/plugin-scope-auth`, use version 4.3.0 or newer.
 
 ## Example
 
-Set up Prisma ORM 8 and your contract, then install the plugin with its Prisma peers:
+Set up Prisma ORM 8 and your contract, then install the plugin:
 
 ```sh
-npm install --save @pothos/core @pothos/plugin-prisma-next @pothos/plugin-relay graphql @prisma/orm-family-sql @prisma/orm-framework
+npm install --save @pothos/core @pothos/plugin-prisma-next @pothos/plugin-relay graphql
 ```
 
-Install every `@prisma/orm-*` package, including the one for your database (such as
-`@prisma/orm-postgres`), from one Prisma release, with the version ranges
-[Prisma's release notes](https://github.com/prisma/orm/releases/tag/v8.0.1) give for your database.
-Two copies of the same package won't work together. The database packages need `temporal-polyfill`.
-npm and pnpm install it automatically, but with Yarn you have to add it yourself. Requires Node.js
-22.20+ or 24.11+.
+Keep every `@prisma/orm-*` package on the same release, since two copies of one don't work together.
+Requires Node.js 22.20+ or 24.11+.
 
 ```ts
 import SchemaBuilder from '@pothos/core';

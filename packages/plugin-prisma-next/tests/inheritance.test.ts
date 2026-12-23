@@ -2610,3 +2610,34 @@ describe('a collection narrowed to a variant, returned as the interface', () => 
     expect(page.data).toEqual({ page: { edges: [{ node: feature }] } });
   });
 });
+
+it("loads a variant's rows from the base's own collection", async () => {
+  const { client } = useDatabase(contract, sql);
+  const builder = new SchemaBuilder<{ PrismaContract: Contract }>({
+    plugins: [PrismaNextPlugin],
+    prisma: { client },
+  });
+  builder.prismaObject('User', { fields: (t) => ({ email: t.exposeString('email') }) });
+  const Bug = builder.prismaObject('Bug', {
+    fields: (t) => ({ title: t.exposeString('title'), reviewer: t.relation('reviewer') }),
+  });
+  builder.queryType({
+    fields: (t) => ({
+      bugs: t.field({
+        type: [Bug],
+        resolve: async (_root, _args, context, info) => {
+          const tasks = await collectionFromInfo({
+            collection: client.orm.Task,
+            typeName: 'Bug',
+            context,
+            info,
+          });
+          return tasks.where({ type: 'bug' }).all() as never;
+        },
+      }),
+    }),
+  });
+  const result = await run(builder.toSchema(), '{ bugs { title reviewer { email } } }');
+  expect(result.errors).toBeUndefined();
+  expect(result.data.bugs).toEqual([{ title: 'bug1', reviewer: { email: expect.any(String) } }]);
+});

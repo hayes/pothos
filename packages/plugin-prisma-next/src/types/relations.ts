@@ -129,7 +129,7 @@ export type RelationQuery<
 > =
   IsToMany<Types, ParentModel, RelName> extends true
     ? // Both branches are the same: the condition keeps TypeScript from resolving the literal of
-      // every relation while it still infers `TypeModel`, about 15% of a large schema's types.
+      // every relation while it still infers `TypeModel`, up to 10% of a large schema's types.
       (
         [TypeModel] extends [RelatedModel<Types, ParentModel, RelName>]
           ? RelationQueryLiteral<Types, TypeModel>

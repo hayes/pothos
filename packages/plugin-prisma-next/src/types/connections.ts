@@ -12,7 +12,6 @@ import type {
 import type { GraphQLResolveInfo } from 'graphql';
 import type { PrismaInterfaceRef } from '../interface-ref.js';
 import type { PrismaObjectRef } from '../object-ref.js';
-import type { TotalCountFlag } from './aggregates.js';
 import type { ResolverCollection, UnorderedCollection } from './collections.js';
 import type { RootResolveParent } from './fields.js';
 import type { ModelKey, ObjectBaseShape, RelationKeys, Row } from './models.js';
@@ -31,12 +30,6 @@ export type ConnectionQueryLiteral<Types extends SchemaTypes, M extends ModelKey
   where?: RelationWhere<Types, M>;
   orderBy?: RelationOrderBy<Types, M>;
 };
-
-/** A `prismaConnection`'s `query`. */
-export type RootConnectionQueryLiteral<
-  Types extends SchemaTypes,
-  M extends ModelKey<Types>,
-> = ConnectionQueryLiteral<Types, M>;
 
 /** A connection's `query`, as a {@link QueryOption} of its arguments and the connection's. */
 export type ConnectionQueryOption<
@@ -69,7 +62,7 @@ export type ConnectionPagingOptions<
   maxSize?: SizeOption<Types, Args>;
   args?: Args;
   totalCount?:
-    | TotalCountFlag<Types>
+    | boolean
     | ((
         parent: ParentShape,
         args: InputShapeFromFields<Args> & PothosSchemaTypes.DefaultConnectionArguments,

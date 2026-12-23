@@ -126,7 +126,8 @@ to load a relation such as `Bug.reviewer`.
 A deleted row cannot be read again. To return a deleted bug with its reviewer, return the `Bug`
 object type, or prepare the query with `collectionFromInfo({ ..., typeName: 'Bug' })` before
 calling `deleteFirst()`. Either way the reviewer is loaded as part of the delete.
-`collectionFromInfo` requires `typeName` for a Collection that uses `variant('bug')`.
+`collectionFromInfo` requires `typeName` for a variant's Collection, such as `orm.Bug` or
+`orm.Task.variant('bug')`.
 
 Avoid `@defer` on a deleted record, because deferred fields may need to read the row after it is
 gone.

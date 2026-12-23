@@ -4,6 +4,11 @@
   "tasks": {
     "test": {
       "dependsOn": ["generate", "^build", "build"],
+      "env": [
+        "POTHOS_PRISMA_NEXT_DATABASE_URL",
+        "POTHOS_PRISMA_NEXT_MARIADB_URL",
+        "POTHOS_PRISMA_NEXT_MYSQL_URL"
+      ],
       "outputs": []
     }
   }

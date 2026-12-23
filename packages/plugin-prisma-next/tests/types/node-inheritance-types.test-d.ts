@@ -7,7 +7,6 @@ import PrismaNextPlugin, {
   type FieldQueryLiteral,
   type ModelKey,
   type RelationQueryLiteral,
-  type RootConnectionQueryLiteral,
 } from '../../src';
 import type { Contract } from '../fixtures/sample-contract';
 import type { Contract as InheritanceContract } from '../inheritance/contract';
@@ -275,9 +274,8 @@ inheritance.queryType({
 
 // A shared root `query` on a variant model is annotated with the root fields' literal types.
 const bugQuery: FieldQueryLiteral<Types, 'Bug'> = { where: { title: 'x' }, limit: 10 };
-const bugPageQuery: RootConnectionQueryLiteral<Types, 'Bug'> = { orderBy: { title: 'asc' } };
 const bugRelationQuery: RelationQueryLiteral<Types, 'Bug'> = { where: { severity: 'high' } };
-const bugConnectionQuery: ConnectionQueryLiteral<Types, 'Bug'> = { orderBy: { title: 'asc' } };
+const bugPageQuery: ConnectionQueryLiteral<Types, 'Bug'> = { orderBy: { title: 'asc' } };
 inheritance.queryFields((t) => ({
   sharedBugs: t.prismaField({
     type: ['Bug'],
@@ -296,7 +294,7 @@ inheritance.queryFields((t) => ({
   }),
   connectionQueryBugPage: t.prismaConnection({
     type: 'Bug',
-    query: bugConnectionQuery,
+    query: bugPageQuery,
     collection: () => orm.Task.variant('bug'),
   }),
   orderedBugPage: t.prismaConnection({

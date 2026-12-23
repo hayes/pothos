@@ -129,7 +129,6 @@ export type {
   ConnectionQueryLiteral,
   PrismaConnectionFieldOptions,
   PrismaRelatedConnectionOptions,
-  RootConnectionQueryLiteral,
 } from './types/connections.js';
 export type {
   PrismaInterfaceOptions,

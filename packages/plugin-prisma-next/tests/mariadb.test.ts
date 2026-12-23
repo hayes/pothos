@@ -4,7 +4,7 @@ import RelayPlugin from '@pothos/plugin-relay';
 import mariadb from '@prisma/orm-mariadb/runtime';
 import { contractFromJson } from '@prisma/orm-mariadb/static';
 import { describe } from 'vitest';
-import PrismaNextPlugin from '../src';
+import PrismaNextPlugin, { prismaConnectionHelpers } from '../src';
 import { countStatements, defineLibraryTests } from './fixtures/library-tests';
 import type { Contract } from './mariadb/contract';
 
@@ -46,13 +46,14 @@ describe.skipIf(!url)('MariaDB', () => {
         bookPages: t.relatedConnection('books', {}),
       }),
     });
-    builder.prismaObject('Book', {
+    const Book = builder.prismaObject('Book', {
       fields: (t) => ({
         id: t.exposeID('id'),
         title: t.exposeString('title'),
         author: t.relation('author'),
       }),
     });
+    const bookHelpers = prismaConnectionHelpers(builder, 'Book', {});
     builder.queryType({
       fields: (t) => ({
         authors: t.prismaField({
@@ -67,6 +68,15 @@ describe.skipIf(!url)('MariaDB', () => {
           type: 'Author',
           totalCount: true,
           collection: () => client.orm.Author,
+        }),
+        loadedBooks: t.connection({
+          type: Book,
+          resolve: async (_root, args, ctx, info) =>
+            bookHelpers.resolve(
+              await bookHelpers.load(client.orm.Book, args, ctx, info),
+              args,
+              ctx,
+            ),
         }),
       }),
     });

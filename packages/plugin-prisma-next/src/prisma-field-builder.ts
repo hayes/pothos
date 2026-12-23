@@ -20,11 +20,7 @@ import type { NestedSelection } from '@pothos/selection-mapper';
 import type { GraphQLResolveInfo } from 'graphql';
 import { PRISMA_FIELD_SELECTION } from './constants.js';
 import type { PrismaObjectRef } from './object-ref.js';
-import type {
-  CountedRelationName,
-  PrismaRelationCountOptions,
-  RelationCountQuery,
-} from './types/aggregates.js';
+import type { PrismaRelationCountOptions, RelationCountQuery } from './types/aggregates.js';
 import type {
   ConnectionQueryLiteral,
   ConnectionResultShape,
@@ -387,7 +383,7 @@ export class PrismaObjectFieldBuilder<
     Query extends RelationCountQuery<Types, M, RelName, Args> | undefined,
     Args extends InputFieldMap = {},
   >(
-    name: CountedRelationName<Types, RelName>,
+    name: RelName,
     options?: PrismaRelationCountOptions<Types, M, RelName, Args, Shape, Query>,
   ): FieldRef<Types, number, 'PrismaObject'> {
     const relationName = name as string;

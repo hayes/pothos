@@ -7,13 +7,13 @@ import type {
   HasOrderBy,
   HasRow,
   HasTypeState,
+  VariantCollection as OrmVariantCollection,
 } from '@prisma/orm-family-sql/orm-client';
 import type { PlannedRowBrand } from '../object-ref.js';
 import type {
   AnyContract,
   BareModelName,
   BaseModelKey,
-  DiscriminatorField,
   ModelKey,
   ModelKeys,
   NamespacedModelKey,
@@ -57,26 +57,10 @@ export type TypeCollection<Types extends SchemaTypes, M extends ModelKey<Types>>
   BaseModelKey<Types['PrismaContract'], M>,
 ] extends [never]
   ? CollectionFor<Types, M>
-  : Collection<
+  : OrmVariantCollection<
       Types['PrismaContract'],
-      BareModelName<BaseModelKey<Types['PrismaContract'], M>>,
-      Row<Types, M> &
-        Record<
-          DiscriminatorField<
-            Types,
-            Extract<BaseModelKey<Types['PrismaContract'], M>, ModelKey<Types>>
-          >,
-          VariantValue<Types['PrismaContract'], M>
-        >,
-      {
-        readonly hasOrderBy: boolean;
-        readonly hasWhere: boolean;
-        readonly variantValue: VariantValue<Types['PrismaContract'], M>;
-        readonly nsId: NamespaceOf<
-          Types['PrismaContract'],
-          BaseModelKey<Types['PrismaContract'], M>
-        >;
-      }
+      BareModelName<M>,
+      NamespaceOf<Types['PrismaContract'], M>
     >;
 
 /**

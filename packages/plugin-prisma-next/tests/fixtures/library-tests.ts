@@ -166,6 +166,12 @@ export function defineLibraryTests({
     });
   });
 
+  it('loads a connection helper page without its nodes', async () => {
+    const result = await run('{ loadedBooks(first: 1) { pageInfo { hasNextPage } } }');
+    expect(result.errors).toBeUndefined();
+    expect(result.data).toEqual({ loadedBooks: { pageInfo: { hasNextPage: true } } });
+  });
+
   it('counts related rows and connection totals', async () => {
     const result = await run(`{
       authorTotals(first: 1) { totalCount }

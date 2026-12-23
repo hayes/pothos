@@ -8,7 +8,6 @@ import {
 import type { GraphQLResolveInfo } from 'graphql';
 import type { PrismaInterfaceRef } from './interface-ref.js';
 import type { PrismaObjectRef } from './object-ref.js';
-import type { TotalCountFlag } from './types/aggregates.js';
 import type { ResolverCollection, UnorderedCollection } from './types/collections.js';
 import type {
   ConnectionPagingOptions,
@@ -228,7 +227,7 @@ export interface PrismaConnectionHelperOptions<
 > extends Pick<ConnectionPagingOptions<Types, unknown, Args>, 'defaultSize' | 'maxSize'> {
   args?: Args | ((t: PothosSchemaTypes.InputFieldBuilder<Types, 'Arg'>) => Args);
   /** Counts the rows that match `query` when the connection's `totalCount` is selected. */
-  totalCount?: TotalCountFlag<Types>;
+  totalCount?: boolean;
   /** Filters and orders the relation, like `t.relatedConnection`'s `query`. */
   query?: ConnectionQueryOption<Types, M, Args, QueryLiteral>;
   /**
@@ -318,7 +317,7 @@ export function prismaConnectionHelpers<
     const beneath = refs.length ? fieldLoads(model, refs) : undefined;
     const own: PrismaSelection = {
       ...seed,
-      columns: [...(seed.columns ?? []), ...selected.columns, ...model.identity],
+      columns: [...new Set([...(seed.columns ?? []), ...selected.columns, ...model.identity])],
       relations,
     };
     if (nodeRelation) {

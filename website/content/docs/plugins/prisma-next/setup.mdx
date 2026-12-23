@@ -6,19 +6,14 @@ description: Setting up the Prisma ORM 8 plugin
 ## Install
 
 Set up Prisma ORM 8 and your contract with the
-[Prisma ORM documentation](https://www.prisma.io/docs/orm), then install the plugin with its Prisma
-peers:
+[Prisma ORM documentation](https://www.prisma.io/docs/orm), then install the plugin:
 
 ```package-install
-npm install --save @pothos/core @pothos/plugin-prisma-next graphql @prisma/orm-family-sql @prisma/orm-framework
+npm install --save @pothos/core @pothos/plugin-prisma-next graphql
 ```
 
-The plugin targets Prisma ORM 8.0, from `8.0.1`. Install every `@prisma/orm-*` package, including
-the one for your database (such as `@prisma/orm-postgres`), from one Prisma release, with the
-version ranges [Prisma's release notes](https://github.com/prisma/orm/releases/tag/v8.0.1) give for
-your database. Two copies of the same package won't work together. The database packages need
-`temporal-polyfill`. npm and pnpm install it automatically, but with Yarn you have to add it
-yourself.
+The plugin targets Prisma ORM 8.0, from `8.0.1`. Keep every `@prisma/orm-*` package on the same
+release, since two copies of one don't work together.
 
 Requires Node.js 22.20+ or 24.11+. This plugin and `@pothos/plugin-prisma` can't be used in the same
 program.

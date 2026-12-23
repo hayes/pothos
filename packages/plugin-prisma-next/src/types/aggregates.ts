@@ -5,7 +5,6 @@ import type {
   MaybeAsyncSelection,
   SchemaTypes,
 } from '@pothos/core';
-import type { ExtractAggregateTypes } from '@prisma/orm-family-sql/contract/types';
 import type { ModelKey, ObjectBaseShape, RelationKeys } from './models.js';
 import type { ExactQuery, QueryAsyncCheck, RelatedModel, RelationWhere } from './relations.js';
 
@@ -47,18 +46,3 @@ export type PrismaRelationCountOptions<
   /** A count is never null. */
   nullable?: false;
 };
-
-/** Whether the target has aggregate operations. A contract without them emits `Record<string, never>`. */
-type HasAggregates<Types extends SchemaTypes> = string extends keyof ExtractAggregateTypes<
-  Types['PrismaContract']
->
-  ? false
-  : true;
-
-/** The name `relationCount` takes: a to-many relation, on a target that has aggregates. */
-export type CountedRelationName<Types extends SchemaTypes, RelName> =
-  HasAggregates<Types> extends true ? RelName : never;
-
-/** `totalCount: true` runs a count aggregate, so it needs a target that has them. */
-export type TotalCountFlag<Types extends SchemaTypes> =
-  HasAggregates<Types> extends true ? boolean : false;
