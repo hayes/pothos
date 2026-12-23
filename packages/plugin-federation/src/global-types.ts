@@ -177,10 +177,8 @@ declare global {
       cost?: number;
       /** Marks every field of this type as `@external` */
       external?: boolean;
-      /** Adds `@extends`, which Federation 2 does not need */
-      extends?: boolean;
-      /** Names of the contexts this type provides (federation v2.8) */
-      context?: string[] | string;
+      /** Adds `@context` with the names of the contexts this type provides (federation v2.8) */
+      federationContext?: string[] | string;
       /** Cache tag formats for this entity (federation v2.12) */
       cacheTag?: string[] | string;
       /** Resolves this type with a connector (connect v0.2) */
@@ -193,20 +191,18 @@ declare global {
       requiresScopes?: Types['FederationScopes'][][];
       policy?: Types['FederationPolicies'][][];
       cost?: number;
-      /** Names of the contexts this type provides (federation v2.8) */
-      context?: string[] | string;
+      /** Adds `@context` with the names of the contexts this type provides (federation v2.8) */
+      federationContext?: string[] | string;
     }
 
     export interface UnionTypeOptions<Types extends SchemaTypes> {
-      /** Names of the contexts this type provides (federation v2.8) */
-      context?: string[] | string;
+      /** Adds `@context` with the names of the contexts this type provides (federation v2.8) */
+      federationContext?: string[] | string;
     }
 
     export interface InterfaceTypeOptions<Types extends SchemaTypes, Shape> {
-      /** Adds `@extends`, which Federation 2 does not need */
-      extends?: boolean;
-      /** Names of the contexts this type provides (federation v2.8) */
-      context?: string[] | string;
+      /** Adds `@context` with the names of the contexts this type provides (federation v2.8) */
+      federationContext?: string[] | string;
       authenticated?: boolean;
       requiresScopes?: Types['FederationScopes'][][];
       policy?: Types['FederationPolicies'][][];

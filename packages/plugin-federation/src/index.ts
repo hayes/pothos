@@ -149,8 +149,7 @@ function getCommonDirectives<
         requireOneSlicingArgument?: boolean;
       };
       external?: boolean;
-      extends?: boolean;
-      context?: string[] | string;
+      federationContext?: string[] | string;
       fromContext?: string;
       cacheTag?: string[] | string;
       connect?: object | object[];
@@ -160,8 +159,7 @@ function getCommonDirectives<
   const {
     tag = [],
     external,
-    extends: isExtension,
-    context = [],
+    federationContext = [],
     fromContext,
     cacheTag = [],
     connect = [],
@@ -198,8 +196,7 @@ function getCommonDirectives<
     listSize,
     ...[tag].flat().map((name) => ({ name: 'tag', args: { name } })),
     external ? { name: 'external' } : null,
-    isExtension ? { name: 'extends' } : null,
-    ...[context].flat().map((name) => ({ name: 'context', args: { name } })),
+    ...[federationContext].flat().map((name) => ({ name: 'context', args: { name } })),
     fromContext ? { name: 'fromContext', args: { field: fromContext } } : null,
     ...[cacheTag].flat().map((format) => ({ name: 'cacheTag', args: { format } })),
     ...[connect].flat().map((args) => ({ name: 'connect', args })),

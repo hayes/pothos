@@ -284,13 +284,13 @@ argument like `first: Int! = 5` is printed as the required `first: Int!`. graphq
 
 ### Directive options
 
-These options add federation directives to your types, fields, arguments, and schema. `tag`, `context`,
-`cacheTag`, and `connect` accept a single value or an array.
+These options add federation directives to your types, fields, arguments, and schema. `tag`,
+`federationContext`, `cacheTag`, and `connect` accept a single value or an array.
 
 | Directive             | Federation | Option                                                                                   |
 | --------------------- | ---------- | ---------------------------------------------------------------------------------------- |
 | `@key`                | v2.0       | `builder.asEntity`, `builder.externalRef`, and `builder.keyDirective` for `resolvable`   |
-| `@extends`            | v2.0       | Added by `builder.externalRef`, or `extends` on objects and interfaces                   |
+| `@extends`            | v2.0       | Added by `builder.externalRef`                                                           |
 | `@external`           | v2.0       | `externalFields` on external refs, or `external` on objects                              |
 | `@requires`           | v2.0       | `requires` on fields of external refs                                                    |
 | `@provides`           | v2.0       | `ref.provides`, or `provides` on fields that return interfaces and unions                |
@@ -303,7 +303,7 @@ These options add federation directives to your types, fields, arguments, and sc
 | `@authenticated`      | v2.5       | `authenticated` on objects, fields, scalars, and enums                                   |
 | `@requiresScopes`     | v2.5       | `requiresScopes` on objects, fields, scalars, and enums                                  |
 | `@policy`             | v2.6       | `policy` on objects, fields, scalars, and enums                                          |
-| `@context`            | v2.8       | `context` on objects, interfaces, and unions                                             |
+| `@context`            | v2.8       | `federationContext` on objects, interfaces, and unions                                   |
 | `@fromContext`        | v2.8       | `fromContext` on arguments                                                               |
 | `@cost`               | v2.9       | `cost` on objects, fields, arguments, input fields, scalars, and enums                   |
 | `@listSize`           | v2.9       | `listSize` on fields                                                                     |
@@ -389,8 +389,8 @@ t.field({
 
 ### Sharing data with contexts
 
-A type can share its fields with the types nested below it. Name a context with `context`, then use
-`fromContext` on an argument to select a field from it:
+A type can share its fields with the types nested below it. Name a context with
+`federationContext`, then use `fromContext` on an argument to select a field from it:
 
 ```ts
 const Payment = builder.objectRef<{ id: string; amount: number }>('Payment').implement({
@@ -411,7 +411,7 @@ builder.asEntity(Payment, {
 });
 
 builder.objectRef<{ currency: string; payments: { id: string; amount: number }[] }>('Customer').implement({
-  context: 'customer',
+  federationContext: 'customer',
   fields: (t) => ({
     currency: t.exposeString('currency'),
     payments: t.expose('payments', { type: [Payment] }),

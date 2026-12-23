@@ -79,7 +79,7 @@ type Invoice @policy(policies: [["support"]]) {
   note: Note @authenticated
 }
 
-interface Node @tag(name: "public") @extends @context(name: "node") {
+interface Node @tag(name: "public") @context(name: "node") {
   id: ID!
 }
 
@@ -246,7 +246,6 @@ type Invoice
 
 interface Node
   @tag(name: "public")
-  @extends
   @context(name: "node")
 {
   id: ID!

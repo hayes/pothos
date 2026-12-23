@@ -93,14 +93,13 @@ builder.enumType('Enum', {
 });
 
 builder.interfaceRef<{ id: string }>('Interface').implement({
-  context: ['a', 'b'],
+  federationContext: ['a', 'b'],
   // @ts-expect-error @cost is not allowed on interfaces
   cost: 1,
 });
 
 builder.objectRef<{ id: string }>('Object').implement({
   external: true,
-  extends: true,
   // @ts-expect-error entity is only allowed on fields
   connect: { selection: 'id', entity: true },
 });
@@ -111,18 +110,6 @@ builder.objectRef<{ id: string }>('OutsideOptions').implement({
   // @ts-expect-error entity is only allowed on fields
   connect: entityConnect,
 });
-
-builder.externalRef('External', builder.selection<{ id: string }>('id')).implement({
-  // @ts-expect-error external refs always add @extends
-  extends: true,
-});
-
-const externalOptions = { extends: true };
-
-builder
-  .externalRef('OutsideExternal', builder.selection<{ id: string }>('id'))
-  // @ts-expect-error external refs always add @extends
-  .implement(externalOptions);
 
 export const connectors: ConnectDirective[] = [
   { selection: '$(1)' },

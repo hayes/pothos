@@ -43,10 +43,8 @@ export type ExternalEntityOptions<
 > = Omit<
   | PothosSchemaTypes.ObjectTypeOptions<Types, Shape>
   | PothosSchemaTypes.ObjectTypeWithInterfaceOptions<Types, Shape, Interfaces>,
-  'extends' | 'fields'
+  'fields'
 > & {
-  /** External refs always add `@extends` */
-  extends?: undefined;
   externalFields?: ExternalFieldsShape<Types, {}>;
   fields?: ExtendedEntityFieldsShape<Types, Shape>;
 };

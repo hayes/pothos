@@ -148,7 +148,7 @@ it('adds directives to root types and objects', async () => {
     fields: (t) => ({
       a: t.field({
         type: builder.objectRef<{}>('A').implement({
-          extends: true,
+          external: true,
           fields: (f) => ({ b: f.string({ resolve: () => '' }) }),
         }),
         resolve: () => ({}),
@@ -157,7 +157,7 @@ it('adds directives to root types and objects', async () => {
   });
   const sdl = await getSDL(builder.toSubGraphSchema({}));
 
-  expect(sdl).toContain('type A @extends {');
+  expect(sdl).toContain('type A @external {');
   const query = sdl.match(/type Query ([^{]*){/)![1];
   for (const directive of [
     '@shareable',

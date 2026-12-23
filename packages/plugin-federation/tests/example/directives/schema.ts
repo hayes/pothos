@@ -85,7 +85,7 @@ export function createOrdersSchema(SchemaBuilder: Builder) {
   });
 
   User.implement({
-    context: ['customer', 'user'],
+    federationContext: ['customer', 'user'],
     externalFields: (t) => ({
       id: t.id({ nullable: false }),
       currency: t.field({ type: 'Currency' }),
@@ -110,9 +110,8 @@ export function createOrdersSchema(SchemaBuilder: Builder) {
   });
 
   const Node = builder.interfaceRef<{ id: string }>('Node').implement({
-    extends: true,
     tag: 'public',
-    context: 'node',
+    federationContext: 'node',
     resolveType: () => 'Shop',
     fields: (t) => ({ id: t.exposeID('id', { nullable: false }) }),
   });
@@ -126,7 +125,7 @@ export function createOrdersSchema(SchemaBuilder: Builder) {
   const SearchResult = builder.unionType('SearchResult', {
     types: [Shop],
     tag: 'public',
-    context: 'result',
+    federationContext: 'result',
     resolveType: () => 'Shop',
   });
 
@@ -134,7 +133,7 @@ export function createOrdersSchema(SchemaBuilder: Builder) {
 
   builder.queryType({
     tag: 'public',
-    context: 'root',
+    federationContext: 'root',
     fields: (t) => ({
       order: t.field({
         type: Order,
