@@ -354,7 +354,7 @@ describe('options validated when the schema is built', () => {
   });
 
   // Postgres `DateTime` is `timestamptz(3)`, which a JavaScript Date holds exactly. A bare MySQL
-  // `datetime` has whole seconds.
+  // `datetime` or `timestamp` has whole seconds.
   it.each([
     ['pg/timestamptz-date@1', undefined, true],
     ['pg/timestamptz-date@1', 6, true],
@@ -362,6 +362,9 @@ describe('options validated when the schema is built', () => {
     ['mysql/datetime@1', undefined, false],
     ['mysql/datetime@1', 3, false],
     ['mysql/datetime@1', 6, true],
+    ['mysql/timestamp-date@1', undefined, false],
+    ['mysql/timestamp-date@1', 3, false],
+    ['mysql/timestamp-date@1', 6, true],
   ])('pages and identifies by %s of precision %s only when a Date holds it: rejected %s', (codecId, precision, rejected) => {
     const contract = structuredClone(sampleContract);
     Object.assign(contract.domain.namespaces.unbound.models.Post.fields.createdAt, {
@@ -384,8 +387,10 @@ describe('options validated when the schema is built', () => {
         fields: (t) => ({ title: t.exposeString('title') }),
       });
     if (rejected) {
-      expect(page).toThrow(/'Post\.createdAt' .*TimestamptzTemporal/);
-      expect(node).toThrow(/prismaNode 'Post' can't use this id\.field: .*TimestamptzTemporal/);
+      expect(page).toThrow(/'Post\.createdAt' .*DateTime\(as: temporal\)/);
+      expect(node).toThrow(
+        /prismaNode 'Post' can't use this id\.field: .*DateTime\(as: temporal\)/,
+      );
     } else {
       expect(page).not.toThrow();
       expect(node).not.toThrow();

@@ -83,8 +83,8 @@ Cursors contain the values of the ordered columns and clients can read them, so 
 columns clients shouldn't see.
 
 A timestamp read as a JavaScript `Date` only keeps milliseconds, so you can't order by one with a
-precision above 3. A plain `DateTime` is fine. On PostgreSQL, use `TimestamptzTemporal` for more
-precise timestamps.
+precision above 3. A plain `DateTime` is fine. Use `DateTime(as: temporal)` for more precise
+timestamps.
 
 An invalid `orderBy` in a `query` object throws when the schema is built. If a `query` function
 returns one, that request fails.
