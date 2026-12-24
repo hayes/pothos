@@ -157,6 +157,33 @@ builder.subscriptionField('incrementedCount', (t) =>
 
 Filter events in `subscribe` so only matching events reach `resolve`. If your event provider is
 `graphql-subscriptions`, you can use its `withFilter` helper to evaluate events against the field's
-arguments or context. When writing your own filter, forward `return()` to the source iterator so
-cancelling the operation still releases the listener.
-See the [graphql-subscriptions filter examples](https://github.com/apollographql/graphql-subscriptions#filters).
+arguments or context. See the
+[graphql-subscriptions filter examples](https://github.com/apollographql/graphql-subscriptions#filters).
+
+You can also write a filter as an async generator. Cancelling a subscription can't interrupt a
+generator while it waits for an event, so abort the event source from `onClose`. This example assumes
+`counterEvents.subscribe()` accepts an `AbortSignal`:
+
+```typescript
+async function* evenCounts(counts: AsyncIterable<number>) {
+  for await (const count of counts) {
+    if (count % 2 === 0) {
+      yield count;
+    }
+  }
+}
+
+builder.subscriptionField('evenCount', (t) =>
+  t.int({
+    subscribe: (_parent, _args, context) => {
+      const controller = new AbortController();
+      const counts = context.counterEvents.subscribe(controller.signal);
+
+      return mapAsyncIterator(evenCounts(counts), (count) => count, undefined, () => {
+        controller.abort();
+      });
+    },
+    resolve: (count) => count,
+  }),
+);
+```
