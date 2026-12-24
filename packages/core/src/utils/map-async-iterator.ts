@@ -5,9 +5,10 @@ type MappedAsyncIterator<T> = AsyncIterableIterator<T> & AsyncGenerator<T>;
  * Method arguments and completed results pass through unchanged. Values yielded
  * by throw() or return() are mapped, and iteration can continue.
  *
- * onError may produce one final value. onClose runs once on completion or failure,
- * after source and callback references are cleared. The source must settle its
- * pending reads when closed.
+ * onError may produce one final value. onClose runs once: on completion, on failure,
+ * or as soon as return() is called. The source must settle its pending reads when
+ * closed. An async generator can't run return() while it is awaiting, so use onClose
+ * to abort what it awaits.
  */
 export function mapAsyncIterator<T, R, E = never>(
   source: AsyncIterator<T>,
@@ -24,13 +25,21 @@ export function mapAsyncIterator<T, R, E = never>(
   let cancellationVersion = 0;
   const done = (): IteratorResult<Awaited<R> | Awaited<E>> => ({ value: undefined, done: true });
 
-  async function finish() {
+  async function runClose() {
     const cleanup = close;
     close = undefined;
+    await cleanup?.();
+  }
+
+  function release() {
     mapper = undefined;
     handleError = undefined;
     iterator = undefined;
-    await cleanup?.();
+  }
+
+  async function finish() {
+    release();
+    await runClose();
   }
 
   async function read(method: 'next' | 'throw', args: [] | [unknown]) {
@@ -100,16 +109,23 @@ export function mapAsyncIterator<T, R, E = never>(
       const mapError = handleError;
       const inner = iterator;
       let yielded = false;
+      let closing: Promise<void> | undefined;
       try {
         const cleanup = inner?.return;
         if (cleanup == null) {
           await finish();
           return { value: await args[0], done: true };
         }
-        const result = await Reflect.apply(cleanup, inner, args);
+        const returning = Reflect.apply(cleanup, inner, args);
+        // The source may not settle until onClose aborts its pending read, so start both.
+        closing = runClose();
+        // A failure is reported by awaiting closing after the source settles.
+        closing.catch(() => {});
+        const result = await returning;
         assertIteratorObject(result);
         if (result.done) {
-          await finish();
+          release();
+          await closing;
           return result;
         }
         yielded = true;
@@ -117,6 +133,7 @@ export function mapAsyncIterator<T, R, E = never>(
         if (!iterator) {
           return done();
         }
+        await closing;
         return { value: await transform(value), done: false };
       } catch (error) {
         if (yielded && !iterator) {
@@ -127,6 +144,7 @@ export function mapAsyncIterator<T, R, E = never>(
         // Cleanup failures must not replace the original error.
         await Promise.allSettled([
           finish(),
+          closing,
           ...(yielded ? [(async () => inner?.return?.())()] : []),
         ]);
         if (!mapError) {
