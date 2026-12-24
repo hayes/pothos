@@ -1,5 +1,15 @@
 # @pothos-examples/relay
 
+## 3.1.50
+
+### Patch Changes
+
+- Updated dependencies [f85a156]
+- Updated dependencies [c245d31]
+- Updated dependencies [c9ef20e]
+  - @pothos/core@4.18.2
+  - @pothos/plugin-prisma@4.18.0
+
 ## 3.1.49
 
 ### Patch Changes

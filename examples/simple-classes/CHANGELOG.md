@@ -1,5 +1,13 @@
 # @pothos-examples/simple-classes
 
+## 3.1.32
+
+### Patch Changes
+
+- Updated dependencies [f85a156]
+- Updated dependencies [c245d31]
+  - @pothos/core@4.18.2
+
 ## 3.1.31
 
 ### Patch Changes

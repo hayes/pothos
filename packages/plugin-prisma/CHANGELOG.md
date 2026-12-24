@@ -1,5 +1,15 @@
 # Change Log
 
+## 4.18.0
+
+### Minor Changes
+
+- c9ef20e: Add a `batchReloadsWithFindMany` option that runs fallback queries as one `findMany` per batch. This avoids a query per row when a client extension adds a filter that Prisma can't batch. Client extensions see these queries as `findMany`. Types that define their own `findUnique` still use it.
+
+### Patch Changes
+
+- @pothos/selection-mapper@0.3.1
+
 ## 4.17.4
 
 ### Patch Changes
