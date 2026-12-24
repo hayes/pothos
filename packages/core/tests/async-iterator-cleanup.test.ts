@@ -86,6 +86,40 @@ describe('async iterator terminal cleanup', () => {
     expect(await iterator.next()).toEqual({ done: true, value: undefined });
   });
 
+  it('reports an onClose failure after a slower source return', async () => {
+    const original = new Error('owned cleanup failure');
+    const returned = deferred<IteratorResult<number>>();
+    const iterator = mapAsyncIterator(
+      { next: vi.fn(), return: () => returned.promise },
+      Number,
+      undefined,
+      () => Promise.reject(original),
+    );
+    const closing = iterator.return(undefined);
+    // Node reports unhandled rejections before setImmediate callbacks run.
+    await new Promise((resolve) => setImmediate(resolve));
+    returned.resolve({ done: true, value: undefined });
+    await expect(closing).rejects.toBe(original);
+  });
+
+  it('waits for onClose before reporting a source return failure', async () => {
+    const original = new Error('return failure');
+    const gate = deferred<void>();
+    const settled = vi.fn();
+    const iterator = mapAsyncIterator(
+      { next: vi.fn(), return: () => Promise.reject(original) },
+      Number,
+      undefined,
+      () => gate.promise,
+    );
+    const closing = iterator.return(undefined).catch(settled);
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(settled).not.toHaveBeenCalled();
+    gate.resolve();
+    await closing;
+    expect(settled).toHaveBeenCalledExactlyOnceWith(original);
+  });
+
   it('does not read a closed source while onClose is running', async () => {
     const gate = deferred<void>();
     const next = vi.fn(() => Promise.resolve({ done: false, value: 1 }));
