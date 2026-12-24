@@ -75,18 +75,32 @@ describe('async iterator terminal cleanup', () => {
   ] as const)('propagates an onClose failure when the source return %s', async (outcome) => {
     const original = new Error('owned cleanup failure');
     const map = vi.fn(Number);
-    const iterator = mapAsyncIterator(
-      {
-        next: vi.fn(),
-        return: () => Promise.resolve({ done: outcome === 'completes', value: 1 }),
-      },
-      map,
-      undefined,
-      () => Promise.reject(original),
+    const sourceReturn = vi.fn(() => Promise.resolve({ done: outcome === 'completes', value: 1 }));
+    const iterator = mapAsyncIterator({ next: vi.fn(), return: sourceReturn }, map, undefined, () =>
+      Promise.reject(original),
     );
     await expect(iterator.return()).rejects.toBe(original);
     expect(map).not.toHaveBeenCalled();
+    // A source that yielded is still open, so it is closed again.
+    expect(sourceReturn).toHaveBeenCalledTimes(outcome === 'completes' ? 1 : 2);
     expect(await iterator.next()).toEqual({ done: true, value: undefined });
+  });
+
+  it('does not read a closed source while onClose is running', async () => {
+    const gate = deferred<void>();
+    const next = vi.fn(() => Promise.resolve({ done: false, value: 1 }));
+    const iterator = mapAsyncIterator(
+      { next, return: () => Promise.resolve({ done: true, value: undefined }) },
+      Number,
+      undefined,
+      () => gate.promise,
+    );
+    const closing = iterator.return(undefined);
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(await iterator.next()).toEqual({ done: true, value: undefined });
+    expect(next).not.toHaveBeenCalled();
+    gate.resolve();
+    expect(await closing).toEqual({ done: true, value: undefined });
   });
 
   it('runs onClose once when return yields and iteration continues', async () => {
