@@ -8,7 +8,7 @@ export * from './enums.js';
 export interface TracingWrapperOptions<T> {
   includeArgs?: boolean;
   includeSource?: boolean;
-  ignoreError?: boolean;
+  ignoreError?: boolean | ((error: unknown) => boolean);
   onSpan?: (
     span: Span,
     options: T,
@@ -60,18 +60,22 @@ export function createOpenTelemetryWrapper<T = unknown>(
       tracingOptions?.onSpan?.(span, fieldOptions, parent, args, context, info);
       options?.onSpan?.(span, fieldOptions, parent, args, context, info);
 
-      return runWithSpan(span, !(tracingOptions?.ignoreError ?? options?.ignoreError), () =>
+      return runWithSpan(span, tracingOptions?.ignoreError ?? options?.ignoreError, () =>
         resolver(parent, args, context, info),
       );
     };
 }
 
-function runWithSpan<T>(span: Span, recordException: boolean, fn: () => T) {
+function runWithSpan<T>(
+  span: Span,
+  ignoreError: TracingWrapperOptions<unknown>['ignoreError'],
+  fn: () => T,
+) {
   const contextWithSpanSet = trace.setSpan(opentelemetryContext.active(), span);
 
   return opentelemetryContext.with(contextWithSpanSet, () =>
     runFunction(fn, (error) => {
-      if (error && recordException) {
+      if (error && !(typeof ignoreError === 'function' ? ignoreError(error) : ignoreError)) {
         span.recordException(error as Error);
       }
       span.end();
