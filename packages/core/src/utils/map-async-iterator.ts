@@ -5,9 +5,10 @@ type MappedAsyncIterator<T> = AsyncIterableIterator<T> & AsyncGenerator<T>;
  * Method arguments and completed results pass through unchanged. Values yielded
  * by throw() or return() are mapped, and iteration can continue.
  *
- * onError may produce one final value. onClose runs once on completion or failure,
- * after source and callback references are cleared. The source must settle its
- * pending reads when closed.
+ * onError may produce one final value. onClose runs once, on completion, on failure,
+ * or as soon as return() is called. The source must settle its pending reads when
+ * closed. An async generator can't run return() while it is awaiting, so use onClose
+ * to abort what it awaits.
  */
 export function mapAsyncIterator<T, R, E = never>(
   source: AsyncIterator<T>,
@@ -24,13 +25,17 @@ export function mapAsyncIterator<T, R, E = never>(
   let cancellationVersion = 0;
   const done = (): IteratorResult<Awaited<R> | Awaited<E>> => ({ value: undefined, done: true });
 
-  async function finish() {
+  async function runClose() {
     const cleanup = close;
     close = undefined;
+    await cleanup?.();
+  }
+
+  async function finish() {
     mapper = undefined;
     handleError = undefined;
     iterator = undefined;
-    await cleanup?.();
+    await runClose();
   }
 
   async function read(method: 'next' | 'throw', args: [] | [unknown]) {
@@ -106,13 +111,19 @@ export function mapAsyncIterator<T, R, E = never>(
           await finish();
           return { value: await args[0], done: true };
         }
-        const result = await Reflect.apply(cleanup, inner, args);
+        const returning = Reflect.apply(cleanup, inner, args);
+        const closing = runClose();
+        // The source may not settle until onClose aborts its pending read.
+        await Promise.allSettled([returning, closing]);
+        const result = await returning;
         assertIteratorObject(result);
         if (result.done) {
+          await closing;
           await finish();
           return result;
         }
         yielded = true;
+        await closing;
         const value = await result.value;
         if (!iterator) {
           return done();
