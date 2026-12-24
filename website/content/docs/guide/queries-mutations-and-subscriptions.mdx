@@ -117,3 +117,73 @@ import { Callout } from 'fumadocs-ui/components/callout';
 <Callout type="warn">
   Define `subscribe` before `resolve` so TypeScript can infer the resolver's event type.
 </Callout>
+
+### Cleaning up subscriptions
+
+When the server closes a subscription by calling `return()` on the GraphQL result iterator, GraphQL
+calls `return()` on the event iterator returned by `subscribe`, if it implements that method. Your
+transport should close the operation when the client unsubscribes or when it detects a disconnect.
+Closing the operation also handles clients that stop a single subscription while keeping their
+connection open.
+
+To track active subscriptions, use the `onClose` callback of `mapAsyncIterator` from `@pothos/core`.
+The wrapper forwards `return()` to the event provider so it can remove its listener and settle any
+pending reads. The callback runs once when iteration ends, including on cancellation. Add the import
+and use the code below in place of the counter example's `builder.subscriptionType(...)` block.
+
+```typescript
+import { mapAsyncIterator } from '@pothos/core';
+
+const activeSubscriptions = new Set<symbol>();
+
+builder.subscriptionType({});
+builder.subscriptionField('incrementedCount', (t) =>
+  t.int({
+    subscribe: (_parent, _args, context) => {
+      const source = context.counterEvents.subscribe()[Symbol.asyncIterator]();
+      const subscriptionId = Symbol();
+      activeSubscriptions.add(subscriptionId);
+
+      return mapAsyncIterator(source, (count) => count, undefined, () => {
+        activeSubscriptions.delete(subscriptionId);
+      });
+    },
+    resolve: (count) => count,
+  }),
+);
+```
+
+### Filtering subscription events
+
+Filter events in `subscribe` so only matching events reach `resolve`. If your event provider is
+`graphql-subscriptions`, you can use its `withFilter` helper to evaluate events against the field's
+arguments or context. See the
+[graphql-subscriptions filter examples](https://github.com/apollographql/graphql-subscriptions#filters).
+
+You can also write a filter as an async generator. Cancelling a subscription can't interrupt a
+generator while it waits for an event, so abort the event source from `onClose`. This example assumes
+`counterEvents.subscribe()` accepts an `AbortSignal`:
+
+```typescript
+async function* evenCounts(counts: AsyncIterable<number>) {
+  for await (const count of counts) {
+    if (count % 2 === 0) {
+      yield count;
+    }
+  }
+}
+
+builder.subscriptionField('evenCount', (t) =>
+  t.int({
+    subscribe: (_parent, _args, context) => {
+      const controller = new AbortController();
+      const counts = context.counterEvents.subscribe(controller.signal);
+
+      return mapAsyncIterator(evenCounts(counts), (count) => count, undefined, () => {
+        controller.abort();
+      });
+    },
+    resolve: (count) => count,
+  }),
+);
+```
