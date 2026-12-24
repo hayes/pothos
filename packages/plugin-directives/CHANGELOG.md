@@ -1,5 +1,14 @@
 # Change Log
 
+## 4.3.4
+
+### Patch Changes
+
+- 2ac8b59: Fix `getDirectives` from `@graphql-tools/utils` returning a directive twice in most cases where `useGraphQLToolsUnorderedDirectives` is enabled and arguments are omitted or in a different order from the definition. With this option, directives whose definitions are passed to `toSchema` now include most argument defaults in `extensions.directives` and in printed schemas
+- 8cadc99: Omit undefined values nested in directive arguments from generated AST nodes instead of printing them as `null`
+- 7ba01ba: Accept an array of arguments for repeated directives in the types of the object format, like `directives: { tag: [{ name: 'a' }, { name: 'b' }] }`
+- 2ac8b59: Omit undefined directive arguments from generated AST nodes instead of printing them as `null`
+
 ## 4.3.3
 
 ### Patch Changes

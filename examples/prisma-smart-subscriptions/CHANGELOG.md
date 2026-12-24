@@ -1,5 +1,16 @@
 # @pothos-examples/prisma-smart-subscriptions
 
+## 3.1.52
+
+### Patch Changes
+
+- Updated dependencies [f85a156]
+- Updated dependencies [c245d31]
+- Updated dependencies [c9ef20e]
+  - @pothos/core@4.18.2
+  - @pothos/plugin-prisma@4.18.0
+  - @pothos/plugin-smart-subscriptions@4.1.7
+
 ## 3.1.51
 
 ### Patch Changes

@@ -1,5 +1,22 @@
 # @pothos/plugin-federation
 
+## 4.6.0
+
+### Minor Changes
+
+- 8cadc99: Add options for the remaining Apollo Federation directives
+  - Add options for `@context` (`federationContext`), `@fromContext`, and `@cacheTag`
+  - Support `tag` on every type, enum values, and the schema, and `provides` on fields that return interfaces or unions
+  - Support access control, `cost`, and `shareable` options on root types
+  - Link a later federation version by default when a directive needs one. Schemas that compose with v2.6 still link v2.6
+  - Sub-graphs only link the federation version needed for their own directives
+  - Deprecate the `cost` option for enum values, which composition always rejects
+
+### Patch Changes
+
+- 2ac8b59: Support `@apollo/subgraph` 2.15 and later. These versions require `directives: { useGraphQLToolsUnorderedDirectives: true }` in the builder options, and `toSubGraphSchema` throws an error if it isn't set
+- c245d31: Fix infinite recursion when merging schemas with `mergeSchemas` from `@graphql-tools/schema`, by making the `builder` property of refs non-enumerable
+
 ## 4.5.4
 
 ### Patch Changes

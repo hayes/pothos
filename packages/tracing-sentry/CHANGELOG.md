@@ -1,5 +1,11 @@
 # @pothos/tracing-sentry
 
+## 1.2.0
+
+### Minor Changes
+
+- 52d2f15: `ignoreError` can now be a function that receives the error and returns `true` to skip it, like `ignoreError: (error) => error instanceof NotFoundError`
+
 ## 1.1.5
 
 ### Patch Changes

@@ -1,5 +1,24 @@
 # @pothos-examples/relay
 
+## 3.1.64
+
+### Patch Changes
+
+- Updated dependencies [2ac8b59]
+- Updated dependencies [8cadc99]
+- Updated dependencies [7ba01ba]
+- Updated dependencies [2ac8b59]
+- Updated dependencies [8cadc99]
+- Updated dependencies [2ac8b59]
+- Updated dependencies [f85a156]
+- Updated dependencies [c245d31]
+- Updated dependencies [c9ef20e]
+  - @pothos/plugin-directives@4.3.4
+  - @pothos/plugin-federation@4.6.0
+  - @pothos/core@4.18.2
+  - @pothos/plugin-prisma@4.18.0
+  - @pothos/plugin-relay@4.9.1
+
 ## 3.1.63
 
 ### Patch Changes
