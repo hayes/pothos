@@ -218,11 +218,12 @@ Options passed to `createOpenTelemetryWrapper(tracer, options)` are:
 
 - `includeArgs`: attach serialized field arguments; defaults to `false`.
 - `includeSource`: attach the selected field's GraphQL source; defaults to `false`.
-- `ignoreError`: skip recording resolver exceptions; defaults to `false`.
+- `ignoreError`: skip recording resolver exceptions; defaults to `false`. Pass a function to choose
+  which errors to skip.
 - `onSpan`: customize the span with `(span, fieldOptions, parent, args, context, info)`.
 
 You can also pass these options as the third argument to `createSpan` for an individual field.
-Boolean options there override the defaults; both `onSpan` callbacks run when both are supplied.
+`onSpan` callbacks from both places run; the other options override the defaults.
 
 ### Adding custom attributes to spans
 
@@ -549,8 +550,16 @@ export const schema = builder.toSchema();
 ```
 
 Options are `includeArgs`, `includeSource`, `ignoreError`, and
-`onSpan(span, fieldOptions, parent, args, context, info)`. The boolean options default to `false`.
+`onSpan(span, fieldOptions, parent, args, context, info)`. The first three default to `false`.
 Pass options at wrapper creation or as the third argument to `createSpan`.
+
+`ignoreError` can also be a function that returns `true` for errors that should not be reported:
+
+```typescript
+const createSpan = createSentryWrapper({
+  ignoreError: (error) => error instanceof NotFoundError,
+});
+```
 
 #### Operation spans
 
