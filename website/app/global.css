@@ -650,3 +650,26 @@ article#nd-page .fd-scroll-container {
   background-color: color-mix(in oklab, var(--bm-accent) 20%, transparent);
   box-shadow: 0 0 0 2px color-mix(in oklab, var(--bm-accent) 30%, transparent);
 }
+
+.twoslash-popover {
+  min-width: 15rem;
+  max-width: min(38rem, calc(100vw - 1.5rem));
+  max-height: min(24rem, calc(100dvh - 1.5rem));
+  overflow-y: auto;
+}
+@supports (position-area: block-start) {
+  .twoslash-popover {
+    inset: auto;
+    margin: 0.625rem 0;
+    position-area: block-start span-inline-end;
+    position-try-order: most-height;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline,
+      block-start span-all,
+      block-end span-all;
+    position-visibility: anchors-visible;
+    max-height: min(24rem, calc(100% - 1.25rem));
+  }
+}

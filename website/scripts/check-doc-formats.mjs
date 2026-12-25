@@ -66,8 +66,17 @@ try {
   const tooltip = page.getByRole('tooltip');
   const tooltipId = await tooltip.getAttribute('id');
   assert.ok(tooltipId, 'TypeScript tooltip should have an id');
+  assert.equal(await tooltip.getAttribute('popover'), 'auto');
   assert.equal(await target.getAttribute('aria-describedby'), tooltipId);
   assert.match(await tooltip.innerText(), /name: string \| null \| undefined/);
+  const targetBox = await target.boundingBox();
+  const tooltipBox = await tooltip.boundingBox();
+  assert.ok(targetBox && tooltipBox, 'Target and tooltip should have layout boxes');
+  const verticalGap = Math.max(
+    targetBox.y - (tooltipBox.y + tooltipBox.height),
+    tooltipBox.y - (targetBox.y + targetBox.height),
+  );
+  assert.ok(verticalGap >= 8, `Expected >= 8px gap between target and tooltip, got ${verticalGap}`);
   const colors = await tooltip
     .locator('code span')
     .evaluateAll((spans) => spans.map((span) => getComputedStyle(span).color));
@@ -75,6 +84,21 @@ try {
   assert.equal(
     await page.locator('.twoslash-query code').innerText(),
     await tooltip.locator('code').innerText(),
+  );
+  await target.evaluate((el) => {
+    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 82);
+  });
+  await target.hover();
+  const flippedTargetBox = await target.boundingBox();
+  const flippedTooltipBox = await tooltip.boundingBox();
+  assert.ok(flippedTargetBox && flippedTooltipBox);
+  assert.ok(
+    flippedTooltipBox.y >= flippedTargetBox.y + flippedTargetBox.height + 8,
+    'Tooltip near top of viewport should flip below with margin',
+  );
+  assert.ok(
+    await tooltip.evaluate((el) => el.clientHeight >= el.scrollHeight),
+    'Flipped tooltip should not be squeezed when space is available below',
   );
   await target.click();
   await tooltip.click();

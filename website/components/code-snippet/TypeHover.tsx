@@ -6,12 +6,12 @@ import {
   type CSSProperties,
   Fragment,
   type ReactNode,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
   useState,
 } from 'react';
-import { createPortal } from 'react-dom';
 import { GraphQLIcon } from '../icons/GraphQLIcon';
 
 export type ColorPalette = readonly (readonly [light?: string, dark?: string])[];
@@ -92,8 +92,6 @@ interface ActiveHint {
   trigger: 'mouse' | 'focus' | 'click';
 }
 
-const VIEWPORT_PADDING = 12;
-
 export function TypeHintBoundary({
   hints,
   palette,
@@ -105,11 +103,31 @@ export function TypeHintBoundary({
 }) {
   const [active, setActive] = useState<ActiveHint | null>(null);
   const tooltipId = useId();
+  const anchorName = `--twoslash-${tooltipId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const containerRef = useRef<HTMLDivElement>(null);
-  const tooltipRef = useRef<HTMLDivElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const closeTimerRef = useRef<number | undefined>(undefined);
+  const dismissedAnchorRef = useRef<HTMLSpanElement | null>(null);
+
+  const cancelClose = () => {
+    window.clearTimeout(closeTimerRef.current);
+  };
+
+  const scheduleClose = () => {
+    cancelClose();
+    closeTimerRef.current = window.setTimeout(() => {
+      setActive((prev) => (prev?.trigger === 'mouse' ? null : prev));
+    }, 120);
+  };
+
+  useEffect(() => () => window.clearTimeout(closeTimerRef.current), []);
 
   const lookup = (target: EventTarget | null) => {
-    if (!(target instanceof Element)) {
+    if (
+      !(target instanceof Element) ||
+      !popoverRef.current ||
+      !('showPopover' in popoverRef.current)
+    ) {
       return null;
     }
     const token = target.closest<HTMLSpanElement>('span.twoslash-hover[data-h]');
@@ -121,89 +139,32 @@ export function TypeHintBoundary({
   };
 
   useLayoutEffect(() => {
+    const popover = popoverRef.current;
+    if (!popover || !('showPopover' in popover)) {
+      return;
+    }
     if (!active) {
+      if (popover.matches(':popover-open')) {
+        popover.hidePopover();
+      }
       return;
     }
     const { anchor } = active;
-    const position = () => {
-      const tip = tooltipRef.current;
-      if (!tip) {
-        return;
-      }
-      const rect = anchor.getBoundingClientRect();
-      const scrollBox = (
-        anchor.closest('.fd-scroll-container') ?? containerRef.current
-      )?.getBoundingClientRect();
-      const topBound = Math.max(
-        0,
-        document.querySelector('header.bm-site-header')?.getBoundingClientRect().bottom ?? 0,
-      );
-      const visibleLeft = Math.max(0, scrollBox?.left ?? 0);
-      const visibleRight = Math.min(window.innerWidth, scrollBox?.right ?? window.innerWidth);
-      if (
-        rect.bottom < topBound ||
-        rect.top > window.innerHeight ||
-        rect.right < visibleLeft ||
-        rect.left > visibleRight
-      ) {
-        setActive(null);
-        return;
-      }
-      const spaceAbove = rect.top - topBound - VIEWPORT_PADDING;
-      const spaceBelow = window.innerHeight - rect.bottom - VIEWPORT_PADDING;
-      const tipHeight = tip.scrollHeight;
-      const placeAbove = spaceAbove >= 80 && (tipHeight <= spaceAbove || spaceAbove >= spaceBelow);
-      const maxHeight = Math.max(80, placeAbove ? spaceAbove : spaceBelow);
-      const renderedHeight = Math.min(tipHeight, maxHeight);
-      const top = placeAbove
-        ? Math.max(topBound + VIEWPORT_PADDING, rect.top - renderedHeight)
-        : rect.bottom;
-      const left = Math.max(
-        VIEWPORT_PADDING,
-        Math.min(rect.left, window.innerWidth - tip.offsetWidth - VIEWPORT_PADDING),
-      );
-      tip.style.top = `${top}px`;
-      tip.style.left = `${left}px`;
-      tip.style.maxHeight = `${maxHeight}px`;
-    };
-
     anchor.dataset.state = 'open';
     anchor.setAttribute('aria-describedby', tooltipId);
-    position();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setActive(null);
-      }
-    };
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as Node | null;
-      if (anchor.contains(target) || tooltipRef.current?.contains(target)) {
-        return;
-      }
-      setActive(null);
-    };
-    const onViewportChange = (event: Event) => {
-      if (event.target instanceof Node && tooltipRef.current?.contains(event.target)) {
-        return;
-      }
-      position();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    document.addEventListener('pointerdown', onPointerDown, true);
-    window.addEventListener('scroll', onViewportChange, { capture: true, passive: true });
-    window.addEventListener('resize', onViewportChange, { passive: true });
+    anchor.style.setProperty('anchor-name', anchorName);
+    if (!popover.matches(':popover-open')) {
+      popover.showPopover();
+    }
     return () => {
       delete anchor.dataset.state;
       anchor.removeAttribute('aria-describedby');
-      document.removeEventListener('keydown', onKeyDown);
-      document.removeEventListener('pointerdown', onPointerDown, true);
-      window.removeEventListener('scroll', onViewportChange, true);
-      window.removeEventListener('resize', onViewportChange);
+      anchor.style.removeProperty('anchor-name');
     };
-  }, [active, tooltipId]);
+  }, [active, anchorName, tooltipId]);
 
   const togglePinned = (match: { anchor: HTMLSpanElement; hint: HintEntry }) => {
+    cancelClose();
     setActive((prev) =>
       prev?.anchor === match.anchor && prev.trigger === 'click'
         ? null
@@ -215,12 +176,21 @@ export function TypeHintBoundary({
     // biome-ignore lint/a11y/noStaticElementInteractions: delegates hover, click, and keyboard interactions from token spans inside the code block
     <div
       ref={containerRef}
+      onPointerDown={(event) => {
+        const match = lookup(event.target);
+        dismissedAnchorRef.current =
+          active?.trigger === 'click' && match?.anchor === active.anchor ? active.anchor : null;
+      }}
       onPointerOver={(event) => {
         if (event.pointerType !== 'mouse' || active?.trigger === 'click') {
           return;
         }
         const match = lookup(event.target);
-        if (match && active?.anchor !== match.anchor) {
+        if (!match) {
+          return;
+        }
+        cancelClose();
+        if (active?.anchor !== match.anchor) {
           setActive({ ...match, trigger: 'mouse' });
         }
       }}
@@ -229,14 +199,15 @@ export function TypeHintBoundary({
           return;
         }
         const related = event.relatedTarget as Node | null;
-        if (active.anchor.contains(related) || tooltipRef.current?.contains(related)) {
+        if (active.anchor.contains(related) || popoverRef.current?.contains(related)) {
           return;
         }
-        setActive(null);
+        scheduleClose();
       }}
       onFocus={(event) => {
         const match = lookup(event.target);
         if (match?.anchor.matches(':focus-visible')) {
+          cancelClose();
           setActive({ ...match, trigger: 'focus' });
         }
       }}
@@ -245,9 +216,10 @@ export function TypeHintBoundary({
           return;
         }
         const related = event.relatedTarget as Node | null;
-        if (tooltipRef.current?.contains(related)) {
+        if (popoverRef.current?.contains(related)) {
           return;
         }
+        cancelClose();
         setActive(null);
       }}
       onKeyDown={(event) => {
@@ -262,45 +234,60 @@ export function TypeHintBoundary({
         togglePinned(match);
       }}
       onClick={(event) => {
+        const dismissed = dismissedAnchorRef.current;
+        dismissedAnchorRef.current = null;
         if (window.getSelection()?.toString().length) {
           return;
         }
         const match = lookup(event.target);
-        if (!match) {
+        if (!match || dismissed === match.anchor) {
           return;
         }
         togglePinned(match);
       }}
     >
       {children}
-      {active &&
-        createPortal(
-          <div
-            ref={tooltipRef}
-            id={tooltipId}
-            role="tooltip"
-            tabIndex={-1}
-            className="fixed z-50 min-w-[240px] max-w-[min(38rem,90vw)] overflow-y-auto rounded-xl border border-bm-accent/30 bg-fd-popover p-0 text-sm text-fd-popover-foreground shadow-lg outline-none"
-            onPointerLeave={(event) => {
-              if (event.pointerType !== 'mouse' || active.trigger !== 'mouse') {
-                return;
-              }
-              const related = event.relatedTarget as Node | null;
-              if (active.anchor.contains(related)) {
-                return;
-              }
-              setActive(null);
-            }}
-          >
+      <div
+        ref={popoverRef}
+        id={tooltipId}
+        role="tooltip"
+        popover="auto"
+        hidden={!active}
+        style={{ positionAnchor: anchorName } as CSSProperties}
+        className="twoslash-popover rounded-xl border border-bm-accent/30 bg-fd-popover p-0 text-sm text-fd-popover-foreground shadow-lg outline-none"
+        onToggle={(event) => {
+          if (!event.currentTarget.matches(':popover-open')) {
+            cancelClose();
+            setActive(null);
+          }
+        }}
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'mouse') {
+            cancelClose();
+          }
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType !== 'mouse' || active?.trigger !== 'mouse') {
+            return;
+          }
+          const related = event.relatedTarget as Node | null;
+          if (active.anchor.contains(related)) {
+            return;
+          }
+          scheduleClose();
+        }}
+      >
+        {active && (
+          <>
             <TypeSignature kind={active.hint[1]} tokens={active.hint[0]} palette={palette} />
             {active.hint[2] && (
               <div className="border-t px-4 py-2 text-xs leading-relaxed text-bm-ink-soft">
                 {active.hint[2]}
               </div>
             )}
-          </div>,
-          document.body,
+          </>
         )}
+      </div>
     </div>
   );
 }
