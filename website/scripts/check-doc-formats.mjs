@@ -66,7 +66,7 @@ try {
   const tooltip = page.getByRole('tooltip');
   const tooltipId = await tooltip.getAttribute('id');
   assert.ok(tooltipId, 'TypeScript tooltip should have an id');
-  assert.equal(await tooltip.getAttribute('popover'), 'auto');
+  assert.equal(await page.locator('[popover="auto"]:popover-open').count(), 1);
   assert.equal(await target.getAttribute('aria-describedby'), tooltipId);
   assert.match(await tooltip.innerText(), /name: string \| null \| undefined/);
   const targetBox = await target.boundingBox();

@@ -6,7 +6,6 @@ import {
   type CSSProperties,
   Fragment,
   type ReactNode,
-  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -106,21 +105,7 @@ export function TypeHintBoundary({
   const anchorName = `--twoslash-${tooltipId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const containerRef = useRef<HTMLDivElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
-  const closeTimerRef = useRef<number | undefined>(undefined);
   const dismissedAnchorRef = useRef<HTMLSpanElement | null>(null);
-
-  const cancelClose = () => {
-    window.clearTimeout(closeTimerRef.current);
-  };
-
-  const scheduleClose = () => {
-    cancelClose();
-    closeTimerRef.current = window.setTimeout(() => {
-      setActive((prev) => (prev?.trigger === 'mouse' ? null : prev));
-    }, 120);
-  };
-
-  useEffect(() => () => window.clearTimeout(closeTimerRef.current), []);
 
   const lookup = (target: EventTarget | null) => {
     if (
@@ -164,7 +149,6 @@ export function TypeHintBoundary({
   }, [active, anchorName, tooltipId]);
 
   const togglePinned = (match: { anchor: HTMLSpanElement; hint: HintEntry }) => {
-    cancelClose();
     setActive((prev) =>
       prev?.anchor === match.anchor && prev.trigger === 'click'
         ? null
@@ -186,11 +170,7 @@ export function TypeHintBoundary({
           return;
         }
         const match = lookup(event.target);
-        if (!match) {
-          return;
-        }
-        cancelClose();
-        if (active?.anchor !== match.anchor) {
+        if (match && active?.anchor !== match.anchor) {
           setActive({ ...match, trigger: 'mouse' });
         }
       }}
@@ -202,12 +182,11 @@ export function TypeHintBoundary({
         if (active.anchor.contains(related) || popoverRef.current?.contains(related)) {
           return;
         }
-        scheduleClose();
+        setActive(null);
       }}
       onFocus={(event) => {
         const match = lookup(event.target);
         if (match?.anchor.matches(':focus-visible')) {
-          cancelClose();
           setActive({ ...match, trigger: 'focus' });
         }
       }}
@@ -219,7 +198,6 @@ export function TypeHintBoundary({
         if (popoverRef.current?.contains(related)) {
           return;
         }
-        cancelClose();
         setActive(null);
       }}
       onKeyDown={(event) => {
@@ -249,43 +227,29 @@ export function TypeHintBoundary({
       {children}
       <div
         ref={popoverRef}
-        id={tooltipId}
-        role="tooltip"
         popover="auto"
         hidden={!active}
         style={{ positionAnchor: anchorName } as CSSProperties}
-        className="twoslash-popover rounded-xl border border-bm-accent/30 bg-fd-popover p-0 text-sm text-fd-popover-foreground shadow-lg outline-none"
+        className="twoslash-popover outline-none"
         onToggle={(event) => {
           if (!event.currentTarget.matches(':popover-open')) {
-            cancelClose();
             setActive(null);
           }
         }}
-        onPointerEnter={(event) => {
-          if (event.pointerType === 'mouse') {
-            cancelClose();
-          }
-        }}
-        onPointerLeave={(event) => {
-          if (event.pointerType !== 'mouse' || active?.trigger !== 'mouse') {
-            return;
-          }
-          const related = event.relatedTarget as Node | null;
-          if (active.anchor.contains(related)) {
-            return;
-          }
-          scheduleClose();
-        }}
       >
         {active && (
-          <>
+          <div
+            id={tooltipId}
+            role="tooltip"
+            className="min-h-0 overflow-y-auto rounded-xl border border-bm-accent/30 bg-fd-popover text-sm text-fd-popover-foreground shadow-lg"
+          >
             <TypeSignature kind={active.hint[1]} tokens={active.hint[0]} palette={palette} />
             {active.hint[2] && (
               <div className="border-t px-4 py-2 text-xs leading-relaxed text-bm-ink-soft">
                 {active.hint[2]}
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
     </div>

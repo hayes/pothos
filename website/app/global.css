@@ -652,15 +652,20 @@ article#nd-page .fd-scroll-container {
 }
 
 .twoslash-popover {
+  background: transparent;
+  padding: 0.625rem 0;
   min-width: 15rem;
   max-width: min(38rem, calc(100vw - 1.5rem));
-  max-height: min(24rem, calc(100dvh - 1.5rem));
-  overflow-y: auto;
+  max-height: min(25.25rem, calc(100dvh - 1.5rem));
+  overflow: visible;
+}
+.twoslash-popover:popover-open {
+  display: flex;
+  flex-direction: column;
 }
 @supports (position-area: block-start) {
   .twoslash-popover {
     inset: auto;
-    margin: 0.625rem 0;
     position-area: block-start span-inline-end;
     position-try-order: most-height;
     position-try-fallbacks:
@@ -670,6 +675,6 @@ article#nd-page .fd-scroll-container {
       block-start span-all,
       block-end span-all;
     position-visibility: anchors-visible;
-    max-height: min(24rem, calc(100% - 1.25rem));
+    max-height: min(25.25rem, 100%);
   }
 }
