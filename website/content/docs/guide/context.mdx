@@ -12,7 +12,7 @@ First, let's define the user data and add a `Context` type to the builder:
 
 Next, we can define a GraphQL object for the user and a query that reads it from context:
 
-<include cwd lang="typescript" meta='playground example="foundations-context"'>playground-examples/foundations-context/schema.ts#query</include>
+<include cwd lang="typescript" meta='playground example="foundations-context" schema'>playground-examples/foundations-context/schema.ts#query</include>
 
 The resolver's `context` parameter has the type we provided to the builder. Clients can query the
 current user with:

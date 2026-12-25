@@ -92,6 +92,7 @@
     "playwright": "^1.63.0",
     "postcss": "^8.5.9",
     "tailwindcss": "^4.2.2",
+    "twoslash": "0.3.10",
     "typescript": "^6.0.2",
     "unist-util-visit": "^5.0.0",
     "vitest": "^4.1.4"

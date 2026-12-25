@@ -1,12 +1,32 @@
+import { parseCodeBlockAttributes } from 'fumadocs-core/mdx-plugins/codeblock-utils';
 import { defineConfig, defineDocs } from 'fumadocs-mdx/config';
+import { defaultHandlers } from 'remark-rehype';
 // Shared Pothos syntax themes — the SAME token/palette definitions the
 // playground Monaco editor loads (lib/playground/monaco-theme.ts). Wiring
 // shiki to these exact files keeps docs code blocks and the editor on one
 // palette in both light and dark. They are valid VS Code / shiki themes;
 // shiki reads `colors` + `tokenColors` and ignores the Monaco-only extras.
-import cuttingLight from './lib/playground/themes/cutting-light.json';
-import forestDark from './lib/playground/themes/forest-dark.json';
+import { themes } from './lib/code-themes';
+import { inspectSnippet } from './lib/docs-twoslash';
 import { remarkMultiRegion } from './lib/remark-multi-region';
+
+const playgroundTitles = new Map([
+  ['ts', 'TypeScript'],
+  ['typescript', 'TypeScript'],
+  ['gql', 'GraphQL'],
+  ['graphql', 'GraphQL'],
+]);
+
+const playgroundCode: typeof defaultHandlers.code = (state, node) => {
+  const title = node.lang && playgroundTitles.get(node.lang.toLowerCase());
+  if (title && node.meta && !node.data?.tab) {
+    const { attributes } = parseCodeBlockAttributes(node.meta);
+    if ('playground' in attributes && !('title' in attributes)) {
+      return defaultHandlers.code(state, { ...node, meta: `${node.meta} title="${title}"` });
+    }
+  }
+  return defaultHandlers.code(state, node);
+};
 
 export const { docs, meta } = defineDocs({
   dir: 'content/docs',
@@ -33,22 +53,33 @@ export default defineConfig({
     // (the `unified` types are not resolvable from the project root), so
     // bridge it to Pluggable via `v`'s element type at this one boundary.
     remarkPlugins: (v) => [remarkMultiRegion as unknown as (typeof v)[number], ...v],
+    remarkRehypeOptions: { handlers: { code: playgroundCode } },
     rehypeCodeOptions: {
-      themes: {
-        // These files are VS Code themes shared with the Monaco editor.
-        // Two shape reconciliations vs shiki's stricter TS types (both
-        // fields shiki ignores or re-narrows at runtime):
-        //  - `type` widens to `string` on JSON import → pin to a literal.
-        //  - `semanticTokenColors` has object-valued entries here, but
-        //    shiki types it as `Record<string, string>` and does not use
-        //    it → drop it.
-        light: { ...cuttingLight, type: 'light' as const, semanticTokenColors: undefined },
-        dark: { ...forestDark, type: 'dark' as const, semanticTokenColors: undefined },
-      },
+      themes,
       // Add transformer to preserve custom meta attributes
       transformers: [
         {
           name: 'playground-attributes',
+          preprocess(code, options) {
+            const { meta, lang } = options;
+            if (!meta || (lang !== 'ts' && lang !== 'typescript')) {
+              return;
+            }
+            const { attributes } = parseCodeBlockAttributes(meta.__raw ?? '');
+            const { example, typeQuery } = attributes;
+            if (!example) {
+              return;
+            }
+
+            const result = inspectSnippet(code, example, {
+              typeQuery,
+              includeSchema: 'schema' in attributes,
+            });
+            options.decorations = result.decorations;
+            meta['data-hints'] = result.hints.length ? JSON.stringify(result.hints) : undefined;
+            meta['data-schema'] = result.sdl;
+            meta['data-type-query'] = result.query;
+          },
           pre(node) {
             // node.properties contains the HTML attributes
             // In Shiki transformers, meta is available via this.options

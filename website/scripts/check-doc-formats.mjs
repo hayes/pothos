@@ -49,6 +49,94 @@ let includes = 0;
 let readmeSnippets = 0;
 const failures = [];
 try {
+  await page.goto(new URL('/docs', base).href);
+  const schema = page.locator('details').filter({ hasText: 'Generated schema' });
+  assert.equal(await schema.count(), 1);
+  assert.equal(await schema.locator('pre').count(), 0);
+  await schema.locator('summary').click();
+  assert.equal(
+    normalize(await schema.locator('pre').innerText()),
+    'type Query {\nhello(name: String): String\n}',
+  );
+  const target = page.locator('span.twoslash-hover[data-query]');
+  assert.equal(await page.locator('button.twoslash-hover').count(), 0);
+  assert.equal(await page.locator('.twoslash-hover[tabindex]').count(), 1);
+  assert.equal(await target.textContent(), 'name');
+  await target.hover();
+  const tooltip = page.getByRole('tooltip');
+  const tooltipId = await tooltip.getAttribute('id');
+  assert.ok(tooltipId, 'TypeScript tooltip should have an id');
+  assert.equal(await page.locator('[popover="auto"]:popover-open').count(), 1);
+  assert.equal(await target.getAttribute('aria-describedby'), tooltipId);
+  assert.match(await tooltip.innerText(), /name: string \| null \| undefined/);
+  const targetBox = await target.boundingBox();
+  const tooltipBox = await tooltip.boundingBox();
+  assert.ok(targetBox && tooltipBox, 'Target and tooltip should have layout boxes');
+  const verticalGap = Math.max(
+    targetBox.y - (tooltipBox.y + tooltipBox.height),
+    tooltipBox.y - (targetBox.y + targetBox.height),
+  );
+  assert.ok(verticalGap >= 8, `Expected >= 8px gap between target and tooltip, got ${verticalGap}`);
+  const colors = await tooltip
+    .locator('code span')
+    .evaluateAll((spans) => spans.map((span) => getComputedStyle(span).color));
+  assert.ok(new Set(colors).size > 1, 'TypeScript hover should have syntax highlighting');
+  assert.equal(
+    await page.locator('.twoslash-query code').innerText(),
+    await tooltip.locator('code').innerText(),
+  );
+  await target.evaluate((el) => {
+    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 82);
+  });
+  await target.hover();
+  const flippedTargetBox = await target.boundingBox();
+  const flippedTooltipBox = await tooltip.boundingBox();
+  assert.ok(flippedTargetBox && flippedTooltipBox);
+  assert.ok(
+    flippedTooltipBox.y >= flippedTargetBox.y + flippedTargetBox.height + 8,
+    'Tooltip near top of viewport should flip below with margin',
+  );
+  assert.ok(
+    await tooltip.evaluate((el) => el.clientHeight >= el.scrollHeight),
+    'Flipped tooltip should not be squeezed when space is available below',
+  );
+  await target.click();
+  await tooltip.click();
+  assert.equal(await tooltip.count(), 1, 'Clicking inside a pinned tooltip should keep it open');
+  await page.keyboard.press('Escape');
+  assert.equal(await tooltip.count(), 0);
+  await target.dblclick();
+  assert.equal(
+    await page.evaluate(() => window.getSelection()?.toString().trim() ?? ''),
+    'name',
+    'Double-clicking an identifier should select it',
+  );
+  const tokenBox = await page.locator('span.twoslash-hover').first().boundingBox();
+  assert.ok(tokenBox, 'First identifier should be visible');
+  await page.mouse.move(tokenBox.x + 2, tokenBox.y + tokenBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(tokenBox.x + tokenBox.width + 60, tokenBox.y + tokenBox.height / 2, {
+    steps: 5,
+  });
+  await page.mouse.up();
+  assert.ok(
+    (await page.evaluate(() => window.getSelection()?.toString().trim().length ?? 0)) > 0,
+    'Dragging from an identifier should select text',
+  );
+
+  await page.goto(new URL('/docs/guide/writing-plugins', base).href);
+  assert.equal(
+    await page.locator('details').filter({ hasText: 'Generated schema' }).count(),
+    0,
+    'Code blocks without explicit schema opt-in should not render Generated schema drawers',
+  );
+  await page.goto(new URL('/docs/guide/args', base).href);
+  assert.equal(
+    await page.locator('details').filter({ hasText: 'Generated schema' }).count(),
+    1,
+    'Only opted-in snippets should render Generated schema drawers',
+  );
+
   for (const file of files) {
     const route = `/docs/${file.replaceAll('\\', '/').slice(0, -4)}`.replace(/\/index$/, '');
     const source = await readFile(resolve(website, 'content/docs', file), 'utf8');

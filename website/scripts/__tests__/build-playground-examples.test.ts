@@ -1,12 +1,11 @@
 import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 
 it('bundles nested files and preserves variant inputs on inherited operations', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'pothos-example-bundle-'));
+  const root = await mkdtemp(join(process.cwd(), 'node_modules', '.playground-bundle-'));
   const example = join(root, 'playground-examples/greeting');
   try {
     await mkdir(join(example, 'models'), { recursive: true });
@@ -23,11 +22,13 @@ it('bundles nested files and preserves variant inputs on inherited operations', 
       }),
     );
     await writeFile(join(example, 'schema.ts'), "export { schema } from './models/schema';");
-    await writeFile(join(example, 'models/schema.ts'), 'export const schema = {};');
+    const schema = `import { buildSchema } from 'graphql';
+      export const schema = buildSchema('type Query { hello: String }');`;
+    await writeFile(join(example, 'models/schema.ts'), schema);
     await writeFile(join(example, 'query.graphql'), '{ hello }');
     await writeFile(join(example, 'context.json'), '{"locale":"en"}');
     await writeFile(join(example, 'query.variables.json'), '{"name":"James"}');
-    await writeFile(join(example, 'variant-french/schema.ts'), 'export const schema = {};');
+    await writeFile(join(example, 'variant-french/schema.ts'), schema);
     await writeFile(join(example, 'variant-french/query.context.json'), '{"locale":"fr"}');
     execFileSync(
       process.execPath,
@@ -43,6 +44,7 @@ it('bundles nested files and preserves variant inputs on inherited operations', 
     const variant = JSON.parse(
       await readFile(join(root, 'public/playground-examples/greeting-variant-french.json'), 'utf8'),
     );
+    expect(base.sdl).toBe('type Query {\n  hello: String\n}');
     expect(base.files.map((file: { filename: string }) => file.filename)).toEqual([
       'schema.ts',
       'models/schema.ts',

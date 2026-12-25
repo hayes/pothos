@@ -41,7 +41,7 @@ For a smaller example of mapping data to a different API shape, try
 
 Add a field to the root `Query` type that returns a giraffe, then build the schema:
 
-<include cwd lang="typescript" meta='playground example="objects"'>playground-examples/objects/schema.ts#query</include>
+<include cwd lang="typescript" meta='playground example="objects" schema'>playground-examples/objects/schema.ts#query</include>
 
 The `type: GiraffeRef` option tells Pothos to check that the resolver returns data matching the
 `Giraffe` interface. That returned object becomes the first argument to the resolvers for `name`,
@@ -100,17 +100,17 @@ The result is:
 This guide uses object refs with a TypeScript interface. You can also use an existing class or
 register backing models by name on the builder. These forms can be used together in the same schema.
 
-<includeregions cwd lang="typescript" meta='playground example="objects" tab="Object refs"'>playground-examples/objects/schema.ts#model,fields</includeregions>
+<includeregions cwd lang="typescript" meta='playground example="objects" schema tab="Object refs"'>playground-examples/objects/schema.ts#model,fields</includeregions>
 
-<include cwd lang="typescript" meta='playground example="objects-variant-classes" tab="Classes"'>playground-examples/objects/variant-classes/schema.ts#definition</include>
+<include cwd lang="typescript" meta='playground example="objects-variant-classes" schema tab="Classes"'>playground-examples/objects/variant-classes/schema.ts#definition</include>
 
-<include cwd lang="typescript" meta='playground example="objects-variant-builder-types" tab="SchemaTypes"'>playground-examples/objects/variant-builder-types/schema.ts#definition</include>
+<include cwd lang="typescript" meta='playground example="objects-variant-builder-types" schema tab="SchemaTypes"'>playground-examples/objects/variant-builder-types/schema.ts#definition</include>
 
 ### Using Refs
 
 You can create and implement a ref in one expression:
 
-<include cwd lang="typescript" meta='playground example="objects-variant-inline-refs"'>playground-examples/objects/variant-inline-refs/schema.ts#fields</include>
+<include cwd lang="typescript" meta='playground example="objects-variant-inline-refs" schema'>playground-examples/objects/variant-inline-refs/schema.ts#fields</include>
 
 For types that reference each other, TypeScript may need ref creation and `implement` to be separate
 statements, as in the walkthrough above. See [circular references](/docs/guide/circular-references) for details.

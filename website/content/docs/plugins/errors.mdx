@@ -102,7 +102,7 @@ builder setup above, this alternative query definition catches `NameTooShort` an
 `message` and `minimum` fields. Successful greetings use `QueryGreetingSuccess`; a plain `Error`
 remains a GraphQL error because this field does not register that class.
 
-<includeregions cwd lang="typescript" meta='playground example="plugin-errors"'>playground-examples/plugin-errors/schema.ts#error,field</includeregions>
+<includeregions cwd lang="typescript" meta='playground example="plugin-errors" schema'>playground-examples/plugin-errors/schema.ts#error,field</includeregions>
 
 ### Builder options
 
@@ -327,7 +327,7 @@ accepted names and returns structured issues for invalid input without changing 
 It uses the same imports as the validation example above and requires
 `@pothos/plugin-validation` and `zod` alongside the errors plugin.
 
-<includeregions cwd lang="typescript" meta='playground example="plugin-validation"'>playground-examples/plugin-validation/schema.ts#setup,issues,mutation</includeregions>
+<includeregions cwd lang="typescript" meta='playground example="plugin-validation" schema'>playground-examples/plugin-validation/schema.ts#setup,issues,mutation</includeregions>
 
 ### With the dataloader plugin
 

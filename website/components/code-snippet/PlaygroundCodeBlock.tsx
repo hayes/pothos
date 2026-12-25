@@ -1,7 +1,7 @@
 'use client';
 
 import { CodeBlock, Pre } from 'fumadocs-ui/components/codeblock';
-import { ExternalLink } from 'lucide-react';
+import { Play } from 'lucide-react';
 import { type ComponentProps, useState } from 'react';
 import { PlaygroundOverlay } from './PlaygroundOverlay';
 
@@ -82,16 +82,16 @@ export function PlaygroundCodeBlock({
         // Use the standard code-block action placement for Playground and Copy.
         className={[props.className, playground && 'has-playground'].filter(Boolean).join(' ')}
         Actions={({ className, children: copyButton }) => (
-          <div className={`flex items-center gap-1 ${className || ''}`}>
+          <div className={`snippet-actions flex items-center gap-1 ${className || ''}`}>
             {playground && (
               <button
                 type="button"
                 onClick={() => setIsExpanded(true)}
-                className="inline-flex min-h-6 items-center gap-1 rounded-md px-1.5 text-fd-muted-foreground text-xs transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
+                className="playground-action inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-2 text-[0.8125rem] font-bold text-bm-accent transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
                 title="Open in Playground"
                 aria-label="Open in Playground"
               >
-                <ExternalLink size={14} />
+                <Play size={14} fill="currentColor" strokeWidth={1.5} />
                 <span>Playground</span>
               </button>
             )}

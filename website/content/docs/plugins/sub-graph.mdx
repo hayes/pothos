@@ -22,13 +22,13 @@ by default, while `internalNotes` is available only in the internal API:
 
 The `subGraph` option selects which types and fields appear in the built schema:
 
-<include cwd lang="typescript" meta='playground example="plugin-sub-graph" tab="Public"'>playground-examples/plugin-sub-graph/schema.ts#selection</include>
+<include cwd lang="typescript" meta='playground example="plugin-sub-graph" schema tab="Public"'>playground-examples/plugin-sub-graph/schema.ts#selection</include>
 
-<include cwd lang="typescript" meta='playground example="plugin-sub-graph-variant-internal" tab="Internal"'>playground-examples/plugin-sub-graph/variant-internal/schema.ts#selection</include>
+<include cwd lang="typescript" meta='playground example="plugin-sub-graph-variant-internal" schema tab="Internal"'>playground-examples/plugin-sub-graph/variant-internal/schema.ts#selection</include>
 
-<include cwd lang="typescript" meta='playground example="plugin-sub-graph-variant-combined" tab="Combined"'>playground-examples/plugin-sub-graph/variant-combined/schema.ts#selection</include>
+<include cwd lang="typescript" meta='playground example="plugin-sub-graph-variant-combined" schema tab="Combined"'>playground-examples/plugin-sub-graph/variant-combined/schema.ts#selection</include>
 
-<include cwd lang="typescript" meta='playground example="plugin-sub-graph-variant-shared" tab="Shared"'>playground-examples/plugin-sub-graph/variant-shared/schema.ts#selection</include>
+<include cwd lang="typescript" meta='playground example="plugin-sub-graph-variant-shared" schema tab="Shared"'>playground-examples/plugin-sub-graph/variant-shared/schema.ts#selection</include>
 
 `{ product { name } }` works in either variant. `{ product { internalNotes } }` fails GraphQL
 validation against the Public variant. Calling `toSchema()` without a sub-graph retains the full schema.

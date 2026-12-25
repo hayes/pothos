@@ -18,7 +18,7 @@ npm install --save @pothos/plugin-add-graphql
 This example starts with a small executable schema defined with GraphQL.js. In an application,
 `existingSchema` can instead be an imported schema from another schema-building library.
 
-<include cwd lang="typescript" meta='playground example="plugin-add-graphql"'>playground-examples/plugin-add-graphql/schema.ts#schema</include>
+<include cwd lang="typescript" meta='playground example="plugin-add-graphql" schema'>playground-examples/plugin-add-graphql/schema.ts#schema</include>
 
 Both `{ user { name } }` and `{ otherUser { name } }` work on the resulting schema. The imported
 `user` field keeps its resolver, and the new field returns the same backing shape.
@@ -39,7 +39,7 @@ field declarations remain errors.
 
 Use `add.types` instead of `add.schema` to import individual named types:
 
-<include cwd lang="typescript" meta='playground example="plugin-add-graphql-types"'>playground-examples/plugin-add-graphql-types/schema.ts#definition</include>
+<include cwd lang="typescript" meta='playground example="plugin-add-graphql-types" schema'>playground-examples/plugin-add-graphql-types/schema.ts#definition</include>
 
 This is an alternative to the schema-import builder above. Dependencies reached through fields,
 arguments, interfaces, and union members are imported recursively.
@@ -53,7 +53,7 @@ one of the methods below.
 The individual methods return refs that work in ordinary Pothos field definitions. This alternative
 builder imports `ExistingUser`, renames it, and replaces its `name` field with `displayName`:
 
-<include cwd lang="typescript" meta='playground example="plugin-add-graphql-ref"'>playground-examples/plugin-add-graphql-ref/schema.ts#definition</include>
+<include cwd lang="typescript" meta='playground example="plugin-add-graphql-ref" schema'>playground-examples/plugin-add-graphql-ref/schema.ts#definition</include>
 
 The resulting field accepts `{ user { displayName } }`. A `null` entry removes an imported field;
 a field ref adds or replaces one. Fields not mentioned in the callback retain their imported definitions.
@@ -81,7 +81,7 @@ This separate example imports an interface and union backed by member records, a
 values are strings, and an input with an optional name. The refs can be used in output fields and
 arguments like types defined directly with Pothos:
 
-<include cwd lang="typescript" meta='playground example="plugin-add-graphql-kinds"'>playground-examples/plugin-add-graphql-kinds/schema.ts#types</include>
+<include cwd lang="typescript" meta='playground example="plugin-add-graphql-kinds" schema'>playground-examples/plugin-add-graphql-kinds/schema.ts#types</include>
 
 The source interface and union keep their `resolveType` functions. The enum exposes `ASC` and
 `DESC` to GraphQL clients while resolvers receive `'asc'` and `'desc'`:

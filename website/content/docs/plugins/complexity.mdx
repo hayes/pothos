@@ -163,7 +163,7 @@ For a `Post` object with a `title` field, the list's base cost is `5` and its `l
 sets the multiplier. Here, `posts` is an array of records and `resolverCalls` is a counter used
 to observe whether the resolver is invoked:
 
-<include cwd lang="typescript" meta='playground example="plugin-complexity"'>playground-examples/plugin-complexity/schema.ts#field-cost</include>
+<include cwd lang="typescript" meta='playground example="plugin-complexity" schema'>playground-examples/plugin-complexity/schema.ts#field-cost</include>
 
 The selection `{ posts(limit: 2) { title } }` costs `5 + 2 × 1 = 7`. A limit of `16` costs `21`,
 so the budget rejects that query before invoking the resolver. A limit of `15` costs exactly

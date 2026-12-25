@@ -20,7 +20,7 @@ string. In that case both `Input` and `Output` are `Date`.
 
 This scalar accepts positive integers and checks both input values and resolver results:
 
-<include cwd lang="typescript" meta='playground example="types-scalars"'>playground-examples/types-scalars/schema.ts#schema</include>
+<include cwd lang="typescript" meta='playground example="types-scalars" schema'>playground-examples/types-scalars/schema.ts#schema</include>
 
 `parseValue` handles variables, `parseLiteral` handles inline GraphQL literals, and `serialize`
 handles output. Validate each path: TypeScript declarations alone do not validate values at runtime.
@@ -46,7 +46,7 @@ also an error; GraphQL applies the field's nullability rules when reporting it.
 Use `builder.addScalarType` to register an existing graphql-js `GraphQLScalarType`. Declare its
 application types in the builder first. For example, with `graphql-scalars` installed:
 
-<include cwd lang="typescript" meta='playground example="types-existing-scalars"'>playground-examples/types-existing-scalars/schema.ts</include>
+<include cwd lang="typescript" meta='playground example="types-existing-scalars" schema'>playground-examples/types-existing-scalars/schema.ts</include>
 
 The same method accepts your own `GraphQLScalarType` instance. Check an implementation's parsing
 and serialization contracts when choosing its `Input` and `Output` types; Pothos does not infer

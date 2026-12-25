@@ -117,7 +117,7 @@ limits.
 To create objects that extend the `Node` interface, use `builder.node`. The `id` resolver supplies
 the local key, and `loadOne` uses that key to retrieve the record:
 
-<include cwd lang="typescript" meta='playground example="plugin-relay-nodes"'>playground-examples/plugin-relay-nodes/schema.ts#node</include>
+<include cwd lang="typescript" meta='playground example="plugin-relay-nodes" schema'>playground-examples/plugin-relay-nodes/schema.ts#node</include>
 
 ```typescript
 builder.queryType({});
@@ -276,7 +276,7 @@ returns an empty edge list when the requested page falls beyond the data.
 Connections can also contain ordinary objects. This independent schema uses four users with
 local IDs: Ada, Grace, Katherine, and Dorothy. Its `User` type does not implement `Node`:
 
-<includeregions cwd lang="typescript" meta='playground example="plugin-relay-pagination"'>playground-examples/plugin-relay-pagination/schema.ts#setup,connection,schema</includeregions>
+<includeregions cwd lang="typescript" meta='playground example="plugin-relay-pagination" schema'>playground-examples/plugin-relay-pagination/schema.ts#setup,connection,schema</includeregions>
 
 `resolveArrayConnection` paginates data already in memory. The offset and cursor helpers below
 let a data source fetch only the needed records from a larger collection.

@@ -24,7 +24,7 @@ using the same builder, object reference, and data:
 Use `builder.mutationType()`, `builder.mutationField()`, and `builder.mutationFields()` in the same
 way. Continuing the query example, this mutation adds a giraffe to the array returned by `giraffes`:
 
-<include cwd lang="typescript" meta='playground example="foundations-root-operations"'>playground-examples/foundations-root-operations/schema.ts#mutation</include>
+<include cwd lang="typescript" meta='playground example="foundations-root-operations" schema'>playground-examples/foundations-root-operations/schema.ts#mutation</include>
 
 The required argument provides a `string` for the backing model's `name`. This example stores data
 in memory; an application can perform its database write in the resolver instead.

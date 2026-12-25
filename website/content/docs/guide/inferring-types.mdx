@@ -11,7 +11,7 @@ on the corresponding output or input ref. Use these properties in TypeScript typ
 not to read runtime data. An object ref carries its backing model, not a GraphQL query result: clients
 select fields, and resolvers can expose fields that are not properties of the backing model.
 
-<include cwd lang="typescript" meta='playground example="types-inference"'>playground-examples/types-inference/schema.ts#refs</include>
+<include cwd lang="typescript" meta='playground example="types-inference" typeQuery="UserType"'>playground-examples/types-inference/schema.ts#refs</include>
 
 When building helpers, most Pothos types have a generic called `Types` that extends `SchemaTypes`.
 This combines all the defaults and settings passed in when creating the SchemaBuilder. To make your
@@ -29,7 +29,7 @@ an argument. In the following example, we pass in the builder to the createPagin
 the `Types` from the provided builder. This is useful when building helpers that might be used with
 multiple builder instances.
 
-<include cwd lang="typescript" meta='playground example="types-inference"'>playground-examples/types-inference/schema.ts#pagination</include>
+<include cwd lang="typescript" meta='playground example="types-inference" schema'>playground-examples/types-inference/schema.ts#pagination</include>
 
 The example uses the inferred input shape in `toUser` and returns real users from `getUsers`.
 A `limit` of `1` returns one user; `2` returns both. If `MyInput.name` is defined with
