@@ -37,6 +37,31 @@ describe('resolveArrayConnection', () => {
     expect(result.edges.map((edge) => edge?.node)).toEqual([1]);
   });
 
+  it('rejects offset cursors that do not hold a valid offset', () => {
+    const cursor = (payload: string) =>
+      Buffer.from(`OffsetConnection:${payload}`).toString('base64');
+
+    for (const payload of ['abc', '12abc', '1.5', '-5', '', ' 1', '0x10']) {
+      expect(() =>
+        resolveArrayConnection({ args: { after: cursor(payload), first: 2 } }, [0, 1, 2]),
+      ).toThrow('Invalid offset cursor');
+      expect(() =>
+        resolveArrayConnection({ args: { before: cursor(payload), last: 2 } }, [0, 1, 2]),
+      ).toThrow('Invalid offset cursor');
+    }
+  });
+
+  it('accepts the end cursor of an empty page', () => {
+    const empty = resolveArrayConnection({ args: { first: 2 } }, []);
+
+    expect(empty.edges).toEqual([]);
+    const result = resolveArrayConnection(
+      { args: { after: empty.pageInfo.endCursor, first: 2 } },
+      [0, 1, 2],
+    );
+    expect(result.edges.map((edge) => edge?.node)).toEqual([0, 1]);
+  });
+
   it('still honours a before cursor that is inside the array', () => {
     const result = resolveArrayConnection(
       { args: { before: offsetToCursor(3), last: 2 } },
