@@ -162,7 +162,23 @@ export function cursorToOffset(cursor: string): number {
     throw new PothosValidationError(`Invalid offset cursor ${OFFSET_CURSOR_PREFIX}`);
   }
 
-  return Number.parseInt(string.slice(OFFSET_CURSOR_PREFIX.length), 10);
+  const payload = string.slice(OFFSET_CURSOR_PREFIX.length);
+
+  // `parseInt` would read `12abc` as 12 and `abc` as NaN, and a negative
+  // offset makes `resolveArrayConnection` slice from the end of the array.
+  // Only accept the form `offsetToCursor` writes. -1 is included because it
+  // is the end cursor of an empty page, so clients may hand it back.
+  if (!/^-?(0|[1-9]\d*)$/.test(payload)) {
+    throw new PothosValidationError(`Invalid offset cursor ${OFFSET_CURSOR_PREFIX}`);
+  }
+
+  const offset = Number(payload);
+
+  if (!Number.isSafeInteger(offset) || offset < -1) {
+    throw new PothosValidationError(`Invalid offset cursor ${OFFSET_CURSOR_PREFIX}`);
+  }
+
+  return offset;
 }
 
 export function offsetToCursor(offset: number): string {
